@@ -2,7 +2,7 @@
 
 *highlight.java* is a server-side syntax highlighter written in Java that supports 191 languages. It's a port of [highlight.js](https://highlightjs.org) by Ivan Sagalaev, and a sibling of [highlight.php](https://github.com/scrivo/highlight.php). It uses the language definitions and stylesheets of highlight.js: the language definitions are transpiled from JavaScript into Java classes.
 
-This version is based on highlight.js 10.7.3 and requires Java 17 or newer.
+This version is based on highlight.js 11.0.0 and requires Java 17 or newer.
 
 ## Installation
 
@@ -12,11 +12,11 @@ highlight.java is available from Maven Central:
 <dependency>
     <groupId>org.scrivo</groupId>
     <artifactId>highlight</artifactId>
-    <version>10.7.3</version>
+    <version>11.0.0</version>
 </dependency>
 ```
 
-For Gradle: `implementation("org.scrivo:highlight:10.7.3")`.
+For Gradle: `implementation("org.scrivo:highlight:11.0.0")`.
 
 ## Usage
 
@@ -59,7 +59,6 @@ When no autodetect languages are set, all registered languages are tried, as in 
 
 ### Options
 
-- `setTabReplace(String)`: replaces tabs in the result, null (the default) keeps them.
 - `setClassPrefix(String)`: the prefix of the CSS classes, `hljs-` by default.
 - `disableSafeMode()`: in safe mode (the default) errors while highlighting return the escaped code (`HighlightResult.getErrorRaised()` tells what went wrong); without it, they are thrown.
 
@@ -69,7 +68,7 @@ Languages are registered statically, so they are shared by all `Highlighter` ins
 
 The stylesheets of highlight.js are bundled as resources in `org/scrivo/highlight/styles`. `HighlightUtilities` gives access to them:
 
-- `getAvailableStyleSheets()`: the names of the stylesheets
+- `getAvailableStyleSheets()`: the names of the stylesheets, like `default`, or `base16/monokai` for the themes in a folder
 - `getStyleSheet(name)`: the contents of a stylesheet
 - `getStyleSheetUrl(name)`: the location of a stylesheet
 - `getThemeBackgroundColor(name)`: the background color of a stylesheet, as `{r, g, b}`
@@ -93,7 +92,7 @@ Like in highlight.js, a mode can have callbacks that are called when it begins o
 
 ```java
 new Mode()
-        .className("variable")
+        .scope("variable")
         .begin("\\$\\w+")
         .onBegin((match, response) -> {
             if (match.lexeme().equals("$this")) {
@@ -104,9 +103,17 @@ new Mode()
 
 `org.scrivo.highlight.Regex` has the helpers of highlight.js to build regular expressions (`concat`, `lookahead`, `optional` and `either`). `Highlighter.registerAliases` adds aliases to a language.
 
-A language can rename the CSS classes of its modes and keywords with `classNameAliases`, and with `supersetOf` (like Arduino of C++) the base language wins a tie in auto-detection.
+The `scope` of a mode is its CSS class (`className` is its old name). A scope with dots becomes several classes: `title.function` is `hljs-title function_`. A `begin`, `end` or `match` can be a list of regexes that match one after the other, each with its own scope, and `beginScope` and `endScope` give the text that a mode begins or ends with a scope of its own:
 
-`match` is a shorthand for a mode that only has a `begin`, and with `compilerExtensions` a language can change its modes when it is compiled, as in highlight.js. Keywords can be a string, a list or a map of class names to strings or lists, and `illegal` can be a list of regexes (`set("illegal", list)`).
+```java
+new Mode()
+        .match(List.of("\\bdef", "\\s+", "\\w+"))
+        .scope(Map.of(1, "keyword", 3, "title.function"));
+```
+
+A language can rename the CSS classes of its modes and keywords with `classNameAliases`, and with `supersetOf` (like Arduino of C++) the base language wins a tie in auto-detection. The relevance of a mode, and of a result, can be a fraction.
+
+`match` is a shorthand for a mode that only has a `begin`, `beforeMatch` is a regex that must match before the `begin` without being part of the mode, and with `compilerExtensions` a language can change its modes when it is compiled, as in highlight.js. Keywords can be a string, a list or a map of scopes to strings or lists, and `illegal` can be a list of regexes (`set("illegal", list)`).
 
 ## Layout
 

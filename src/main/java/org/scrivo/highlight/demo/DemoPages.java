@@ -187,12 +187,11 @@ class DemoPages {
 						<pre><code class="hljs {actual}">{code}</code></pre>
 					</body>
 				</html>
-				""",
-				Map.of("language", Html.escape(language), "result", passed ? "Passed" : "<strong>FAILED</strong>",
-						"actual", Html.escape(result.getLanguage()), "relevance", DemoPages.number(result.getRelevance()),
-						"secondBest", secondBest == null ? "" : Html.escape(secondBest.getLanguage()),
-						"secondBestRelevance", DemoPages.number(secondBest == null ? 0 : secondBest.getRelevance()),
-						"time", String.format("%.3f", seconds), "code", result.getValue(), "cdn", Html.HLJS_CDN));
+				""", Map.of("language", Html.escape(language), "result", passed ? "Passed" : "<strong>FAILED</strong>",
+				"actual", Html.escape(result.getLanguage()), "relevance", DemoPages.number(result.getRelevance()),
+				"secondBest", secondBest == null ? "" : Html.escape(secondBest.getLanguage()), "secondBestRelevance",
+				DemoPages.number(secondBest == null ? 0 : secondBest.getRelevance()), "time",
+				String.format("%.3f", seconds), "code", result.getValue(), "cdn", Html.HLJS_CDN));
 	}
 
 	/** highlight.java next to highlight.js (compare.php). */
@@ -402,6 +401,7 @@ class DemoPages {
 
 	/** A number like JavaScript shows it: 12 rather than 12.0, 10.01 as it is. */
 	private static String number(double value) {
-		return value == Math.rint(value) && !Double.isInfinite(value) ? String.valueOf((long) value) : String.valueOf(value);
+		return value == Math.rint(value) && !Double.isInfinite(value) ? String.valueOf((long) value)
+				: String.valueOf(value);
 	}
 }
