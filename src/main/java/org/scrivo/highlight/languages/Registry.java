@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.2.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.3.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -89,7 +89,7 @@ public final class Registry {
 		add(languages, aliases, classes, "fix", Fix.class, Fix::new);
 		add(languages, aliases, classes, "flix", Flix.class, Flix::new);
 		add(languages, aliases, classes, "fortran", Fortran.class, Fortran::new, "f90", "f95");
-		add(languages, aliases, classes, "fsharp", Fsharp.class, Fsharp::new, "fs");
+		add(languages, aliases, classes, "fsharp", Fsharp.class, Fsharp::new, "fs", "f#");
 		add(languages, aliases, classes, "gams", Gams.class, Gams::new, "gms");
 		add(languages, aliases, classes, "gauss", Gauss.class, Gauss::new, "gss");
 		add(languages, aliases, classes, "gcode", Gcode.class, Gcode::new, "nc");

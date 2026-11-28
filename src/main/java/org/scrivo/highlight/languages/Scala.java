@@ -4,9 +4,13 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Scala
@@ -60,10 +64,6 @@ public final class Scala implements LanguageDefinition {
 					.contains(SUBST)
 					.relevance(10));
 
-		Mode SYMBOL = new Mode()
-			.className("symbol")
-			.begin("'\\w[\\w\\d_]*(?!')");
-
 		Mode TYPE = new Mode()
 			.className("type")
 			.begin("\\b[A-Z][A-Za-z0-9_]*")
@@ -105,24 +105,48 @@ public final class Scala implements LanguageDefinition {
 		Mode METHOD = new Mode()
 			.className("function")
 			.beginKeywords("def")
-			.end("[:={\\[(\\n;]")
-			.excludeEnd(true)
+			.end(Regex.lookahead("[:={\\[(\\n;]"))
 			.contains(NAME);
+
+		Mode EXTENSION = new Mode()
+			.begin(list(
+				"^\\s*", // Is first token on the line
+				"extension",
+				"\\s+(?=[[(])")) // followed by at least one space and `[` or `(`
+			.beginScope(scopes(2, "keyword"));
+
+		List<Mode> END = list(
+			new Mode()
+				.begin(list(
+					"^\\s*", // Is first token on the line
+					"end",
+					"\\s+",
+					"(extension\\b)?")) // `extension` is the only marker that follows an `end` that cannot be captured by another rule.
+				.beginScope(scopes(
+					2, "keyword",
+					4, "keyword")));
+
+		// TODO: use negative look-behind in future
+		//       /(?<!\.)\binline(?=\s)/
+		List<Mode> INLINE_MODES = list(
+			new Mode()
+				.match("\\.inline\\b"),
+			new Mode()
+				.begin("\\binline(?=\\s)")
+				.keywords("inline"));
+
+		Mode USING_PARAM_CLAUSE = new Mode()
+			.begin(list(
+				"\\(\\s*", // Opening `(` of a parameter or argument list
+				"using",
+				"\\s+(?!\\))")) // Spaces not followed by `)`
+			.beginScope(scopes(2, "keyword"));
 
 		return new Mode()
 			.name("Scala")
 			.keywords(map(
 				"literal", "true false null",
-				"keyword", "type yield lazy override def with val var sealed abstract private trait object if forSome for while throw finally protected extends import final return else break new catch super class case package default try this match continue throws implicit"))
-			.contains(
-				hljs.C_LINE_COMMENT_MODE,
-				hljs.C_BLOCK_COMMENT_MODE,
-				STRING,
-				SYMBOL,
-				TYPE,
-				METHOD,
-				CLASS,
-				hljs.C_NUMBER_MODE,
-				ANNOTATION);
+				"keyword", "type yield lazy override def with val var sealed abstract private trait object if then forSome for while do throw finally protected extends import final return else break new catch super class case package default try this match continue throws implicit export enum given"))
+			.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, STRING, TYPE, METHOD, CLASS, hljs.C_NUMBER_MODE, EXTENSION, END, INLINE_MODES, USING_PARAM_CLAUSE, ANNOTATION));
 	}
 }

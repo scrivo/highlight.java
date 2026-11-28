@@ -32,6 +32,9 @@ public final class Javascript implements LanguageDefinition {
 		Mode FRAGMENT = new Mode()
 			.begin("<>")
 			.end("</>");
+
+		// to avoid some special cases inside isTrulyOpeningTag
+		String XML_SELF_CLOSING = "<[A-Za-z0-9\\\\._:-]+\\s*\\/>";
 		Mode XML_TAG = new Mode()
 			.begin("<[A-Za-z0-9\\\\._:-]+")
 			.end("\\/[A-Za-z0-9\\\\._:-]+>|\\/>")
@@ -42,22 +45,40 @@ public final class Javascript implements LanguageDefinition {
 			.set("isTrulyOpeningTag", (Mode.Callback) (match, response) -> {
 				Integer afterMatchIndex = match.group(0).length() + match.index();
 				String nextChar = charAt(match.input(), afterMatchIndex);
-
-				// nested type?
-				// HTML should not include another raw `<` inside a tag
-				// But a type might: `<Array<Array<number>>`, etc.
-				if (Objects.equals(nextChar, "<")) {
+				if (Objects.equals(nextChar, "<") || Objects.equals(nextChar, ",")) {
+					// HTML should not include another raw `<` inside a tag
+					// nested type?
+					// `<Array<Array<number>>`, etc.
+					// the , gives away that this is not HTML
+					// `<T, A extends keyof T, V>`
 					response.ignoreMatch();
 					return;
 				}
 
-				// <something>
-				// This is now either a tag or a type.
+				// `<something>`
+				// Quite possibly a tag, lets look for a matching closing tag...
 				if (Objects.equals(nextChar, ">")) {
 					// if we cannot find a matching closing tag, then we
 					// will ignore it
 					if (!hasClosingTag(match, afterMatchIndex)) {
 						response.ignoreMatch();
+					}
+				}
+
+				// `<blah />` (self-closing)
+				// handled by simpleSelfClosing rule
+				// `<From extends string>`
+				// technically this could be HTML, but it smells like a type
+				Match m = null;
+				String afterMatch = substr(match.input(), afterMatchIndex);
+
+				// NOTE: This is ugh, but added specifically for https://github.com/highlightjs/highlight.js/issues/3276
+				if (truthy((m = Js.match(afterMatch, "^\\s+extends\\s+")))) {
+					if (Objects.equals(m.index(), 0)) {
+						response.ignoreMatch();
+
+						// eslint-disable-next-line no-useless-return
+						return;
 					}
 				}
 			});
@@ -166,8 +187,10 @@ public final class Javascript implements LanguageDefinition {
 			HTML_TEMPLATE,
 			CSS_TEMPLATE,
 			TEMPLATE_STRING,
-			NUMBER,
-			hljs.REGEXP_MODE);
+			NUMBER);
+			// This is intentional:
+			// See https://github.com/highlightjs/highlight.js/issues/3288
+			// hljs.REGEXP_MODE
 		SUBST.contains = Js.<Mode>concat(SUBST_INTERNALS, new Mode()
 				// we need to pair up {} inside our subst to prevent
 				// it from ending too early by matching another }
@@ -195,6 +218,22 @@ public final class Javascript implements LanguageDefinition {
 		// ES6 classes
 		Mode CLASS_OR_EXTENDS = new Mode()
 			.variants(
+				// class Car extends vehicle
+				new Mode()
+					.match(list(
+						"class",
+						"\\s+",
+						IDENT_RE,
+						"\\s+",
+						"extends",
+						"\\s+",
+						Regex.concat(IDENT_RE, "(", Regex.concat("\\.", IDENT_RE), ")*")))
+					.scope(scopes(
+						1, "keyword",
+						3, "title.class",
+						5, "keyword",
+						7, "title.class.inherited")),
+				// class Car
 				new Mode()
 					.match(list(
 						"class",
@@ -202,19 +241,16 @@ public final class Javascript implements LanguageDefinition {
 						IDENT_RE))
 					.scope(scopes(
 						1, "keyword",
-						3, "title.class")),
-				new Mode()
-					.match(list(
-						"extends",
-						"\\s+",
-						Regex.concat(IDENT_RE, "(", Regex.concat("\\.", IDENT_RE), ")*")))
-					.scope(scopes(
-						1, "keyword",
-						3, "title.class.inherited")));
+						3, "title.class")));
 
 		Mode CLASS_REFERENCE = new Mode()
 			.relevance(0)
-			.match("\\b[A-Z][a-z]+([A-Z][a-z]+)*")
+			.match(Regex.either("\\bJSON", "\\b[A-Z][a-z]+([A-Z][a-z]+|\\d)*", "\\b[A-Z]{2,}([A-Z][a-z]+|\\d)+"))
+			// Hard coded exceptions
+			// Float32Array
+			// CSSFactory
+			// BLAH
+			// this will be flagged as a UPPER_CASE_CONSTANT instead
 			.className("title.class")
 			.keywords(objectMap(
 				"_", Js.<String>concat(Js.<String>list(), Ecmascript.TYPES, Ecmascript.ERROR_TYPES)));
@@ -305,7 +341,7 @@ public final class Javascript implements LanguageDefinition {
 			.aliases("js", "jsx", "mjs", "cjs")
 			.keywords(KEYWORDS)
 			// this will be extended by TypeScript
-			.set("exports", objectMap("PARAMS_CONTAINS", PARAMS_CONTAINS))
+			.set("exports", objectMap("PARAMS_CONTAINS", PARAMS_CONTAINS, "CLASS_REFERENCE", CLASS_REFERENCE))
 			.illegal("#(?![$_A-z])")
 			.contains(
 				hljs.SHEBANG(new Mode()
@@ -371,6 +407,7 @@ public final class Javascript implements LanguageDefinition {
 							// JSX
 							.variants(
 								new Mode().set("begin", FRAGMENT.begin).set("end", FRAGMENT.end),
+								new Mode().match(XML_SELF_CLOSING),
 								new Mode()
 									.set("begin", XML_TAG.begin)
 									// we carefully check the opening tag to see if it truly

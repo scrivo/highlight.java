@@ -136,6 +136,11 @@ public final class Java implements LanguageDefinition {
 					.relevance(2),
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,
+				new Mode()
+					.begin("\"\"\"")
+					.end("\"\"\"")
+					.className("string")
+					.contains(hljs.BACKSLASH_ESCAPE),
 				hljs.APOS_STRING_MODE,
 				hljs.QUOTE_STRING_MODE,
 				new Mode()

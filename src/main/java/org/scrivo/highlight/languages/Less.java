@@ -162,7 +162,8 @@ public final class Less implements LanguageDefinition {
 				new Mode()
 					.begin("\\b(" + join(CssShared.TAGS, "|") + ")\\b")
 					.className("selector-tag"),
-				IDENT_MODE("selector-tag", INTERP_IDENT_RE + "%?", 0), // '%' for more consistent coloring of @keyframes "tags"
+				modes.get("CSS_NUMBER_MODE"),
+				IDENT_MODE("selector-tag", INTERP_IDENT_RE, 0),
 				IDENT_MODE("selector-id", "#" + INTERP_IDENT_RE, null),
 				IDENT_MODE("selector-class", "\\." + INTERP_IDENT_RE, 0),
 				IDENT_MODE("selector-tag", "&", 0),
@@ -172,14 +173,15 @@ public final class Less implements LanguageDefinition {
 					.begin(":(" + join(CssShared.PSEUDO_CLASSES, "|") + ")"),
 				new Mode()
 					.className("selector-pseudo")
-					.begin("::(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")"),
+					.begin(":(:)?(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")"),
 				new Mode()
 					.begin("\\(")
 					.end("\\)")
 					.relevance(0)
 					.contains(VALUE_WITH_RULESETS), // argument list of parametric mixins
 				new Mode()
-					.begin("!important")); // eat !important after mixin call or it will be colored as tag
+					.begin("!important"), // eat !important after mixin call or it will be colored as tag
+				modes.get("FUNCTION_DISPATCH"));
 
 		Mode PSEUDO_SELECTOR_MODE = new Mode()
 			.begin(IDENT_RE + ":(:)?" + "(" + join(PSEUDO_SELECTORS, "|") + ")")

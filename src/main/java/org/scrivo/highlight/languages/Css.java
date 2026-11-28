@@ -26,9 +26,6 @@ public final class Css implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		Map<String, Mode> modes = CssShared.MODES(hljs);
-		Mode FUNCTION_DISPATCH = new Mode()
-			.className("built_in")
-			.begin("[\\w-]+(?=\\()");
 		Mode VENDOR_PREFIX = new Mode()
 			.begin("-(webkit|moz|ms|o)-(?=[a-z])");
 		String AT_MODIFIERS = "and or not only";
@@ -48,7 +45,7 @@ public final class Css implements LanguageDefinition {
 				// don't have a great class for this?
 				"keyframePosition", "selector-tag"))
 			.contains(
-				hljs.C_BLOCK_COMMENT_MODE,
+				modes.get("BLOCK_COMMENT"),
 				VENDOR_PREFIX,
 				// to recognize keyframe 40% etc which are outside the scope of our
 				// attribute value mode
@@ -68,7 +65,7 @@ public final class Css implements LanguageDefinition {
 						new Mode()
 							.begin(":(" + join(CssShared.PSEUDO_CLASSES, "|") + ")"),
 						new Mode()
-							.begin("::(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")")),
+							.begin(":(:)?(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")")),
 				// we may actually need this (12/2020)
 				// { // pseudo-selector params
 				//   begin: /\(/,
@@ -82,8 +79,8 @@ public final class Css implements LanguageDefinition {
 				// attribute values
 				new Mode()
 					.begin(":")
-					.end("[;}]")
-					.contains(Js.<Mode>concat(Js.<Mode>list(), modes.get("HEXCOLOR"), modes.get("IMPORTANT"), modes.get("CSS_NUMBER_MODE"), STRINGS, new Mode()
+					.end("[;}{]")
+					.contains(Js.<Mode>concat(Js.<Mode>list(), modes.get("BLOCK_COMMENT"), modes.get("HEXCOLOR"), modes.get("IMPORTANT"), modes.get("CSS_NUMBER_MODE"), STRINGS, new Mode()
 							.begin("(url|data-uri)\\(")
 							.end("\\)")
 							.relevance(0) // from keywords
@@ -95,7 +92,7 @@ public final class Css implements LanguageDefinition {
 									// of a string, which ends with `)` (from the parent mode)
 									.begin("[^)]")
 									.endsWithParent(true)
-									.excludeEnd(true)), FUNCTION_DISPATCH)),
+									.excludeEnd(true)), modes.get("FUNCTION_DISPATCH"))),
 					// needed to highlight these as strings and to avoid issues with
 					// illegal characters that might be inside urls that would tigger the
 					// languages illegal stack

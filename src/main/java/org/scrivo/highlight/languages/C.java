@@ -107,7 +107,6 @@ public final class C implements LanguageDefinition {
 			"auto",
 			"break",
 			"case",
-			"const",
 			"continue",
 			"default",
 			"do",
@@ -123,7 +122,6 @@ public final class C implements LanguageDefinition {
 			"restrict",
 			"return",
 			"sizeof",
-			"static",
 			"struct",
 			"switch",
 			"typedef",
@@ -162,6 +160,9 @@ public final class C implements LanguageDefinition {
 			"_Decimal32",
 			"_Decimal64",
 			"_Decimal128",
+			// modifiers
+			"const",
+			"static",
 			// aliases
 			"complex",
 			"bool",

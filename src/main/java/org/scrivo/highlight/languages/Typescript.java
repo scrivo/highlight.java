@@ -28,20 +28,9 @@ public final class Typescript implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		Mode tsLanguage = new Javascript().define(hljs);
+
 		String IDENT_RE = Ecmascript.IDENT_RE;
-		Mode NAMESPACE = new Mode()
-			.beginKeywords("namespace")
-			.end("\\{")
-			.excludeEnd(true);
-		Mode INTERFACE = new Mode()
-			.beginKeywords("interface")
-			.end("\\{")
-			.excludeEnd(true)
-			.keywords("interface extends");
-		Mode USE_STRICT = new Mode()
-			.className("meta")
-			.relevance(10)
-			.begin("^\\s*['\"]use strict['\"]");
 		List<String> TYPES = list(
 			"any",
 			"void",
@@ -51,6 +40,23 @@ public final class Typescript implements LanguageDefinition {
 			"object",
 			"never",
 			"enum");
+		Mode NAMESPACE = new Mode()
+			.beginKeywords("namespace")
+			.end("\\{")
+			.excludeEnd(true)
+			.contains(((Mode) Js.get(tsLanguage.get("exports"), "CLASS_REFERENCE")));
+		Mode INTERFACE = new Mode()
+			.beginKeywords("interface")
+			.end("\\{")
+			.excludeEnd(true)
+			.keywords(objectMap(
+				"keyword", "interface extends",
+				"built_in", TYPES))
+			.contains(((Mode) Js.get(tsLanguage.get("exports"), "CLASS_REFERENCE")));
+		Mode USE_STRICT = new Mode()
+			.className("meta")
+			.relevance(10)
+			.begin("^\\s*['\"]use strict['\"]");
 		List<String> TS_SPECIFIC_KEYWORDS = list(
 			"type",
 			"namespace",
@@ -72,8 +78,6 @@ public final class Typescript implements LanguageDefinition {
 		Mode DECORATOR = new Mode()
 			.className("meta")
 			.begin("@" + IDENT_RE);
-
-		Mode tsLanguage = new Javascript().define(hljs);
 
 		// this should update anywhere keywords is used since
 		// it will be the same actual JS object

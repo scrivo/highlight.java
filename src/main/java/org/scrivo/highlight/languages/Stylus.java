@@ -97,7 +97,7 @@ public final class Stylus implements LanguageDefinition {
 					.begin("&?:(" + join(CssShared.PSEUDO_CLASSES, "|") + ")" + LOOKAHEAD_TAG_END),
 				new Mode()
 					.className("selector-pseudo")
-					.begin("&?::(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")" + LOOKAHEAD_TAG_END),
+					.begin("&?:(:)?(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")" + LOOKAHEAD_TAG_END),
 				modes.get("ATTRIBUTE_SELECTOR_MODE"),
 				new Mode()
 					.className("keyword")
@@ -158,6 +158,7 @@ public final class Stylus implements LanguageDefinition {
 							hljs.C_BLOCK_COMMENT_MODE,
 							modes.get("IMPORTANT"))
 						.illegal("\\.")
-						.relevance(0)));
+						.relevance(0)),
+				modes.get("FUNCTION_DISPATCH"));
 	}
 }

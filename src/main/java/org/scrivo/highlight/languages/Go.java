@@ -46,36 +46,12 @@ public final class Go implements LanguageDefinition {
 			"real",
 			"recover",
 			"delete");
-		List<String> KWS = list(
-			"break",
-			"default",
-			"func",
-			"interface",
-			"select",
-			"case",
-			"map",
-			"struct",
-			"chan",
-			"else",
-			"goto",
-			"package",
-			"switch",
-			"const",
-			"fallthrough",
-			"if",
-			"range",
-			"type",
-			"continue",
-			"for",
-			"import",
-			"return",
-			"var",
-			"go",
-			"defer",
+		List<String> TYPES = list(
 			"bool",
 			"byte",
 			"complex64",
 			"complex128",
+			"error",
 			"float32",
 			"float64",
 			"int8",
@@ -91,8 +67,35 @@ public final class Go implements LanguageDefinition {
 			"uint",
 			"uintptr",
 			"rune");
+		List<String> KWS = list(
+			"break",
+			"case",
+			"chan",
+			"const",
+			"continue",
+			"default",
+			"defer",
+			"else",
+			"fallthrough",
+			"for",
+			"func",
+			"go",
+			"goto",
+			"if",
+			"import",
+			"interface",
+			"map",
+			"package",
+			"range",
+			"return",
+			"select",
+			"struct",
+			"switch",
+			"type",
+			"var");
 		Map<String, Object> KEYWORDS = objectMap(
 			"keyword", KWS,
+			"type", TYPES,
 			"literal", LITERALS,
 			"built_in", BUILT_INS);
 		return new Mode()
@@ -131,6 +134,7 @@ public final class Go implements LanguageDefinition {
 							.className("params")
 							.begin("\\(")
 							.end("\\)")
+							.endsParent(true)
 							.keywords(KEYWORDS)
 							.illegal("[\"']")));
 	}

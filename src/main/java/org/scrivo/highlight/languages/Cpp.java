@@ -122,7 +122,6 @@ public final class Cpp implements LanguageDefinition {
 			"co_yield",
 			"compl",
 			"concept",
-			"const",
 			"const_cast|10",
 			"consteval",
 			"constexpr",
@@ -166,9 +165,7 @@ public final class Cpp implements LanguageDefinition {
 			"reinterpret_cast|10",
 			"requires",
 			"return",
-			"signed",
 			"sizeof",
-			"static",
 			"static_assert",
 			"static_cast|10",
 			"struct",
@@ -186,13 +183,12 @@ public final class Cpp implements LanguageDefinition {
 			"typeid",
 			"typename",
 			"union",
-			"unsigned",
 			"using",
 			"virtual",
 			"volatile",
 			"while",
 			"xor",
-			"xor_eq,");
+			"xor_eq");
 
 		// https://en.cppreference.com/w/cpp/keyword
 		List<String> RESERVED_TYPES = list(
@@ -207,7 +203,11 @@ public final class Cpp implements LanguageDefinition {
 			"long",
 			"short",
 			"void",
-			"wchar_t");
+			"wchar_t",
+			"unsigned",
+			"signed",
+			"const",
+			"static");
 
 		List<String> TYPE_HINTS = list(
 			"any",
@@ -391,7 +391,7 @@ public final class Cpp implements LanguageDefinition {
 			.keywords(objectMap(
 				// Only for relevance, not highlighting.
 				"_hint", FUNCTION_HINTS))
-			.begin(Regex.concat("\\b", "(?!decltype)", "(?!if)", "(?!for)", "(?!while)", hljs.IDENT_RE, Regex.lookahead("(<[^<>]+>|)\\s*\\(")));
+			.begin(Regex.concat("\\b", "(?!decltype)", "(?!if)", "(?!for)", "(?!switch)", "(?!while)", hljs.IDENT_RE, Regex.lookahead("(<[^<>]+>|)\\s*\\(")));
 
 		List<Mode> EXPRESSION_CONTAINS = list(
 			FUNCTION_DISPATCH,

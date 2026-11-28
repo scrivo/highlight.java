@@ -24,6 +24,7 @@ public final class Python implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		String IDENT_RE = "[\\p{XID_Start}_]\\p{XID_Continue}*";
 		List<String> RESERVED_WORDS = list(
 			"and",
 			"as",
@@ -326,6 +327,7 @@ public final class Python implements LanguageDefinition {
 				"py",
 				"gyp",
 				"ipython")
+			.unicodeRegex(true)
 			.keywords(KEYWORDS)
 			.illegal("(<\\/|->|\\?)|=>")
 			.contains(
@@ -346,7 +348,7 @@ public final class Python implements LanguageDefinition {
 					.match(list(
 						"def",
 						"\\s+",
-						hljs.UNDERSCORE_IDENT_RE))
+						IDENT_RE))
 					.scope(scopes(
 						1, "keyword",
 						3, "title.function"))
@@ -357,16 +359,16 @@ public final class Python implements LanguageDefinition {
 							.match(list(
 								"class",
 								"\\s+",
-								hljs.UNDERSCORE_IDENT_RE,
+								IDENT_RE,
 								"\\s*",
 								"\\(\\s*",
-								hljs.UNDERSCORE_IDENT_RE,
+								IDENT_RE,
 								"\\s*\\)")),
 						new Mode()
 							.match(list(
 								"class",
 								"\\s+",
-								hljs.UNDERSCORE_IDENT_RE)))
+								IDENT_RE)))
 					.scope(scopes(
 						1, "keyword",
 						3, "title.class",

@@ -5,15 +5,17 @@ package org.scrivo.highlight.languages;
 import static org.scrivo.highlight.Js.*;
 
 import java.util.List;
+import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: F#
  * Author: Jonas Follesø &lt;jonas&#64;follesoe.no&gt;
- * Contributors: Troy Kershaw &lt;hello&#64;troykershaw.com&gt;, Henrik Feldt &lt;henrik&#64;haf.se&gt;
+ * Contributors: Troy Kershaw &lt;hello&#64;troykershaw.com&gt;, Henrik Feldt &lt;henrik&#64;haf.se&gt;, Melvyn Laïly &lt;melvyn.laily&#64;gmail.com&gt;
  * Website: https://docs.microsoft.com/en-us/dotnet/fsharp/
  * Category: functional
  */
@@ -23,13 +25,6 @@ public final class Fsharp implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode TYPEPARAM = new Mode()
-			.begin("<")
-			.end(">")
-			.contains(
-				hljs.inherit(hljs.TITLE_MODE, new Mode()
-						.begin("'[a-zA-Z0-9_]+")));
-
 		List<String> KEYWORDS = list(
 			"abstract",
 			"and",
@@ -49,8 +44,9 @@ public final class Fsharp implements LanguageDefinition {
 			"end",
 			"exception",
 			"extern",
-			"false",
+			// "false", // literal
 			"finally",
+			"fixed",
 			"for",
 			"fun",
 			"function",
@@ -69,7 +65,8 @@ public final class Fsharp implements LanguageDefinition {
 			"mutable",
 			"namespace",
 			"new",
-			"null",
+			// "not", // built_in
+			// "null", // literal
 			"of",
 			"open",
 			"or",
@@ -78,12 +75,11 @@ public final class Fsharp implements LanguageDefinition {
 			"public",
 			"rec",
 			"return",
-			"sig",
 			"static",
 			"struct",
 			"then",
 			"to",
-			"true",
+			// "true", // literal
 			"try",
 			"type",
 			"upcast",
@@ -95,49 +91,310 @@ public final class Fsharp implements LanguageDefinition {
 			"with",
 			"yield");
 
-		return new Mode()
-			.name("F#")
-			.aliases("fs")
-			.keywords(KEYWORDS)
-			.illegal("\\/\\*")
+		Mode BANG_KEYWORD_MODE = new Mode()
+			// monad builder keywords (matches before non-bang keywords)
+			.scope("keyword")
+			.match("\\b(yield|return|let|do|match|use)!");
+
+		List<String> PREPROCESSOR_KEYWORDS = list(
+			"if",
+			"else",
+			"endif",
+			"line",
+			"nowarn",
+			"light",
+			"r",
+			"i",
+			"I",
+			"load",
+			"time",
+			"help",
+			"quit");
+
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"null",
+			"Some",
+			"None",
+			"Ok",
+			"Error",
+			"infinity",
+			"infinityf",
+			"nan",
+			"nanf");
+
+		List<String> SPECIAL_IDENTIFIERS = list(
+			"__LINE__",
+			"__SOURCE_DIRECTORY__",
+			"__SOURCE_FILE__");
+
+		List<String> TYPES = list(
+			// basic types
+			"bool",
+			"byte",
+			"sbyte",
+			"int8",
+			"int16",
+			"int32",
+			"uint8",
+			"uint16",
+			"uint32",
+			"int",
+			"uint",
+			"int64",
+			"uint64",
+			"nativeint",
+			"unativeint",
+			"decimal",
+			"float",
+			"double",
+			"float32",
+			"single",
+			"char",
+			"string",
+			"unit",
+			"bigint",
+			// other native types or lowercase aliases
+			"option",
+			"voption",
+			"list",
+			"array",
+			"seq",
+			"byref",
+			"exn",
+			"inref",
+			"nativeptr",
+			"obj",
+			"outref",
+			"voidptr");
+
+		List<String> BUILTINS = list(
+			// Somewhat arbitrary list of builtin functions and values.
+			// Most of them are declared in Microsoft.FSharp.Core
+			// I tried to stay relevant by adding only the most idiomatic
+			// and most used symbols that are not already declared as types.
+			"not",
+			"ref",
+			"raise",
+			"reraise",
+			"dict",
+			"readOnlyDict",
+			"set",
+			"enum",
+			"sizeof",
+			"typeof",
+			"typedefof",
+			"nameof",
+			"nullArg",
+			"invalidArg",
+			"invalidOp",
+			"id",
+			"fst",
+			"snd",
+			"ignore",
+			"lock",
+			"using",
+			"box",
+			"unbox",
+			"tryUnbox",
+			"printf",
+			"printfn",
+			"sprintf",
+			"eprintf",
+			"eprintfn",
+			"fprintf",
+			"fprintfn",
+			"failwith",
+			"failwithf");
+
+		Map<String, Object> ALL_KEYWORDS = objectMap(
+			"type", TYPES,
+			"keyword", KEYWORDS,
+			"literal", LITERALS,
+			"built_in", BUILTINS,
+			"variable.constant", SPECIAL_IDENTIFIERS);
+
+		// (* potentially multi-line Meta Language style comment *)
+		Mode ML_COMMENT = hljs.COMMENT("\\(\\*(?!\\))", "\\*\\)", new Mode()
+				.contains(Mode.SELF));
+
+		// Either a multi-line (* Meta Language style comment *) or a single line // C style comment.
+		Mode COMMENT = new Mode()
+			.variants(
+				ML_COMMENT,
+				hljs.C_LINE_COMMENT_MODE);
+
+		// 'a or ^a
+		Mode GENERIC_TYPE_SYMBOL = new Mode()
+			.match(Regex.concat("('|\\^)", hljs.UNDERSCORE_IDENT_RE))
+			.scope("symbol")
+			.relevance(0);
+
+		Mode COMPUTATION_EXPRESSION = new Mode()
+			// computation expressions:
+			.scope("computation-expression")
+			.match("\\b[_a-z]\\w*(?=\\s*\\{)");
+
+		Mode PREPROCESSOR = new Mode()
+			// preprocessor directives and fsi commands:
+			.begin(list(
+				"^\\s*",
+				Regex.concat("#", Regex.either(PREPROCESSOR_KEYWORDS.toArray(new String[0]))),
+				"\\b"))
+			.beginScope(scopes(2, "meta"))
+			.end(Regex.lookahead("\\s|$"));
+
+		// TODO: this definition is missing support for type suffixes and octal notation.
+		// BUG: range operator without any space is wrongly interpreted as a single number (e.g. 1..10 )
+		Mode NUMBER = new Mode()
+			.variants(
+				hljs.BINARY_NUMBER_MODE,
+				hljs.C_NUMBER_MODE);
+
+		// All the following string definitions are potentially multi-line.
+		// BUG: these definitions are missing support for byte strings (suffixed with B)
+		// "..."
+		Mode QUOTED_STRING = new Mode()
+			.scope("string")
+			.begin("\"")
+			.end("\"")
+			.contains(hljs.BACKSLASH_ESCAPE);
+
+		// @"..."
+		Mode VERBATIM_STRING = new Mode()
+			.scope("string")
+			.begin("@\"")
+			.end("\"")
 			.contains(
 				new Mode()
-					// monad builder keywords (matches before non-bang kws)
-					.className("keyword")
-					.begin("\\b(yield|return|let|do)!"),
+					.match("\"\""), // escaped "
+				hljs.BACKSLASH_ESCAPE);
+
+		// """..."""
+		Mode TRIPLE_QUOTED_STRING = new Mode()
+			.scope("string")
+			.begin("\"\"\"")
+			.end("\"\"\"")
+			.relevance(2);
+		Mode SUBST = new Mode()
+			.scope("subst")
+			.begin("\\{")
+			.end("\\}")
+			.keywords(ALL_KEYWORDS);
+
+		// $"...{1+1}..."
+		Mode INTERPOLATED_STRING = new Mode()
+			.scope("string")
+			.begin("\\$\"")
+			.end("\"")
+			.contains(
 				new Mode()
-					.className("string")
-					.begin("@\"")
-					.end("\"")
+					.match("\\{\\{"), // escaped {
+				new Mode()
+					.match("\\}\\}"), // escaped }
+				hljs.BACKSLASH_ESCAPE,
+				SUBST);
+
+		// $@"...{1+1}..."
+		Mode INTERPOLATED_VERBATIM_STRING = new Mode()
+			.scope("string")
+			.begin("(\\$@|@\\$)\"")
+			.end("\"")
+			.contains(
+				new Mode()
+					.match("\\{\\{"), // escaped {
+				new Mode()
+					.match("\\}\\}"), // escaped }
+				new Mode()
+					.match("\"\""),
+				hljs.BACKSLASH_ESCAPE,
+				SUBST);
+
+		// $"""...{1+1}..."""
+		Mode INTERPOLATED_TRIPLE_QUOTED_STRING = new Mode()
+			.scope("string")
+			.begin("\\$\"\"\"")
+			.end("\"\"\"")
+			.contains(
+				new Mode()
+					.match("\\{\\{"), // escaped {
+				new Mode()
+					.match("\\}\\}"), // escaped }
+				SUBST)
+			.relevance(2);
+
+		// '.'
+		Mode CHAR_LITERAL = new Mode()
+			.scope("string")
+			.match(Regex.concat("'", Regex.either("[^\\\\']", "\\\\(?:.|\\d{3}|x[a-fA-F\\d]{2}|u[a-fA-F\\d]{4}|U[a-fA-F\\d]{8})"), "'"));
+			// either a single non escaped char...
+			// ...or an escape sequence
+
+		// F# allows a lot of things inside string placeholders.
+		// Things that don't currently seem allowed by the compiler: types definition, attributes usage.
+		// (Strictly speaking, some of the followings are only allowed inside triple quoted interpolated strings...)
+		SUBST.contains = list(
+			INTERPOLATED_VERBATIM_STRING,
+			INTERPOLATED_STRING,
+			VERBATIM_STRING,
+			QUOTED_STRING,
+			CHAR_LITERAL,
+			BANG_KEYWORD_MODE,
+			COMMENT,
+			COMPUTATION_EXPRESSION,
+			PREPROCESSOR,
+			NUMBER,
+			GENERIC_TYPE_SYMBOL);
+		Mode STRING = new Mode()
+			.variants(
+				INTERPOLATED_TRIPLE_QUOTED_STRING,
+				INTERPOLATED_VERBATIM_STRING,
+				INTERPOLATED_STRING,
+				TRIPLE_QUOTED_STRING,
+				VERBATIM_STRING,
+				QUOTED_STRING,
+				CHAR_LITERAL);
+
+		return new Mode()
+			.name("F#")
+			.aliases(
+				"fs",
+				"f#")
+			.keywords(ALL_KEYWORDS)
+			.illegal("\\/\\*")
+			.classNameAliases(map("computation-expression", "keyword"))
+			.contains(
+				BANG_KEYWORD_MODE,
+				STRING,
+				COMMENT,
+				new Mode()
+					// type MyType<'a> = ...
+					.begin(list(
+						"type",
+						"\\s+",
+						hljs.UNDERSCORE_IDENT_RE))
+					.beginScope(scopes(
+						1, "keyword",
+						3, "title.class"))
+					.end(Regex.lookahead("\\(|=|$"))
+					.contains(GENERIC_TYPE_SYMBOL),
+				new Mode()
+					// [<Attributes("")>]
+					.scope("meta")
+					.begin("^\\s*\\[<")
+					.excludeBegin(true)
+					.end(Regex.lookahead(">\\]"))
+					.relevance(2)
 					.contains(
 						new Mode()
-							.begin("\"\"")),
-				new Mode()
-					.className("string")
-					.begin("\"\"\"")
-					.end("\"\"\""),
-				hljs.COMMENT("\\(\\*(\\s)", "\\*\\)", new Mode()
-						.contains(Mode.SELF)),
-				new Mode()
-					.className("class")
-					.beginKeywords("type")
-					.end("\\(|=|$")
-					.excludeEnd(true)
-					.contains(
-						hljs.UNDERSCORE_TITLE_MODE,
-						TYPEPARAM),
-				new Mode()
-					.className("meta")
-					.begin("\\[<")
-					.end(">\\]")
-					.relevance(10),
-				new Mode()
-					.className("symbol")
-					.begin("\\B('[A-Za-z])\\b")
-					.contains(hljs.BACKSLASH_ESCAPE),
-				hljs.C_LINE_COMMENT_MODE,
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.set("illegal", null)),
-				hljs.C_NUMBER_MODE);
+							.scope("string")
+							.begin("\"")
+							.end("\""),
+						NUMBER),
+				COMPUTATION_EXPRESSION,
+				PREPROCESSOR,
+				NUMBER,
+				GENERIC_TYPE_SYMBOL);
 	}
 }
