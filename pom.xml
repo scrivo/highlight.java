@@ -5,7 +5,7 @@
 
 	<groupId>org.scrivo</groupId>
 	<artifactId>highlight</artifactId>
-	<version>11.2.0</version>
+	<version>11.3.0</version>
 	<packaging>jar</packaging>
 
 	<name>highlight.java</name>
