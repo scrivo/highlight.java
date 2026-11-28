@@ -149,7 +149,7 @@ public final class Wren implements LanguageDefinition {
 		// CamelCase
 		Mode CLASS_REFERENCE = new Mode()
 			.relevance(0)
-			.match("[A-Z]+[a-z]+([A-Z]+[a-z]+)*")
+			.match("\\b[A-Z]+[a-z]+([A-Z]+[a-z]+)*")
 			.scope("title.class")
 			.keywords(objectMap("_", CORE_CLASSES));
 

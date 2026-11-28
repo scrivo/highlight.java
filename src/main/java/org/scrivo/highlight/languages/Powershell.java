@@ -207,7 +207,7 @@ public final class Powershell implements LanguageDefinition {
 					.begin("(" + COMPARISON_OPERATORS + ")\\b"),
 				new Mode()
 					.className("literal")
-					.begin("(-)[\\w\\d]+")
+					.begin("(-){1,2}[\\w\\d-]+")
 					.relevance(0));
 
 		Mode STATIC_MEMBER = new Mode()
@@ -290,6 +290,7 @@ public final class Powershell implements LanguageDefinition {
 		return new Mode()
 			.name("PowerShell")
 			.aliases(
+				"pwsh",
 				"ps",
 				"ps1")
 			.case_insensitive(true)

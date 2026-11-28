@@ -100,10 +100,13 @@ public final class Markdown implements LanguageDefinition {
 					.relevance(1),
 				// whatever else, lower relevance (might not be a link at all)
 				new Mode()
-					.begin("\\[.+?\\]\\(.*?\\)")
+					.begin("\\[.*?\\]\\(.*?\\)")
 					.relevance(0))
 			.returnBegin(true)
 			.contains(
+				new Mode()
+					// empty strings for alt or link text
+					.match("\\[(?=\\])"),
 				new Mode()
 					.className("string")
 					.relevance(0)

@@ -77,17 +77,12 @@ public final class R implements LanguageDefinition {
 								// doctags shouldn’t be treated as such. See
 								// `test/markup/r/roxygen.txt` for an example.
 								.scope("doctag")
-								.begin("@examples")
+								.match("@examples")
 								.starts(new Mode()
-									.contains(
-										new Mode().begin("\\n"),
-										new Mode()
-											.begin("#'\\s*(?=@[a-zA-Z]+)")
-											.endsParent(true),
-										new Mode()
-											.begin("#'")
-											.end("$")
-											.excludeBegin(true))),
+									.end(Regex.lookahead(Regex.either("\\n^#'\\s*(?=@[a-zA-Z]+)", "\\n^(?!#')")))
+									// end if another doc comment
+									// or a line with no comment
+									.endsParent(true)),
 							new Mode()
 								// Handle `@param` to highlight the parameter name following
 								// after.
@@ -98,15 +93,15 @@ public final class R implements LanguageDefinition {
 									new Mode()
 										.scope("variable")
 										.variants(
-											new Mode().begin(IDENT_RE),
-											new Mode().begin("`(?:\\\\.|[^`\\\\])+`"))
+											new Mode().match(IDENT_RE),
+											new Mode().match("`(?:\\\\.|[^`\\\\])+`"))
 										.endsParent(true)),
 							new Mode()
 								.scope("doctag")
-								.begin("@[a-zA-Z]+"),
+								.match("@[a-zA-Z]+"),
 							new Mode()
 								.scope("keyword")
-								.begin("\\\\[a-zA-Z]+"))),
+								.match("\\\\[a-zA-Z]+"))),
 				hljs.HASH_COMMENT_MODE,
 				new Mode()
 					.scope("string")

@@ -10,6 +10,7 @@ import java.util.Map;
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Elixir
@@ -26,86 +27,125 @@ public final class Elixir implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		String ELIXIR_IDENT_RE = "[a-zA-Z_][a-zA-Z0-9_.]*(!|\\?)?";
 		String ELIXIR_METHOD_RE = "[a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|=~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~`|]|\\[\\]=?";
-		Map<String, String> ELIXIR_KEYWORDS = map(
+		List<String> KEYWORDS = list(
+			"after",
+			"alias",
+			"and",
+			"case",
+			"catch",
+			"cond",
+			"defstruct",
+			"do",
+			"else",
+			"end",
+			"fn",
+			"for",
+			"if",
+			"import",
+			"in",
+			"not",
+			"or",
+			"quote",
+			"raise",
+			"receive",
+			"require",
+			"reraise",
+			"rescue",
+			"try",
+			"unless",
+			"unquote",
+			"unquote_splicing",
+			"use",
+			"when",
+			"with|0");
+		List<String> LITERALS = list(
+			"false",
+			"nil",
+			"true");
+		Map<String, Object> KWS = objectMap(
 			"$pattern", ELIXIR_IDENT_RE,
-			"keyword", "and false then defined module in return redo retry end for true self when "
-					+ "next until do begin unless nil break not case cond alias while ensure or "
-					+ "include use alias fn quote require import with|0");
+			"keyword", KEYWORDS,
+			"literal", LITERALS);
 		Mode SUBST = new Mode()
 			.className("subst")
 			.begin("#\\{")
 			.end("\\}")
-			.keywords(ELIXIR_KEYWORDS);
+			.keywords(KWS);
 		Mode NUMBER = new Mode()
 			.className("number")
-			.begin("(\\b0o[0-7_]+)|(\\b0b[01_]+)|(\\b0x[0-9a-fA-F_]+)|(-?\\b[1-9][0-9_]*(\\.[0-9_]+([eE][-+]?[0-9]+)?)?)")
+			.begin("(\\b0o[0-7_]+)|(\\b0b[01_]+)|(\\b0x[0-9a-fA-F_]+)|(-?\\b[0-9][0-9_]*(\\.[0-9_]+([eE][-+]?[0-9]+)?)?)")
+			.relevance(0);
+
+		// TODO: could be tightened
+		// https://elixir-lang.readthedocs.io/en/latest/intro/18.html
+		// but you also need to include closing delemeters in the escape list per
+		// individual sigil mode from what I can tell,
+		// ie: \} might or might not be an escape depending on the sigil used
+		String ESCAPES_RE = "\\\\[\\s\\S]";
+
+		// const ESCAPES_RE = /\\["'\\abdefnrstv0]/;
+		Mode BACKSLASH_ESCAPE = new Mode()
+			.match(ESCAPES_RE)
+			.scope("char.escape")
 			.relevance(0);
 		String SIGIL_DELIMITERS = "[/|([{<\"']";
+		List<Mode> SIGIL_DELIMITER_MODES = list(
+			new Mode()
+				.begin("\"")
+				.end("\""),
+			new Mode()
+				.begin("'")
+				.end("'"),
+			new Mode()
+				.begin("\\/")
+				.end("\\/"),
+			new Mode()
+				.begin("\\|")
+				.end("\\|"),
+			new Mode()
+				.begin("\\(")
+				.end("\\)"),
+			new Mode()
+				.begin("\\[")
+				.end("\\]"),
+			new Mode()
+				.begin("\\{")
+				.end("\\}"),
+			new Mode()
+				.begin("<")
+				.end(">"));
+
 		Mode LOWERCASE_SIGIL = new Mode()
 			.className("string")
 			.begin("~[a-z]" + "(?=" + SIGIL_DELIMITERS + ")")
-			.contains(
-				new Mode()
-					.endsParent(true)
+			.contains(map(SIGIL_DELIMITER_MODES, x -> hljs.inherit(x, new Mode()
 					.contains(
-						new Mode()
-							.contains(
-								hljs.BACKSLASH_ESCAPE,
-								SUBST)
-							.variants(
-								new Mode()
-									.begin("\"")
-									.end("\""),
-								new Mode()
-									.begin("'")
-									.end("'"),
-								new Mode()
-									.begin("\\/")
-									.end("\\/"),
-								new Mode()
-									.begin("\\|")
-									.end("\\|"),
-								new Mode()
-									.begin("\\(")
-									.end("\\)"),
-								new Mode()
-									.begin("\\[")
-									.end("\\]"),
-								new Mode()
-									.begin("\\{")
-									.end("\\}"),
-								new Mode()
-									.begin("<")
-									.end(">"))));
+						escapeSigilEnd(x.end),
+						BACKSLASH_ESCAPE,
+						SUBST))));
 
 		Mode UPCASE_SIGIL = new Mode()
 			.className("string")
 			.begin("~[A-Z]" + "(?=" + SIGIL_DELIMITERS + ")")
-			.contains(
+			.contains(map(SIGIL_DELIMITER_MODES, x -> hljs.inherit(x, new Mode()
+					.contains(escapeSigilEnd(x.end)))));
+
+		Mode REGEX_SIGIL = new Mode()
+			.className("regex")
+			.variants(
 				new Mode()
-					.begin("\"")
-					.end("\""),
+					.begin("~r" + "(?=" + SIGIL_DELIMITERS + ")")
+					.contains(map(SIGIL_DELIMITER_MODES, x -> hljs.inherit(x, new Mode()
+							.end(Regex.concat(source(x.end), "[uismxfU]{0,7}"))
+							.contains(
+								escapeSigilEnd(x.end),
+								BACKSLASH_ESCAPE,
+								SUBST)))),
 				new Mode()
-					.begin("'")
-					.end("'"),
-				new Mode()
-					.begin("\\/")
-					.end("\\/"),
-				new Mode()
-					.begin("\\|")
-					.end("\\|"),
-				new Mode()
-					.begin("\\(")
-					.end("\\)"),
-				new Mode()
-					.begin("\\[")
-					.end("\\]"),
-				new Mode()
-					.begin("\\{")
-					.end("\\}"),
-				new Mode()
-					.begin("<")
-					.end(">"));
+					.begin("~R" + "(?=" + SIGIL_DELIMITERS + ")")
+					.contains(map(SIGIL_DELIMITER_MODES, x -> hljs.inherit(x, new Mode()
+							.end(Regex.concat(source(x.end), "[uismxfU]{0,7}"))
+							.contains(escapeSigilEnd(x.end))))));
 
 		Mode STRING = new Mode()
 			.className("string")
@@ -143,7 +183,7 @@ public final class Elixir implements LanguageDefinition {
 					.end("\""));
 		Mode FUNCTION = new Mode()
 			.className("function")
-			.beginKeywords("def defp defmacro")
+			.beginKeywords("def defp defmacro defmacrop")
 			.end("\\B\\b") // the mode is ended by the title
 			.contains(
 				hljs.inherit(hljs.TITLE_MODE, new Mode()
@@ -155,6 +195,7 @@ public final class Elixir implements LanguageDefinition {
 				.end("\\bdo\\b|$|;"));
 		List<Mode> ELIXIR_DEFAULT_CONTAINS = list(
 			STRING,
+			REGEX_SIGIL,
 			UPCASE_SIGIL,
 			LOWERCASE_SIGIL,
 			hljs.HASH_COMMENT_MODE,
@@ -179,37 +220,20 @@ public final class Elixir implements LanguageDefinition {
 				.className("variable")
 				.begin("(\\$\\W)|((\\$|@@?)(\\w+))"),
 			new Mode()
-				.begin("->"),
-			new Mode()
-				// regexp container
-				.begin("(" + hljs.RE_STARTERS_RE + ")\\s*")
-				.contains(
-					hljs.HASH_COMMENT_MODE,
-					new Mode()
-						// to prevent false regex triggers for the division function:
-						// /:
-						.begin("\\/: (?=\\d+\\s*[,\\]])")
-						.relevance(0)
-						.contains(NUMBER),
-					new Mode()
-						.className("regexp")
-						.illegal("\\n")
-						.contains(
-							hljs.BACKSLASH_ESCAPE,
-							SUBST)
-						.variants(
-							new Mode()
-								.begin("/")
-								.end("/[a-z]*"),
-							new Mode()
-								.begin("%r\\[")
-								.end("\\][a-z]*")))
-				.relevance(0));
+				.begin("->"));
 		SUBST.contains = ELIXIR_DEFAULT_CONTAINS;
 
 		return new Mode()
 			.name("Elixir")
-			.keywords(ELIXIR_KEYWORDS)
+			.aliases("ex", "exs")
+			.keywords(KWS)
 			.contains(ELIXIR_DEFAULT_CONTAINS);
+	}
+
+	private static Mode escapeSigilEnd(Object end) {
+		return new Mode()
+			.scope("char.escape")
+			.begin(Regex.concat("\\\\", source(end)))
+			.relevance(0);
 	}
 }

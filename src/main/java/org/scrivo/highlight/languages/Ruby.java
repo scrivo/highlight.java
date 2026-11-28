@@ -200,7 +200,7 @@ public final class Ruby implements LanguageDefinition {
 					.relevance(0),
 				NUMBER,
 				new Mode()
-					// negative-look forward attemps to prevent false matches like:
+					// negative-look forward attempts to prevent false matches like:
 					// @ident@ or $ident$ that might indicate this is not ruby at all
 					.className("variable")
 					.begin("(\\$\\W)|((\\$|@@?)(\\w+))(?=[^@$?])" + "(?![A-Za-z])(?![@$?'])"),

@@ -346,7 +346,7 @@ public final class Python implements LanguageDefinition {
 					.match(list(
 						"def",
 						"\\s+",
-						hljs.IDENT_RE))
+						hljs.UNDERSCORE_IDENT_RE))
 					.scope(scopes(
 						1, "keyword",
 						3, "title.function"))
@@ -357,16 +357,16 @@ public final class Python implements LanguageDefinition {
 							.match(list(
 								"class",
 								"\\s+",
-								hljs.IDENT_RE,
+								hljs.UNDERSCORE_IDENT_RE,
 								"\\s*",
 								"\\(\\s*",
-								hljs.IDENT_RE,
+								hljs.UNDERSCORE_IDENT_RE,
 								"\\s*\\)")),
 						new Mode()
 							.match(list(
 								"class",
 								"\\s+",
-								hljs.IDENT_RE)))
+								hljs.UNDERSCORE_IDENT_RE)))
 					.scope(scopes(
 						1, "keyword",
 						3, "title.class",

@@ -137,7 +137,7 @@ public final class Clojure implements LanguageDefinition {
 
 		return new Mode()
 			.name("Clojure")
-			.aliases("clj")
+			.aliases("clj", "edn")
 			.illegal("\\S")
 			.contains(
 				LIST,

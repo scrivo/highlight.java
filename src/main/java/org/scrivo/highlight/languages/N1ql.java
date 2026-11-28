@@ -342,7 +342,6 @@ public final class N1ql implements LanguageDefinition {
 				new Mode()
 					.beginKeywords("build create index delete drop explain infer|10 insert merge prepare select update upsert|10")
 					.end(";")
-					.endsWithParent(true)
 					.keywords(objectMap(
 						"keyword", KEYWORDS,
 						"literal", LITERALS,
@@ -362,8 +361,7 @@ public final class N1ql implements LanguageDefinition {
 							.className("symbol")
 							.begin("`")
 							.end("`")
-							.contains(hljs.BACKSLASH_ESCAPE)
-							.relevance(2),
+							.contains(hljs.BACKSLASH_ESCAPE),
 						hljs.C_NUMBER_MODE,
 						hljs.C_BLOCK_COMMENT_MODE),
 				hljs.C_BLOCK_COMMENT_MODE);

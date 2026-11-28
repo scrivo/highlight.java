@@ -248,7 +248,7 @@ public final class Javascript implements LanguageDefinition {
 
 		Mode UPPER_CASE_CONSTANT = new Mode()
 			.relevance(0)
-			.match("\\b[A-Z][A-Z_]+\\b")
+			.match("\\b[A-Z][A-Z_0-9]+\\b")
 			.className("variable.constant");
 
 		Mode FUNCTION_CALL = new Mode()

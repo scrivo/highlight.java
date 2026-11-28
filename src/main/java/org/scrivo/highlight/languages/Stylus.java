@@ -138,6 +138,8 @@ public final class Stylus implements LanguageDefinition {
 								hljs.APOS_STRING_MODE,
 								modes.get("CSS_NUMBER_MODE"),
 								hljs.QUOTE_STRING_MODE)),
+				// css variables
+				modes.get("CSS_VARIABLE"),
 				// attributes
 				//  - only from beginning of line + whitespace
 				//  - must have whitespace after it

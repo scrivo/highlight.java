@@ -99,6 +99,7 @@ public final class Less implements LanguageDefinition {
 			.contains(
 				new Mode()
 					.begin("-(webkit|moz|ms|o)-"),
+				modes.get("CSS_VARIABLE"),
 				new Mode()
 					.className("attribute")
 					.begin("\\b(" + join(CssShared.ATTRIBUTES, "|") + ")\\b")

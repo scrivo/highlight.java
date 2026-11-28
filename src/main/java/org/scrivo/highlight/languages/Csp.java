@@ -34,13 +34,17 @@ public final class Csp implements LanguageDefinition {
 			"frame-ancestors",
 			"frame-src",
 			"img-src",
+			"manifest-src",
 			"media-src",
 			"object-src",
 			"plugin-types",
 			"report-uri",
 			"sandbox",
 			"script-src",
-			"style-src");
+			"style-src",
+			"trusted-types",
+			"unsafe-hashes",
+			"worker-src");
 		return new Mode()
 			.name("CSP")
 			.case_insensitive(false)

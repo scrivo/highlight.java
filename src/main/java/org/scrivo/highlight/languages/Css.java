@@ -75,6 +75,7 @@ public final class Css implements LanguageDefinition {
 				//   end: /\)/,
 				//   contains: [ hljs.CSS_NUMBER_MODE ]
 				// },
+				modes.get("CSS_VARIABLE"),
 				new Mode()
 					.className("attribute")
 					.begin("\\b(" + join(CssShared.ATTRIBUTES, "|") + ")\\b"),

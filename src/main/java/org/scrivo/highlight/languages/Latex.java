@@ -107,7 +107,7 @@ public final class Latex implements LanguageDefinition {
 			.begin("[$&^_]");
 		Mode MAGIC_COMMENT = new Mode()
 			.className("meta")
-			.begin("% !TeX")
+			.begin("% ?!(T[eE]X|tex|BIB|bib)")
 			.end("$")
 			.relevance(10);
 		Mode COMMENT = hljs.COMMENT("%", "$", new Mode()

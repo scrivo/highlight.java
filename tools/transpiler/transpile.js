@@ -2403,14 +2403,15 @@ class Emitter {
                 return call('slice', [self(), args.length ? this.emitValue(args[0], indent, 'number') : '0'], indent);
             }
             case 'map': {
-                if (objType !== 'strings' && objType !== 'values') {
-                    throw new TranspileError('map is only supported on lists of strings', node);
+                if (objType !== 'strings' && objType !== 'values' && objType !== 'modes') {
+                    throw new TranspileError('map is only supported on lists of strings or modes', node);
                 }
                 this.use('Js');
                 const ref = this.functionReference(args[0]);
                 if (ref) return call('map', [self(), 'x -> ' + ref.name + '(x)'], indent);
+                const paramType = objType === 'values' ? 'any' : objType === 'modes' ? 'mode' : 'string';
 
-                return call('map', [self(), this.emitLambda(args[0], indent, objType === 'values' ? 'any' : 'string')], indent);
+                return call('map', [self(), this.emitLambda(args[0], indent, paramType)], indent);
             }
             case 'filter': {
                 if (objType !== 'strings' && objType !== 'values') {

@@ -69,6 +69,7 @@ public final class Scss implements LanguageDefinition {
 					.begin("\\(")
 					.end("\\)")
 					.contains(modes.get("CSS_NUMBER_MODE")),
+				modes.get("CSS_VARIABLE"),
 				new Mode()
 					.className("attribute")
 					.begin("\\b(" + join(CssShared.ATTRIBUTES, "|") + ")\\b"),

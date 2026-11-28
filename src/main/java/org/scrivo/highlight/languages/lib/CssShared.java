@@ -449,6 +449,9 @@ public final class CssShared {
 						+ "|Hz|kHz"
 						+ "|dpi|dpcm|dppx"
 						+ ")?")
-				.relevance(0));
+				.relevance(0),
+			"CSS_VARIABLE", new Mode()
+				.className("attr")
+				.begin("--[A-Za-z][A-Za-z0-9_-]*"));
 	}
 }

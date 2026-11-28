@@ -73,6 +73,7 @@ public final class Csharp implements LanguageDefinition {
 			"base",
 			"break",
 			"case",
+			"catch",
 			"class",
 			"const",
 			"continue",

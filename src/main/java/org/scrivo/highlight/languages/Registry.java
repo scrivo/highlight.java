@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.0.1";
+	public static final String HIGHLIGHT_JS_VERSION = "11.1.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -56,7 +56,7 @@ public final class Registry {
 		add(languages, aliases, classes, "capnproto", Capnproto.class, Capnproto::new, "capnp");
 		add(languages, aliases, classes, "ceylon", Ceylon.class, Ceylon::new);
 		add(languages, aliases, classes, "clean", Clean.class, Clean::new, "icl", "dcl");
-		add(languages, aliases, classes, "clojure", Clojure.class, Clojure::new, "clj");
+		add(languages, aliases, classes, "clojure", Clojure.class, Clojure::new, "clj", "edn");
 		add(languages, aliases, classes, "clojure-repl", ClojureRepl.class, ClojureRepl::new);
 		add(languages, aliases, classes, "cmake", Cmake.class, Cmake::new, "cmake.in");
 		add(languages, aliases, classes, "coffeescript", Coffeescript.class, Coffeescript::new, "coffee", "cson", "iced");
@@ -80,7 +80,7 @@ public final class Registry {
 		add(languages, aliases, classes, "dts", Dts.class, Dts::new);
 		add(languages, aliases, classes, "dust", Dust.class, Dust::new, "dst");
 		add(languages, aliases, classes, "ebnf", Ebnf.class, Ebnf::new);
-		add(languages, aliases, classes, "elixir", Elixir.class, Elixir::new);
+		add(languages, aliases, classes, "elixir", Elixir.class, Elixir::new, "ex", "exs");
 		add(languages, aliases, classes, "elm", Elm.class, Elm::new);
 		add(languages, aliases, classes, "erb", Erb.class, Erb::new);
 		add(languages, aliases, classes, "erlang", Erlang.class, Erlang::new, "erl");
@@ -160,7 +160,7 @@ public final class Registry {
 		add(languages, aliases, classes, "php-template", PhpTemplate.class, PhpTemplate::new);
 		add(languages, aliases, classes, "plaintext", Plaintext.class, Plaintext::new, "text", "txt");
 		add(languages, aliases, classes, "pony", Pony.class, Pony::new);
-		add(languages, aliases, classes, "powershell", Powershell.class, Powershell::new, "ps", "ps1");
+		add(languages, aliases, classes, "powershell", Powershell.class, Powershell::new, "pwsh", "ps", "ps1");
 		add(languages, aliases, classes, "processing", Processing.class, Processing::new, "pde");
 		add(languages, aliases, classes, "profile", Profile.class, Profile::new);
 		add(languages, aliases, classes, "prolog", Prolog.class, Prolog::new);
