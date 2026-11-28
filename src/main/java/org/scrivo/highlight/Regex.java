@@ -57,6 +57,14 @@ public final class Regex {
 		return Regex.concat("(?:", re, ")*");
 	}
 
+	/**
+	 * A regex that matches the text literally, {@code escape(value)} in
+	 * highlight.js.
+	 */
+	public static String escape(String value) {
+		return value.replaceAll("[-/\\\\^$*+?.()|\\[\\]{}]", "\\\\$0");
+	}
+
 	/** An optional non-capturing group: {@code (?:re)?}. */
 	public static String optional(String re) {
 		return Regex.concat("(?:", re, ")?");

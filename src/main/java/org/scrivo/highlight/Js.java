@@ -32,6 +32,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -99,6 +100,19 @@ public final class Js {
 			map.put((String) keysAndValues[i], keysAndValues[i + 1]);
 		}
 		return map;
+	}
+
+	/**
+	 * {@code hljs.inherit(map, ...others)} for maps, like keywords: a new map with
+	 * the entries of the map and then those of the others.
+	 */
+	@SafeVarargs
+	public static Map<String, Object> inheritMap(Map<String, ?> map, Map<String, ?>... others) {
+		Map<String, Object> result = new LinkedHashMap<>(map);
+		for (Map<String, ?> other : others) {
+			result.putAll(other);
+		}
+		return result;
 	}
 
 	/**
@@ -331,6 +345,21 @@ public final class Js {
 	 */
 	public static String str(Object value) {
 		return value == null ? "undefined" : String.valueOf(value);
+	}
+
+	/** {@code Array.from(string)}: the characters (code points) of a string. */
+	public static List<String> arrayFrom(String s) {
+		return s.codePoints().mapToObj(Character::toString).toList();
+	}
+
+	/** {@code string.toLowerCase()}. */
+	public static String toLowerCase(String s) {
+		return s.toLowerCase(Locale.ROOT);
+	}
+
+	/** {@code string.toUpperCase()}. */
+	public static String toUpperCase(String s) {
+		return s.toUpperCase(Locale.ROOT);
 	}
 
 	/** {@code string.substr(start)}. */

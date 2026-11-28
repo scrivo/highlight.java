@@ -480,6 +480,17 @@ class LanguageDefinitionTest {
 		Assertions.assertEquals("extends", m.group(1));
 		Assertions.assertEquals("x  extends y", m.input());
 		Assertions.assertNull(Js.match("x", "y"));
+
+		// 11.4.0
+		Assertions.assertEquals(List.of("a", "😀", "-"), Js.arrayFrom("a😀-"));
+		Assertions.assertEquals("then", Js.toLowerCase("THEN"));
+		Assertions.assertEquals("FILE", Js.toUpperCase("file"));
+		Assertions.assertEquals("\\[a\\.b\\]\\\\\\/\\-\\{", Regex.escape("[a.b]\\/-{"));
+		Assertions.assertTrue(JsRegex.compile(Regex.escape("a+(b)?"), false).matcher("xa+(b)?").find());
+		var base = Js.objectMap("keyword", "if", "type", "int");
+		var inherited = Js.inheritMap(base, Js.objectMap("type", List.of("bool")));
+		Assertions.assertEquals(Js.objectMap("keyword", "if", "type", List.of("bool")), inherited);
+		Assertions.assertEquals("int", base.get("type"));
 	}
 
 	@Test
