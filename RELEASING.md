@@ -12,7 +12,7 @@ A version that is published on Maven Central can never be changed or removed. Th
 2. Under *Namespaces*, add `org.scrivo`. The portal gives a verification key.
 3. Prove that you own the domain `scrivo.org` (the reverse of the namespace): add a DNS TXT record to `scrivo.org` with the verification key as its value, then press *Verify* in the portal. The record can be removed once the namespace is verified.
 
-If you don't own `scrivo.org`, the groupId has to change to a namespace you can verify, such as `nl.scrivo` (for `scrivo.nl`) or `io.github.scrivo` (verified with a temporary public repository in the `scrivo` GitHub organization). Change `groupId` in `pom.xml`, and the dependency in `../README.md`.
+If you don't own `scrivo.org`, the groupId has to change to a namespace you can verify, such as `nl.scrivo` (for `scrivo.nl`) or `io.github.scrivo` (verified with a temporary public repository in the `scrivo` GitHub organization). Change `groupId` in `pom.xml`, and the dependency in `README.md`.
 
 ### 2. A user token
 
@@ -45,7 +45,7 @@ keys.openpgp.org sends a confirmation email before it publishes the key with its
 
 ### 4. GitHub secrets (for releasing from GitHub Actions)
 
-The workflow `../.github/workflows/release.yml` uploads a release when a tag `v<version>` is pushed. Add these secrets to the repository under *Settings* > *Secrets and variables* > *Actions*:
+The workflow `.github/workflows/release.yml` uploads a release when a tag `v<version>` is pushed. Add these secrets to the repository under *Settings* > *Secrets and variables* > *Actions*:
 
 | Secret | Value |
 | --- | --- |
@@ -58,7 +58,7 @@ Consider a separate signing key for GitHub (a subkey, or a key of its own that i
 
 ## Releasing a version from GitHub
 
-1. Make sure the version in `pom.xml` (and the dependency in `../README.md`) is the version to release, that the build is clean (`mvn clean verify`), and push it.
+1. Make sure the version in `pom.xml` (and the dependency in `README.md`) is the version to release, that the build is clean (`mvn clean verify`), and push it.
 
 2. Tag the release and push the tag:
 
@@ -75,7 +75,7 @@ If the upload has to be redone, drop the deployment, fix the problem, and move t
 
 ## Releasing a version from your own machine
 
-1. Make sure the version in `pom.xml` (and the dependency in `../README.md`) is the version to release, and that the build is clean:
+1. Make sure the version in `pom.xml` (and the dependency in `README.md`) is the version to release, and that the build is clean:
 
    ```bash
    mvn clean verify

@@ -110,26 +110,26 @@ A language can rename the CSS classes of its modes and keywords with `classNameA
 
 ## Layout
 
-- `highlight/`: the library (Maven project `org.scrivo:highlight`), with its tests and tools
-- `highlight/src/main/java/org/scrivo/highlight/demo`: the demos
+- the library (Maven project `org.scrivo:highlight`) with its tests, in `src`
+- `src/main/java/org/scrivo/highlight/demo`: the demos
+- `tools`: the transpiler and the update script
 
 ## How the port works
 
-The bundled languages in `org.scrivo.highlight.languages` are generated from the highlight.js sources by the transpiler in `highlight/tools/transpiler`:
+The bundled languages in `org.scrivo.highlight.languages` are generated from the highlight.js sources by the transpiler in `tools/transpiler`:
 
 - `generate.js` parses each language definition (with [acorn](https://github.com/acornjs/acorn)) and translates it into a Java class. The modules shared by language definitions (like `lib/ecmascript.js`) become classes in `org.scrivo.highlight.languages.lib`. Java is statically typed, so the transpiler infers whether values are modes, keyword maps, lists of modes or strings. Anything outside the small subset of JavaScript used by language definitions is reported, so that new constructs in future highlight.js versions are noticed instead of silently mistranslated.
 - `verify.sh` evaluates every definition both in JavaScript and in Java, and compares canonical dumps of the resulting mode graphs (including which modes are shared).
 
 `JsRegex` translates JavaScript regular expressions to `java.util.regex` patterns. Both use UTF-16 strings, so positions in the code are the same as in highlight.js.
 
-`highlight/tools/process.sh <version>` updates everything to a version of highlight.js: it downloads it, transpiles and verifies the languages, copies the stylesheets and the tests, and runs the tests.
+`tools/process.sh <version>` updates everything to a version of highlight.js: it downloads it, transpiles and verifies the languages, copies the stylesheets and the tests, and runs the tests.
 
 ## Demo
 
 The package `org.scrivo.highlight.demo` holds a small web application that shows highlight.java at work on a web server: auto-detection of all languages, a comparison with highlight.js in the browser, line numbers and a minimal example. It runs on the HTTP server of the JDK (`com.sun.net.httpserver`), without a framework. The sample snippets come from the auto-detection tests of highlight.js.
 
 ```bash
-cd highlight
 mvn compile exec:java            # http://localhost:8080, another port: -Dexec.args=8081
 ```
 
@@ -142,7 +142,6 @@ mvn compile exec:java -Dexec.mainClass=org.scrivo.highlight.demo.CodeServer -Dex
 ## Tests
 
 ```bash
-cd highlight
 mvn test
 ```
 

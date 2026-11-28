@@ -1,6 +1,6 @@
 # Uploads a release of highlight.java to Maven Central when a tag v<version> is
 # pushed. The upload is validated but not published: review it under Deployments
-# at https://central.sonatype.com and press Publish (see highlight/RELEASING.md).
+# at https://central.sonatype.com and press Publish (see RELEASING.md).
 name: Release
 
 on:
@@ -13,9 +13,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: highlight
     steps:
       - uses: actions/checkout@v5
 
