@@ -135,7 +135,7 @@ class DemoPages {
 					}
 
 					document.getElementById('stylesheet-switcher').addEventListener('change', function () {
-						const href = '/styles/' + this.stylesheet.value + '.css';
+						const href = '{cdn}/styles/' + this.stylesheet.value + '.min.css';
 						document.getElementById('style').href = href;
 						for (const iframe of iframes) {
 							if (iframe.contentDocument && iframe.contentDocument.getElementById('style')) {
@@ -144,7 +144,7 @@ class DemoPages {
 						}
 					});
 				</script>
-				""", Map.of("count", String.valueOf(languages.size()), "radios", radios.toString(),
+				""", Map.of("count", String.valueOf(languages.size()), "radios", radios.toString(), "cdn", Html.HLJS_CDN,
 				"sections", sections.toString())));
 	}
 
@@ -164,7 +164,7 @@ class DemoPages {
 					<head>
 						<meta charset="utf-8">
 						<title>{language}</title>
-						<link id="style" rel="stylesheet" type="text/css" href="/styles/default.css">
+						<link id="style" rel="stylesheet" type="text/css" href="{cdn}/styles/default.min.css">
 						<style>
 							* { margin: 0; padding: 0; }
 							body { font-family: sans-serif; }
@@ -186,7 +186,8 @@ class DemoPages {
 				"actual", escape(result.getLanguage()), "relevance", String.valueOf(result.getRelevance()),
 				"secondBest", secondBest == null ? "" : escape(secondBest.getLanguage()),
 				"secondBestRelevance", String.valueOf(secondBest == null ? 0 : secondBest.getRelevance()),
-				"time", String.format("%.3f", seconds), "code", result.getValue()));
+				"time", String.format("%.3f", seconds), "code", result.getValue(),
+				"cdn", Html.HLJS_CDN));
 	}
 
 	/** highlight.java next to highlight.js (compare.php). */
@@ -204,8 +205,14 @@ class DemoPages {
 					.append("\t</tr>\n");
 		}
 
-		var head = """
-				<script src="/highlight.pack.js"></script>
+		// highlight.js with the common languages, and the other languages one by one
+		var scripts = new StringBuilder(fill("<script src=\"{cdn}/highlight.min.js\"></script>\n", Map.of("cdn", Html.HLJS_CDN)));
+		for (var language : snippets.languages()) {
+			scripts.append(fill("<script src=\"{cdn}/languages/{language}.min.js\"></script>\n",
+					Map.of("cdn", Html.HLJS_CDN, "language", escape(language))));
+		}
+
+		var head = scripts + """
 				<style>
 					table {
 						border-spacing: 0;
@@ -352,7 +359,7 @@ class DemoPages {
 					<head>
 						<meta charset="utf-8">
 						<title>{title}</title>
-						<link id="style" rel="stylesheet" type="text/css" href="/styles/default.css">
+						<link id="style" rel="stylesheet" type="text/css" href="{cdn}/styles/default.min.css">
 						<style>
 							body {
 								font-family: sans-serif;
@@ -378,6 +385,6 @@ class DemoPages {
 				{body}\
 					</body>
 				</html>
-				""", Map.of("title", escape(title), "head", head, "body", body));
+				""", Map.of("title", escape(title), "head", head, "body", body, "cdn", Html.HLJS_CDN));
 	}
 }

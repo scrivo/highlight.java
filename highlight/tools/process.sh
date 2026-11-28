@@ -44,8 +44,7 @@ for f in "$TEST_RESOURCES"/detect/*/default.txt; do
 	cp "$f" "$DEMO_SNIPPETS/$(basename "$(dirname "$f")").txt"
 done
 
-# Build highlight.js for the browser, for the comparison page of the demo
+# Build highlight.js, to generate the expected results of new tests with
 (cd lib_highlight && npm install && node tools/build.js -t browser)
-cp lib_highlight/build/highlight.min.js "$ROOT/src/main/resources/static/highlight.pack.js"
 
 (cd "$ROOT" && mvn -q clean install)

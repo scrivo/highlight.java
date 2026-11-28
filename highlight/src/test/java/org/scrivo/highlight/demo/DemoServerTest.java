@@ -97,15 +97,16 @@ class DemoServerTest {
 	}
 
 	@Test
-	void stylesheetsAndTheirImages() throws Exception {
-		assertContains(getOk("/styles/default.css", "text/css"), ".hljs");
-		getOk("/styles/school-book.png", "image/png");
-		assertEquals(404, get("/styles/nope.css").statusCode());
-		assertEquals(404, get("/styles/themes.properties").statusCode());
-	}
-
-	@Test
-	void highlightJsForTheComparison() throws Exception {
-		assertContains(getOk("/highlight.pack.js", "text/javascript"), "versionString=\"" + Registry.HIGHLIGHT_JS_VERSION + "\"");
+	void highlightJsAndStylesheetsFromTheCdn() throws Exception {
+		var cdn = "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/" + Registry.HIGHLIGHT_JS_VERSION;
+		assertContains(getOk("/", "text/html"), "href=\"" + cdn + "/styles/default.min.css\"");
+		assertContains(getOk("/detect", "text/html"), "'" + cdn + "/styles/' + this.stylesheet.value + '.min.css'");
+		assertContains(getOk("/detect/java", "text/html"), "href=\"" + cdn + "/styles/default.min.css\"");
+		assertContains(getOk("/compare", "text/html"), "<script src=\"" + cdn + "/highlight.min.js\"></script>",
+				"<script src=\"" + cdn + "/languages/java.min.js\"></script>",
+				"<script src=\"" + cdn + "/languages/1c.min.js\"></script>");
+		// nothing of highlight.js is served by the demo itself
+		assertEquals(404, get("/highlight.pack.js").statusCode());
+		assertEquals(404, get("/styles/default.css").statusCode());
 	}
 }

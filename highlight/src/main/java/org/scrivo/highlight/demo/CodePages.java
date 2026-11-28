@@ -26,7 +26,7 @@ class CodePages {
 		int[] bg = HighlightUtilities.getThemeBackgroundColor(style);
 		var dark = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] < 128;
 		viewHead = fill("""
-				<style>{stylesheet}</style>
+				<link rel="stylesheet" href="{cdn}/styles/{style}.min.css">
 				<style>
 					body { margin: 0; background: rgb({r},{g},{b}); color: {color}; }
 					.header { font: 13px sans-serif; padding: 0.5em 1em; border-bottom: 1px solid {border}; }
@@ -35,7 +35,7 @@ class CodePages {
 					pre { margin: 0; }
 					pre code.hljs { display: block; padding: 1em; overflow-x: visible; font-size: 13px; }
 				</style>
-				""", Map.of("stylesheet", HighlightUtilities.getStyleSheet(style),
+				""", Map.of("cdn", Html.HLJS_CDN, "style", escape(style),
 				"r", String.valueOf(bg[0]), "g", String.valueOf(bg[1]), "b", String.valueOf(bg[2]),
 				"color", dark ? "#ddd" : "#333", "border", dark ? "#555" : "#ccc"));
 	}

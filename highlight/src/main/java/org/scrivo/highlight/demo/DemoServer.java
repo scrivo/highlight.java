@@ -6,9 +6,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Pattern;
 
-import org.scrivo.highlight.HighlightUtilities;
 import org.scrivo.highlight.Highlighter;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -45,8 +43,6 @@ public class DemoServer {
 			super(message);
 		}
 	}
-
-	private static final Pattern NAME = Pattern.compile("[a-zA-Z0-9][a-zA-Z0-9._-]*");
 
 	private final HttpServer server;
 	private final ExecutorService executor;
@@ -137,37 +133,9 @@ public class DemoServer {
 			return Response.html(pages.example());
 		} else if (path.startsWith("/snippets/")) {
 			return Response.text(pages.snippet(path.substring("/snippets/".length())));
-		} else if (path.startsWith("/styles/")) {
-			return style(path.substring("/styles/".length()));
 		} else {
-			return staticFile(path.substring(1));
-		}
-	}
-
-	/** The stylesheets bundled with highlight.java, and the images some of them use, straight from the jar. */
-	private static Response style(String file) {
-		if (!NAME.matcher(file).matches()) {
 			return Response.notFound();
 		}
-		if (file.endsWith(".css")) {
-			try {
-				return new Response(200, "text/css; charset=utf-8",
-						HighlightUtilities.getStyleSheet(file).getBytes(StandardCharsets.UTF_8));
-			} catch (IllegalArgumentException e) {
-				return Response.notFound();
-			}
-		}
-		// an image of a stylesheet, next to it in the jar
-		var type = file.endsWith(".png") ? "image/png" : file.endsWith(".jpg") ? "image/jpeg" : null;
-		var bytes = type == null ? null : resource(HighlightUtilities.class, "styles/" + file);
-		return bytes == null ? Response.notFound() : new Response(200, type, bytes);
-	}
-
-	/** The files in {@code static/} of the demo, like highlight.js for the comparison page. */
-	private static Response staticFile(String file) {
-		var type = file.endsWith(".js") ? "text/javascript; charset=utf-8" : null;
-		var bytes = type == null || !NAME.matcher(file).matches() ? null : resource(DemoServer.class, "/static/" + file);
-		return bytes == null ? Response.notFound() : new Response(200, type, bytes);
 	}
 
 	/** A resource relative to a class, null when it does not exist. */
