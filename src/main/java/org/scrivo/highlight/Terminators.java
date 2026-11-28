@@ -64,6 +64,7 @@ final class Terminators {
 	/** The number of begin rules, they come first. */
 	private final int count;
 	private final boolean caseInsensitive;
+	private final boolean unicode;
 	/** The joined regexes, by the index of the first rule they hold. */
 	private final AtomicReferenceArray<Joined> joined;
 
@@ -71,8 +72,9 @@ final class Terminators {
 	private record Joined(Pattern matcherRe, int[] ruleOfGroup) {
 	}
 
-	Terminators(Mode mode, boolean caseInsensitive) {
+	Terminators(Mode mode, boolean caseInsensitive, boolean unicode) {
 		this.caseInsensitive = caseInsensitive;
+		this.unicode = unicode;
 		for (Mode term : mode.contains) {
 			this.regexes.add(Js.source(term.begin));
 			this.rules.add(term);
@@ -106,7 +108,7 @@ final class Terminators {
 					ruleOfGroup.add(-1);
 				}
 			}
-			j = new Joined(JsRegex.compile(Terminators.joinRe(slice, "|"), this.caseInsensitive),
+			j = new Joined(JsRegex.compile(Terminators.joinRe(slice, "|"), this.caseInsensitive, this.unicode),
 					ruleOfGroup.stream().mapToInt(Integer::intValue).toArray());
 			this.joined.compareAndSet(startRule, null, j);
 		}

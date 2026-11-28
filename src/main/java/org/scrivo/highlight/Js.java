@@ -297,19 +297,19 @@ public final class Js {
 	}
 
 	/**
-	 * {@code string.match(/regex/)}: the groups of the first match, null when it
-	 * does not match.
+	 * {@code string.match(/regex/)}: the first match, with its groups, index and
+	 * input; null when it does not match.
 	 */
-	public static List<String> match(String s, String regex) {
+	public static Match match(String s, String regex) {
 		var m = JsRegex.compile(regex, false).matcher(s);
 		if (!m.find()) {
 			return null;
 		}
-		List<String> groups = new ArrayList<>();
-		for (var i = 0; i <= m.groupCount(); i++) {
-			groups.add(m.group(i));
+		var groups = new String[m.groupCount() + 1];
+		for (var i = 0; i < groups.length; i++) {
+			groups[i] = m.group(i);
 		}
-		return groups;
+		return new Match(m.start(), groups, s, null, null, 0);
 	}
 
 	/**
@@ -331,6 +331,17 @@ public final class Js {
 	 */
 	public static String str(Object value) {
 		return value == null ? "undefined" : String.valueOf(value);
+	}
+
+	/** {@code string.substr(start)}. */
+	public static String substr(String s, int start) {
+		return Js.substr(s, start, s.length());
+	}
+
+	/** {@code string.substr(start, length)}. */
+	public static String substr(String s, int start, int length) {
+		var from = start < 0 ? Math.max(0, s.length() + start) : Math.min(start, s.length());
+		return Js.slice(s, from, from + Math.max(0, Math.min(length, s.length() - from)));
 	}
 
 	/** {@code string.slice(start)}. */

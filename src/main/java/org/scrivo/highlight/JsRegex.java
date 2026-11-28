@@ -30,6 +30,7 @@ package org.scrivo.highlight;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * Translates JavaScript regular expressions into equivalent
@@ -57,6 +58,11 @@ import java.util.regex.Pattern;
  * JavaScript, but errors or something else (like {@code \h}, {@code \e},
  * {@code \Q}) in Java.</li>
  * </ul>
+ * With the {@code u} flag (a language with {@code unicodeRegex}),
+ * {@code \p{...}} and {@code \P{...}} are Unicode property escapes, see
+ * {@link #property(String, boolean)}; without it they are the letters {@code p}
+ * and {@code P}.
+ * <p>
  * {@code \w} and {@code \d} are ASCII only in both flavors. {@code \b} and
  * {@code \B} are ASCII only in JavaScript, but only since JDK 19 in Java, so on
  * older JDKs they are spelled out with look-arounds on {@code \w}.
@@ -84,6 +90,26 @@ public final class JsRegex {
 	/** JavaScript's line terminators. */
 	static final String LINE_TERMINATOR = "\\n\\r\\u2028\\u2029";
 
+	/**
+	 * The characters that are in ID_Start or ID_Continue but not in their NFKC
+	 * closed XID counterparts, plus U+2E2F (VERTICAL TILDE), which Java's profile
+	 * of UAX #31 adds to both.
+	 */
+	private static final String NOT_XID = "\\u037a\\u2e2f\\u309b\\u309c\\ufc5e-\\ufc63\\ufdfa\\ufdfb"
+			+ "\\ufe70\\ufe72\\ufe74\\ufe76\\ufe78\\ufe7a\\ufe7c\\ufe7e";
+
+	/** JavaScript's {@code \p{XID_Start}}. */
+	static final String XID_START = "[\\p{javaUnicodeIdentifierStart}&&[^" + JsRegex.NOT_XID
+			+ "\\u0e33\\u0eb3\\uff9e\\uff9f]]";
+
+	/**
+	 * JavaScript's {@code \p{XID_Continue}}: Java's identifier parts also hold the
+	 * ignorable characters, the characters added in Unicode 15.1 are added
+	 * explicitly.
+	 */
+	static final String XID_CONTINUE = "[[\\p{javaUnicodeIdentifierPart}&&[^\\p{javaIdentifierIgnorable}"
+			+ JsRegex.NOT_XID + "]]\\u200c\\u200d\\u30fb\\uff65]";
+
 	private static final Map<String, String> TRANSLATIONS = new ConcurrentHashMap<>();
 	private static final Map<String, Pattern> PATTERNS = new ConcurrentHashMap<>();
 
@@ -99,11 +125,24 @@ public final class JsRegex {
 	 * @throws java.util.regex.PatternSyntaxException if the expression is invalid
 	 */
 	public static Pattern compile(String source, boolean caseInsensitive) {
-		var key = (caseInsensitive ? "i" : "-") + source;
+		return JsRegex.compile(source, caseInsensitive, false);
+	}
+
+	/**
+	 * Compiles the source of a JavaScript regular expression, as highlight.js would
+	 * with the {@code m} flag.
+	 *
+	 * @param source          the JavaScript regex source
+	 * @param caseInsensitive adds the {@code i} flag
+	 * @param unicode         adds the {@code u} flag
+	 * @throws java.util.regex.PatternSyntaxException if the expression is invalid
+	 */
+	public static Pattern compile(String source, boolean caseInsensitive, boolean unicode) {
+		var key = (caseInsensitive ? "i" : "-") + (unicode ? "u" : "-") + source;
 		var pattern = JsRegex.PATTERNS.get(key);
 		if (pattern == null) {
 			var flags = caseInsensitive ? Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE : 0;
-			pattern = Pattern.compile(JsRegex.translate(source), flags);
+			pattern = Pattern.compile(JsRegex.translate(source, unicode), flags);
 			JsRegex.PATTERNS.put(key, pattern);
 		}
 		return pattern;
@@ -121,17 +160,70 @@ public final class JsRegex {
 	 * flag) into an equivalent Java regular expression.
 	 */
 	public static String translate(String source) {
-		var translated = JsRegex.TRANSLATIONS.get(source);
+		return JsRegex.translate(source, false);
+	}
+
+	/**
+	 * Translates the source of a JavaScript regular expression (with the {@code m}
+	 * flag, and the {@code u} flag if {@code unicode}) into an equivalent Java
+	 * regular expression.
+	 */
+	public static String translate(String source, boolean unicode) {
+		var key = (unicode ? "u" : "-") + source;
+		var translated = JsRegex.TRANSLATIONS.get(key);
 		if (translated == null) {
-			translated = new Translator(source).translate();
-			JsRegex.TRANSLATIONS.put(source, translated);
+			translated = new Translator(source, unicode).translate();
+			JsRegex.TRANSLATIONS.put(key, translated);
 		}
 		return translated;
+	}
+
+	/**
+	 * Translates a Unicode property escape, the name between the braces of
+	 * {@code \p{...}}.
+	 * <ul>
+	 * <li>{@code XID_Start} and {@code XID_Continue}, the properties of
+	 * identifiers, are derived from Java's identifier classes;</li>
+	 * <li>{@code General_Category=} and {@code Script=} (and their short forms
+	 * {@code gc=} and {@code sc=}) are Java's {@code gc=} and {@code sc=};</li>
+	 * <li>a lone name, a general category (like {@code Lu}), a binary property
+	 * (like {@code Alphabetic}) or a script, is Java's {@code Is} form.</li>
+	 * </ul>
+	 * The characters a property holds depend on the Unicode version of the JDK.
+	 *
+	 * @param negated for {@code \P{...}}
+	 * @return a Java character class or property escape
+	 * @throws java.util.regex.PatternSyntaxException for a property Java does not
+	 *                                                know
+	 */
+	static String property(String name, boolean negated) {
+		var cls = switch (name) {
+		case "XID_Start" -> JsRegex.XID_START;
+		case "XID_Continue" -> JsRegex.XID_CONTINUE;
+		default -> null;
+		};
+		if (cls != null) {
+			return negated ? "[^" + cls + "]" : cls;
+		}
+		var eq = name.indexOf('=');
+		String java;
+		if (eq < 0) {
+			java = "Is" + name;
+		} else {
+			var key = switch (name.substring(0, eq)) {
+			case "General_Category", "gc" -> "gc";
+			case "Script", "sc" -> "sc";
+			default -> throw new PatternSyntaxException("Unsupported Unicode property", "\\p{" + name + "}", 0);
+			};
+			java = key + name.substring(eq);
+		}
+		return (negated ? "\\P{" : "\\p{") + java + "}";
 	}
 
 	private static final class Translator {
 		private final String source;
 		private final int length;
+		private final boolean unicode;
 		private final StringBuilder out = new StringBuilder();
 
 		/**
@@ -140,8 +232,9 @@ public final class JsRegex {
 		 */
 		private boolean classEscape;
 
-		Translator(String source) {
+		Translator(String source, boolean unicode) {
 			this.source = source;
+			this.unicode = unicode;
 			this.length = source.length();
 		}
 
@@ -309,6 +402,16 @@ public final class JsRegex {
 			case 'B':
 				out.append(inClass ? "B" : JsRegex.NOT_WORD_BOUNDARY);
 				return i + 1;
+			case 'p', 'P': {
+				var close = i + 2 < this.length && this.source.charAt(i + 2) == '{' ? this.source.indexOf('}', i + 3) : -1;
+				if (!this.unicode || close < 0) {
+					out.append(next);
+					return i + 1;
+				}
+				this.classEscape = true;
+				out.append(JsRegex.property(this.source.substring(i + 3, close), next == 'P'));
+				return close;
+			}
 			case 'k':
 				if (i + 2 < this.length && this.source.charAt(i + 2) == '<') {
 					out.append("\\k");

@@ -110,6 +110,11 @@ public final class Language {
 		return Mode.is(this.getMode().case_insensitive);
 	}
 
+	/** Whether the regular expressions use the JavaScript {@code u} flag. */
+	public boolean isUnicodeRegex() {
+		return Mode.is(this.getMode().unicodeRegex);
+	}
+
 	public boolean isDisableAutodetect() {
 		return Mode.is(this.getMode().disableAutodetect);
 	}
@@ -155,7 +160,7 @@ public final class Language {
 				root.contains = new ArrayList<>(root.contains);
 				root.contains.removeIf(c -> c == Mode.SELF);
 			}
-			new Compiler(this.isCaseInsensitive(),
+			new Compiler(this.isCaseInsensitive(), this.isUnicodeRegex(),
 					root.compilerExtensions == null ? List.of() : root.compilerExtensions).compileMode(root, null);
 			this.compiled = true;
 		}
@@ -169,15 +174,17 @@ public final class Language {
 	/** Compiles a mode tree (mode_compiler.js in highlight.js). */
 	private static final class Compiler {
 		private final boolean caseInsensitive;
+		private final boolean unicode;
 		private final List<Mode.CompilerExtension> extensions;
 
-		Compiler(boolean caseInsensitive, List<Mode.CompilerExtension> extensions) {
+		Compiler(boolean caseInsensitive, boolean unicode, List<Mode.CompilerExtension> extensions) {
 			this.caseInsensitive = caseInsensitive;
+			this.unicode = unicode;
 			this.extensions = extensions;
 		}
 
 		private Pattern langRe(String value) {
-			return JsRegex.compile(value, this.caseInsensitive);
+			return JsRegex.compile(value, this.caseInsensitive, this.unicode);
 		}
 
 		void compileMode(Mode mode, Mode parent) {
@@ -263,7 +270,7 @@ public final class Language {
 				this.compileMode(mode.starts, parent);
 			}
 
-			mode.terminators = new Terminators(mode, this.caseInsensitive);
+			mode.terminators = new Terminators(mode, this.caseInsensitive, this.unicode);
 		}
 
 		/**

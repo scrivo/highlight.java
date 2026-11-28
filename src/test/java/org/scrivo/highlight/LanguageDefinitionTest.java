@@ -429,6 +429,60 @@ class LanguageDefinitionTest {
 	}
 
 	@Test
+	void unicodePropertyEscapes() {
+		// without the u flag \p is the letter p (11.3.0)
+		Assertions.assertEquals("p\\{L\\}", JsRegex.translate("\\p{L}"));
+		Assertions.assertTrue(JsRegex.compile("^\\p{L}$", false).matcher("p{L}").find());
+
+		Assertions.assertEquals("\\p{IsL}", JsRegex.translate("\\p{L}", true));
+		Assertions.assertEquals("\\P{IsAlphabetic}", JsRegex.translate("\\P{Alphabetic}", true));
+		Assertions.assertEquals("\\p{sc=Greek}", JsRegex.translate("\\p{Script=Greek}", true));
+		Assertions.assertEquals("\\p{gc=Lu}", JsRegex.translate("\\p{gc=Lu}", true));
+		Assertions.assertThrows(PatternSyntaxException.class, () -> JsRegex.translate("\\p{scx=Grek}", true));
+
+		// the identifier of Python
+		var ident = JsRegex.compile("^[\\p{XID_Start}_]\\p{XID_Continue}*$", false, true);
+		for (var name : List.of("fóö", "ÿay", "_x1", "ПРИВЕТ", "名字", "a‍b")) {
+			Assertions.assertTrue(ident.matcher(name).find(), name);
+		}
+		// not in XID_Start or XID_Continue, but in Java's identifier classes
+		for (var name : List.of("1a", "a-b", "aⸯ", "ⸯ", "aͺ", "a\u0000", "ำ")) {
+			Assertions.assertFalse(ident.matcher(name).find(), name);
+		}
+		Assertions.assertTrue(JsRegex.compile("^\\P{XID_Start}$", false, true).matcher("1").find());
+		Assertions.assertFalse(JsRegex.compile("^[\\P{XID_Continue}]$", false, true).matcher("a").find());
+	}
+
+	@Test
+	void languageWithUnicodeRegex() {
+		Highlighter.registerLanguage("unicode-regex",
+				hljs -> new Mode().unicodeRegex(true).contains(new Mode().scope("title").begin("\\p{Lu}+")), true);
+		Highlighter.registerLanguage("no-unicode-regex",
+				hljs -> new Mode().contains(new Mode().scope("title").begin("\\p{Lu}+")), true);
+		var hl = new Highlighter();
+
+		Assertions.assertEquals("a <span class=\"hljs-title\">ÄB</span> p{lu}",
+				hl.highlight("unicode-regex", "a ÄB p{lu}").getValue());
+		Assertions.assertEquals("a ÄB <span class=\"hljs-title\">p{Lu}</span>",
+				hl.highlight("no-unicode-regex", "a ÄB p{Lu}").getValue());
+	}
+
+	@Test
+	void stringHelpers() {
+		Assertions.assertEquals("cde", Js.substr("abcde", 2));
+		Assertions.assertEquals("cd", Js.substr("abcde", 2, 2));
+		Assertions.assertEquals("de", Js.substr("abcde", -2, 5));
+		Assertions.assertEquals("", Js.substr("abcde", 9, 2));
+		Assertions.assertEquals("", Js.substr("abcde", 1, -1));
+
+		var m = Js.match("x  extends y", "\\s+(extends)\\s+");
+		Assertions.assertEquals(1, m.index());
+		Assertions.assertEquals("extends", m.group(1));
+		Assertions.assertEquals("x  extends y", m.input());
+		Assertions.assertNull(Js.match("x", "y"));
+	}
+
+	@Test
 	void joinRenumbersBackreferences() {
 		Assertions.assertEquals("(a(b)\\2)|(c(d)\\4)", Terminators.joinRe(List.of("a(b)\\1", "c(d)\\1"), "|"));
 	}

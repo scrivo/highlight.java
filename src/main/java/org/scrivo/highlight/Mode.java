@@ -81,6 +81,12 @@ public class Mode {
 	/** Whether the keywords and regular expressions are case insensitive. */
 	public Boolean case_insensitive;
 
+	/**
+	 * Whether the regular expressions of the language use the JavaScript
+	 * {@code u} flag, for Unicode property escapes like {@code \p{L}}.
+	 */
+	public Boolean unicodeRegex;
+
 	/** Whether the language is excluded from auto-detection. */
 	public Boolean disableAutodetect;
 
@@ -290,6 +296,11 @@ public class Mode {
 
 	public Mode case_insensitive(Boolean value) {
 		this.case_insensitive = this.record("case_insensitive", value);
+		return this;
+	}
+
+	public Mode unicodeRegex(Boolean value) {
+		this.unicodeRegex = this.record("unicodeRegex", value);
 		return this;
 	}
 
@@ -543,6 +554,7 @@ public class Mode {
 		case "name" -> this.name((String) value);
 		case "aliases" -> this.aliases((List<String>) value);
 		case "case_insensitive" -> this.case_insensitive((Boolean) value);
+		case "unicodeRegex" -> this.unicodeRegex((Boolean) value);
 		case "disableAutodetect" -> this.disableAutodetect((Boolean) value);
 		case "supersetOf" -> this.supersetOf((String) value);
 		case "classNameAliases" -> this.classNameAliases((Map<String, String>) value);
@@ -592,6 +604,7 @@ public class Mode {
 		case "name" -> this.name;
 		case "aliases" -> this.aliases;
 		case "case_insensitive" -> this.case_insensitive;
+		case "unicodeRegex" -> this.unicodeRegex;
 		case "disableAutodetect" -> this.disableAutodetect;
 		case "supersetOf" -> this.supersetOf;
 		case "classNameAliases" -> this.classNameAliases;
@@ -650,7 +663,7 @@ public class Mode {
 				|| this.extra != null && this.extra.containsKey(key);
 	}
 
-	private static final List<String> PROPERTIES = List.of("name", "aliases", "case_insensitive", "disableAutodetect",
+	private static final List<String> PROPERTIES = List.of("name", "aliases", "case_insensitive", "unicodeRegex", "disableAutodetect",
 			"supersetOf", "classNameAliases", "compilerExtensions", "className", "scope", "beginScope", "endScope",
 			"match", "beforeMatch", "begin", "end", "beginKeywords", "endsWithParent", "endsParent", "keywords",
 			"illegal", "excludeBegin", "excludeEnd", "returnBegin", "returnEnd", "contains", "starts", "variants",
