@@ -1,7 +1,6 @@
 package org.scrivo.highlight.demo;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
@@ -54,18 +53,19 @@ public class DemoServer {
 	 * @param port the port, 0 picks a free one
 	 */
 	public DemoServer(int port) throws IOException {
-		// registers all bundled languages; a single Highlighter serves all requests, as it
+		// registers all bundled languages; a single Highlighter serves all requests, as
+		// it
 		// can be used by several threads at once as long as its options are not changed
-		pages = new DemoPages(new Highlighter(), new Snippets());
-		server = HttpServer.create(new InetSocketAddress(port), 0);
-		server.createContext("/", this::handle);
+		this.pages = new DemoPages(new Highlighter(), new Snippets());
+		this.server = HttpServer.create(new InetSocketAddress(port), 0);
+		this.server.createContext("/", this::handle);
 		// the requests of the auto-detection page run in parallel
-		executor = Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors()));
-		server.setExecutor(executor);
+		this.executor = Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors()));
+		this.server.setExecutor(this.executor);
 	}
 
 	public static void main(String[] args) throws IOException {
-		int port = 8080;
+		var port = 8080;
 		try {
 			if (args.length > 1) {
 				throw new IllegalArgumentException();
@@ -86,30 +86,31 @@ public class DemoServer {
 	}
 
 	public void start() {
-		server.start();
+		this.server.start();
 	}
 
 	public void stop() {
-		server.stop(0);
-		executor.shutdown();
+		this.server.stop(0);
+		this.executor.shutdown();
 	}
 
 	public int port() {
-		return server.getAddress().getPort();
+		return this.server.getAddress().getPort();
 	}
 
 	private void handle(HttpExchange exchange) throws IOException {
 		try (exchange) {
 			Response response;
 			try {
-				response = "GET".equals(exchange.getRequestMethod())
-						? route(exchange.getRequestURI().getPath())
-						: new Response(405, "text/plain; charset=utf-8", "Method not allowed".getBytes(StandardCharsets.UTF_8));
+				response = "GET".equals(exchange.getRequestMethod()) ? this.route(exchange.getRequestURI().getPath())
+						: new Response(405, "text/plain; charset=utf-8",
+								"Method not allowed".getBytes(StandardCharsets.UTF_8));
 			} catch (NotFoundException e) {
 				response = Response.notFound();
 			} catch (RuntimeException e) {
 				e.printStackTrace();
-				response = new Response(500, "text/plain; charset=utf-8", e.toString().getBytes(StandardCharsets.UTF_8));
+				response = new Response(500, "text/plain; charset=utf-8",
+						e.toString().getBytes(StandardCharsets.UTF_8));
 			}
 			exchange.getResponseHeaders().set("Content-Type", response.contentType());
 			exchange.sendResponseHeaders(response.status(), response.body().length);
@@ -119,20 +120,20 @@ public class DemoServer {
 
 	/** The response for the path of a request (decoded). */
 	Response route(String path) {
-		if (path.equals("/")) {
-			return Response.html(pages.index());
-		} else if (path.equals("/detect")) {
-			return Response.html(pages.detect());
+		if ("/".equals(path)) {
+			return Response.html(this.pages.index());
+		} else if ("/detect".equals(path)) {
+			return Response.html(this.pages.detect());
 		} else if (path.startsWith("/detect/")) {
-			return Response.html(pages.detection(path.substring("/detect/".length())));
-		} else if (path.equals("/compare")) {
-			return Response.html(pages.compare());
-		} else if (path.equals("/line-numbers")) {
-			return Response.html(pages.lineNumbers());
-		} else if (path.equals("/example")) {
-			return Response.html(pages.example());
+			return Response.html(this.pages.detection(path.substring("/detect/".length())));
+		} else if ("/compare".equals(path)) {
+			return Response.html(this.pages.compare());
+		} else if ("/line-numbers".equals(path)) {
+			return Response.html(this.pages.lineNumbers());
+		} else if ("/example".equals(path)) {
+			return Response.html(this.pages.example());
 		} else if (path.startsWith("/snippets/")) {
-			return Response.text(pages.snippet(path.substring("/snippets/".length())));
+			return Response.text(this.pages.snippet(path.substring("/snippets/".length())));
 		} else {
 			return Response.notFound();
 		}
@@ -140,7 +141,7 @@ public class DemoServer {
 
 	/** A resource relative to a class, null when it does not exist. */
 	static byte[] resource(Class<?> base, String name) {
-		try (InputStream in = base.getResourceAsStream(name)) {
+		try (var in = base.getResourceAsStream(name)) {
 			return in == null ? null : in.readAllBytes();
 		} catch (IOException e) {
 			throw new java.io.UncheckedIOException(e);

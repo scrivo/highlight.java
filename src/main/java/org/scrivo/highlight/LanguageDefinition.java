@@ -40,10 +40,11 @@ package org.scrivo.highlight;
 public interface LanguageDefinition {
 
 	/**
-	 * Builds the (uncompiled) mode tree of the language. Each call returns a
-	 * new tree, which may be modified, so a language can build upon another.
+	 * Builds the (uncompiled) mode tree of the language. Each call returns a new
+	 * tree, which may be modified, so a language can build upon another.
 	 *
 	 * @param hljs gives access to the common modes and helpers
 	 */
 	Mode define(Hljs hljs);
+
 }

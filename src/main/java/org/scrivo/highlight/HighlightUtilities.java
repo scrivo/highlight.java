@@ -28,7 +28,6 @@
 package org.scrivo.highlight;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -37,7 +36,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.scrivo.highlight.languages.Registry;
@@ -67,7 +65,7 @@ public final class HighlightUtilities {
 	 * {@code "monokai"}.
 	 */
 	public static List<String> getAvailableStyleSheets() {
-		return new ArrayList<>(themes().keySet());
+		return new ArrayList<>(HighlightUtilities.themes().keySet());
 	}
 
 	/**
@@ -77,8 +75,10 @@ public final class HighlightUtilities {
 	 * @throws IllegalArgumentException when there is no such stylesheet
 	 */
 	public static URL getStyleSheetUrl(String name) {
-		name = withoutCssExtension(name);
-		URL url = themes().containsKey(name) ? HighlightUtilities.class.getResource(STYLES + name + ".css") : null;
+		name = HighlightUtilities.withoutCssExtension(name);
+		var url = HighlightUtilities.themes().containsKey(name)
+				? HighlightUtilities.class.getResource(HighlightUtilities.STYLES + name + ".css")
+				: null;
 		if (url == null) {
 			throw new IllegalArgumentException("There is no stylesheet by the name of '" + name + "'.");
 		}
@@ -92,7 +92,7 @@ public final class HighlightUtilities {
 	 * @throws IllegalArgumentException when there is no such stylesheet
 	 */
 	public static String getStyleSheet(String name) {
-		try (InputStream in = getStyleSheetUrl(name).openStream()) {
+		try (var in = HighlightUtilities.getStyleSheetUrl(name).openStream()) {
 			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
@@ -107,8 +107,8 @@ public final class HighlightUtilities {
 	 * @throws IllegalArgumentException when there is no such stylesheet
 	 */
 	public static int[] getThemeBackgroundColor(String name) {
-		name = withoutCssExtension(name);
-		int[] color = themes().get(name);
+		name = HighlightUtilities.withoutCssExtension(name);
+		var color = HighlightUtilities.themes().get(name);
 		if (color == null) {
 			throw new IllegalArgumentException("There is no stylesheet by the name of '" + name + "'.");
 		}
@@ -130,9 +130,9 @@ public final class HighlightUtilities {
 	}
 
 	/**
-	 * Splits highlighted code into lines, closing the spans that are open at
-	 * the end of a line and reopening them at the start of the next one, so
-	 * that each line is valid HTML on its own.
+	 * Splits highlighted code into lines, closing the spans that are open at the
+	 * end of a line and reopening them at the start of the next one, so that each
+	 * line is valid HTML on its own.
 	 *
 	 * @param html the highlighted code
 	 * @return the lines, an empty list for blank code
@@ -142,29 +142,30 @@ public final class HighlightUtilities {
 			return new ArrayList<>();
 		}
 
-		String queuedPrefix = "";
-		String[] rawLines = html.split("\\R", -1);
+		var queuedPrefix = "";
+		var rawLines = html.split("\\R", -1);
 
-		for (int i = 0; i < rawLines.length; i++) {
-			String rawLine = rawLines[i];
+		for (var i = 0; i < rawLines.length; i++) {
+			var rawLine = rawLines[i];
 
-			// If the previous line has been marked as "open", then we'll have something in our queue
+			// If the previous line has been marked as "open", then we'll have something in
+			// our queue
 			if (!queuedPrefix.isEmpty()) {
 				rawLine = queuedPrefix + rawLine;
 				queuedPrefix = "";
 			}
 
-			int openingTags = count(OPENING_TAG, rawLine);
-			int closingTags = count(CLOSING_TAG, rawLine);
+			var openingTags = HighlightUtilities.count(HighlightUtilities.OPENING_TAG, rawLine);
+			var closingTags = HighlightUtilities.count(HighlightUtilities.CLOSING_TAG, rawLine);
 
 			// If the number of opening tags matches the number of closing tags, then
 			// we don't have any new tags that span multiple lines
 			if (openingTags != closingTags) {
 				// Find all of the complete `<span>` tags and remove them from a working
 				// copy of the line. Then we'll be left with just opening tags.
-				String workingLine = COMPLETE_TAG.matcher(rawLine).replaceAll("");
-				StringBuilder prefix = new StringBuilder();
-				Matcher m = OPENING_TAG.matcher(workingLine);
+				var workingLine = HighlightUtilities.COMPLETE_TAG.matcher(rawLine).replaceAll("");
+				var prefix = new StringBuilder();
+				var m = HighlightUtilities.OPENING_TAG.matcher(workingLine);
 				while (m.find()) {
 					prefix.append(m.group());
 				}
@@ -180,8 +181,8 @@ public final class HighlightUtilities {
 	}
 
 	private static int count(Pattern pattern, String s) {
-		int n = 0;
-		Matcher m = pattern.matcher(s);
+		var n = 0;
+		var m = pattern.matcher(s);
 		while (m.find()) {
 			n++;
 		}
@@ -192,21 +193,26 @@ public final class HighlightUtilities {
 		return name.endsWith(".css") ? name.substring(0, name.length() - 4) : name;
 	}
 
-	/** The themes and their background colors, from {@code styles/themes.properties}. */
+	/**
+	 * The themes and their background colors, from
+	 * {@code styles/themes.properties}.
+	 */
 	private static Map<String, int[]> themes() {
-		Map<String, int[]> result = themes;
+		var result = HighlightUtilities.themes;
 		if (result == null) {
 			result = new LinkedHashMap<>();
-			try (InputStream in = HighlightUtilities.class.getResourceAsStream(STYLES + "themes.properties")) {
+			try (var in = HighlightUtilities.class
+					.getResourceAsStream(HighlightUtilities.STYLES + "themes.properties")) {
 				if (in == null) {
-					throw new IllegalStateException("Missing resource " + STYLES + "themes.properties");
+					throw new IllegalStateException(
+							"Missing resource " + HighlightUtilities.STYLES + "themes.properties");
 				}
 				for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
-					int eq = line.indexOf('=');
+					var eq = line.indexOf('=');
 					if (line.isBlank() || line.startsWith("#") || eq < 0) {
 						continue;
 					}
-					String[] rgb = line.substring(eq + 1).trim().split(",");
+					var rgb = line.substring(eq + 1).trim().split(",");
 					result.put(line.substring(0, eq).trim(), new int[] { Integer.parseInt(rgb[0].trim()),
 							Integer.parseInt(rgb[1].trim()), Integer.parseInt(rgb[2].trim()) });
 				}
@@ -214,8 +220,9 @@ public final class HighlightUtilities {
 				throw new UncheckedIOException(e);
 			}
 			result = Collections.unmodifiableMap(result);
-			themes = result;
+			HighlightUtilities.themes = result;
 		}
 		return result;
 	}
+
 }

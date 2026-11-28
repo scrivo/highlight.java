@@ -30,13 +30,12 @@ package org.scrivo.highlight;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReferenceArray;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Searches for all the terminators of a mode at once: the begin patterns of the
- * contained modes, the end pattern and the illegal pattern. They are joined in a
- * single {@code (a)|(b)|(c)} regex, the group that matched tells which
+ * contained modes, the end pattern and the illegal pattern. They are joined in
+ * a single {@code (a)|(b)|(c)} regex, the group that matched tells which
  * terminator was found (MultiRegex in highlight.js).
  * <p>
  * The search can be resumed after a rule whose match was ignored by a callback:
@@ -58,7 +57,9 @@ final class Terminators {
 
 	/** The regex of each rule. */
 	private final List<String> regexes = new ArrayList<>();
-	/** The rule of each regex: the mode that begins, or the type of the terminator. */
+	/**
+	 * The rule of each regex: the mode that begins, or the type of the terminator.
+	 */
 	private final List<Object> rules = new ArrayList<>();
 	/** The number of begin rules, they come first. */
 	private final int count;
@@ -73,41 +74,41 @@ final class Terminators {
 	Terminators(Mode mode, boolean caseInsensitive) {
 		this.caseInsensitive = caseInsensitive;
 		for (Mode term : mode.contains) {
-			regexes.add(term.begin);
-			rules.add(term);
+			this.regexes.add(term.begin);
+			this.rules.add(term);
 		}
-		count = regexes.size();
+		this.count = this.regexes.size();
 		if (mode.terminatorEnd != null && !mode.terminatorEnd.isEmpty()) {
-			regexes.add(mode.terminatorEnd);
-			rules.add(END);
+			this.regexes.add(mode.terminatorEnd);
+			this.rules.add(Terminators.END);
 		}
 		if (mode.illegal != null && !"".equals(mode.illegal)) {
-			regexes.add((String) mode.illegal);
-			rules.add(ILLEGAL);
+			this.regexes.add((String) mode.illegal);
+			this.rules.add(Terminators.ILLEGAL);
 		}
-		joined = new AtomicReferenceArray<>(Math.max(regexes.size(), 1));
+		this.joined = new AtomicReferenceArray<>(Math.max(this.regexes.size(), 1));
 	}
 
 	/** The number of begin rules. */
 	int count() {
-		return count;
+		return this.count;
 	}
 
 	private Joined joined(int startRule) {
-		Joined j = joined.get(startRule);
+		var j = this.joined.get(startRule);
 		if (j == null) {
-			List<String> slice = regexes.subList(startRule, regexes.size());
+			var slice = this.regexes.subList(startRule, this.regexes.size());
 			List<Integer> ruleOfGroup = new ArrayList<>();
 			ruleOfGroup.add(-1);
-			for (int i = 0; i < slice.size(); i++) {
+			for (var i = 0; i < slice.size(); i++) {
 				ruleOfGroup.add(startRule + i);
-				for (int g = JsRegex.countMatchGroups(slice.get(i)); g > 0; g--) {
+				for (var g = JsRegex.countMatchGroups(slice.get(i)); g > 0; g--) {
 					ruleOfGroup.add(-1);
 				}
 			}
-			j = new Joined(JsRegex.compile(joinRe(slice, "|"), caseInsensitive),
+			j = new Joined(JsRegex.compile(Terminators.joinRe(slice, "|"), this.caseInsensitive),
 					ruleOfGroup.stream().mapToInt(Integer::intValue).toArray());
-			joined.compareAndSet(startRule, null, j);
+			this.joined.compareAndSet(startRule, null, j);
 		}
 		return j;
 	}
@@ -119,25 +120,25 @@ final class Terminators {
 	 * @return the match, or null when there is none
 	 */
 	Match exec(String input, int fromIndex, int startRule) {
-		if (startRule >= regexes.size() || fromIndex > input.length()) {
+		if (startRule >= this.regexes.size() || fromIndex > input.length()) {
 			return null;
 		}
-		Joined j = joined(startRule);
-		Matcher m = j.matcherRe().matcher(input);
+		var j = this.joined(startRule);
+		var m = j.matcherRe().matcher(input);
 		if (!m.find(fromIndex)) {
 			return null;
 		}
-		for (int i = 1; i <= m.groupCount() && i < j.ruleOfGroup().length; i++) {
-			int position = j.ruleOfGroup()[i];
+		for (var i = 1; i <= m.groupCount() && i < j.ruleOfGroup().length; i++) {
+			var position = j.ruleOfGroup()[i];
 			if (position >= 0 && m.start(i) != -1) {
 				// like highlight.js, drop the groups of the rules before the one that matched
-				String[] groups = new String[m.groupCount() - i + 1];
-				for (int g = 0; g < groups.length; g++) {
+				var groups = new String[m.groupCount() - i + 1];
+				for (var g = 0; g < groups.length; g++) {
 					groups[g] = m.group(i + g);
 				}
-				Object rule = rules.get(position);
+				var rule = this.rules.get(position);
 				if (rule instanceof Mode mode) {
-					return new Match(m.start(), groups, input, BEGIN, mode, position);
+					return new Match(m.start(), groups, input, Terminators.BEGIN, mode, position);
 				}
 				return new Match(m.start(), groups, input, (String) rule, null, position);
 			}
@@ -146,17 +147,17 @@ final class Terminators {
 	}
 
 	/**
-	 * Joins regular expressions with the separator, putting each of them in a
-	 * group and renumbering their backreferences so they continue to match.
+	 * Joins regular expressions with the separator, putting each of them in a group
+	 * and renumbering their backreferences so they continue to match.
 	 */
 	static String joinRe(List<String> regexps, String separator) {
-		int numCaptures = 0;
-		StringBuilder ret = new StringBuilder();
+		var numCaptures = 0;
+		var ret = new StringBuilder();
 
-		for (int i = 0; i < regexps.size(); i++) {
+		for (var i = 0; i < regexps.size(); i++) {
 			numCaptures++;
-			int offset = numCaptures;
-			String re = regexps.get(i);
+			var offset = numCaptures;
+			var re = regexps.get(i);
 
 			if (i > 0) {
 				ret.append(separator);
@@ -164,7 +165,7 @@ final class Terminators {
 			ret.append('(');
 
 			while (!re.isEmpty()) {
-				Matcher m = BACKREFERENCE_RE.matcher(re);
+				var m = Terminators.BACKREFERENCE_RE.matcher(re);
 				if (!m.find()) {
 					ret.append(re);
 					break;
@@ -176,7 +177,7 @@ final class Terminators {
 					ret.append('\\').append(Integer.parseInt(m.group(1)) + offset);
 				} else {
 					ret.append(m.group());
-					if (m.group().equals("(")) {
+					if ("(".equals(m.group())) {
 						numCaptures++;
 					}
 				}
@@ -185,4 +186,5 @@ final class Terminators {
 		}
 		return ret.toString();
 	}
+
 }

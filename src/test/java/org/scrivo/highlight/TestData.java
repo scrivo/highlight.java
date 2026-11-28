@@ -3,7 +3,6 @@ package org.scrivo.highlight;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +16,7 @@ final class TestData {
 	}
 
 	static Path dir(String name) {
-		URL url = TestData.class.getResource(name);
+		var url = TestData.class.getResource(name);
 		if (url == null) {
 			throw new IllegalStateException("Missing test data: " + name);
 		}
@@ -37,6 +36,7 @@ final class TestData {
 	}
 
 	static String read(String name) {
-		return read(dir(name));
+		return TestData.read(TestData.dir(name));
 	}
+
 }

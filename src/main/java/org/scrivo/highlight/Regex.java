@@ -38,7 +38,7 @@ public final class Regex {
 
 	/** The parts joined together. */
 	public static String concat(String... parts) {
-		StringBuilder sb = new StringBuilder();
+		var sb = new StringBuilder();
 		for (String part : parts) {
 			if (part != null) {
 				sb.append(part);
@@ -49,23 +49,23 @@ public final class Regex {
 
 	/** A positive lookahead: {@code (?=re)}. */
 	public static String lookahead(String re) {
-		return concat("(?=", re, ")");
+		return Regex.concat("(?=", re, ")");
 	}
 
 	/** A group that matches any number of times: {@code (re)*}. */
 	public static String anyNumberOfTimes(String re) {
-		return concat("(", re, ")*");
+		return Regex.concat("(", re, ")*");
 	}
 
 	/** An optional group: {@code (re)?}. */
 	public static String optional(String re) {
-		return concat("(", re, ")?");
+		return Regex.concat("(", re, ")?");
 	}
 
 	/** A group that matches any of the alternatives: {@code (a|b|c)}. */
 	public static String either(String... alternatives) {
-		StringBuilder sb = new StringBuilder("(");
-		for (int i = 0; i < alternatives.length; i++) {
+		var sb = new StringBuilder("(");
+		for (var i = 0; i < alternatives.length; i++) {
 			if (i > 0) {
 				sb.append('|');
 			}
@@ -75,4 +75,5 @@ public final class Regex {
 		}
 		return sb.append(')').toString();
 	}
+
 }

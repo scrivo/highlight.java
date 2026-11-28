@@ -39,7 +39,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.scrivo.highlight.languages.Registry;
@@ -76,8 +75,7 @@ public class Highlighter {
 	private List<String> autodetectLanguages;
 
 	/**
-	 * Creates a highlighter and registers all languages bundled with this
-	 * library.
+	 * Creates a highlighter and registers all languages bundled with this library.
 	 */
 	public Highlighter() {
 		this(true);
@@ -91,7 +89,7 @@ public class Highlighter {
 	 */
 	public Highlighter(boolean loadAllLanguages) {
 		if (loadAllLanguages) {
-			registerAllLanguages();
+			Highlighter.registerAllLanguages();
 		}
 	}
 
@@ -101,8 +99,9 @@ public class Highlighter {
 	 * Returns a list of all available languages bundled with this library.
 	 */
 	public static List<String> listBundledLanguages() {
-		// Languages that take precedence (they win ties in auto-detection), as in highlight.php
-		LinkedHashSet<String> bundled = new LinkedHashSet<>(List.of("xml", "django", "javascript", "matlab", "cpp"));
+		// Languages that take precedence (they win ties in auto-detection), as in
+		// highlight.php
+		var bundled = new LinkedHashSet<>(List.of("xml", "django", "javascript", "matlab", "cpp"));
 		bundled.addAll(Registry.LANGUAGES.keySet());
 		return new ArrayList<>(bundled);
 	}
@@ -115,16 +114,16 @@ public class Highlighter {
 	 * @param includeAliases whether language aliases should be included as well
 	 */
 	public static synchronized List<String> listRegisteredLanguages(boolean includeAliases) {
-		List<String> result = new ArrayList<>(languages);
+		List<String> result = new ArrayList<>(Highlighter.languages);
 		if (includeAliases) {
-			result.addAll(aliases.keySet());
+			result.addAll(Highlighter.aliases.keySet());
 		}
 		return result;
 	}
 
 	/** Returns a list of all the registered languages, without aliases. */
 	public static List<String> listRegisteredLanguages() {
-		return listRegisteredLanguages(false);
+		return Highlighter.listRegisteredLanguages(false);
 	}
 
 	/**
@@ -132,9 +131,9 @@ public class Highlighter {
 	 * languages individually, use {@link #registerLanguage}.
 	 */
 	public static synchronized void registerAllLanguages() {
-		for (String id : listBundledLanguages()) {
-			if (!classMap.containsKey(id)) {
-				registerLanguage(id, Registry.LANGUAGES.get(id).get());
+		for (String id : Highlighter.listBundledLanguages()) {
+			if (!Highlighter.classMap.containsKey(id)) {
+				Highlighter.registerLanguage(id, Registry.LANGUAGES.get(id).get());
 			}
 		}
 	}
@@ -149,7 +148,7 @@ public class Highlighter {
 	 * @return the registered language
 	 */
 	public static Language registerLanguage(String id, LanguageDefinition definition) {
-		return registerLanguage(id, definition, false);
+		return Highlighter.registerLanguage(id, definition, false);
 	}
 
 	/**
@@ -160,22 +159,21 @@ public class Highlighter {
 	 * @param overwrite  overwrite the language if it already exists
 	 * @return the registered language
 	 */
-	public static synchronized Language registerLanguage(String id, LanguageDefinition definition,
-			boolean overwrite) {
-		Language existing = classMap.get(id);
+	public static synchronized Language registerLanguage(String id, LanguageDefinition definition, boolean overwrite) {
+		var existing = Highlighter.classMap.get(id);
 		if (existing != null && !overwrite) {
 			return existing;
 		}
 
-		Language lang = new Language(id, definition, Highlighter::getLanguage);
-		classMap.put(id, lang);
-		languages.add(id);
+		var lang = new Language(id, definition, Highlighter::getLanguage);
+		Highlighter.classMap.put(id, lang);
+		Highlighter.languages.add(id);
 
-		// Bundled languages come with their aliases so that registering them does not require evaluating them
-		List<String> languageAliases = Registry.isBundled(id, definition) ? Registry.ALIASES.get(id)
-				: lang.getAliases();
+		// Bundled languages come with their aliases so that registering them does not
+		// require evaluating them
+		var languageAliases = Registry.isBundled(id, definition) ? Registry.ALIASES.get(id) : lang.getAliases();
 		for (String alias : languageAliases) {
-			aliases.put(alias.toLowerCase(Locale.ROOT), id);
+			Highlighter.aliases.put(alias.toLowerCase(Locale.ROOT), id);
 		}
 		return lang;
 	}
@@ -189,7 +187,7 @@ public class Highlighter {
 	 */
 	public static synchronized void registerAliases(List<String> aliasList, String languageName) {
 		for (String alias : aliasList) {
-			aliases.put(alias.toLowerCase(Locale.ROOT), languageName);
+			Highlighter.aliases.put(alias.toLowerCase(Locale.ROOT), languageName);
 		}
 	}
 
@@ -200,7 +198,7 @@ public class Highlighter {
 	 * @param languageName the id of the language
 	 */
 	public static void registerAliases(String alias, String languageName) {
-		registerAliases(List.of(alias), languageName);
+		Highlighter.registerAliases(List.of(alias), languageName);
 	}
 
 	/**
@@ -209,15 +207,15 @@ public class Highlighter {
 	 * @param languageName the id of the language
 	 */
 	public static synchronized void unregisterLanguage(String languageName) {
-		classMap.remove(languageName);
-		languages.remove(languageName);
-		aliases.values().removeIf(languageName::equals);
+		Highlighter.classMap.remove(languageName);
+		Highlighter.languages.remove(languageName);
+		Highlighter.aliases.values().removeIf(languageName::equals);
 	}
 
 	public static synchronized void clearAllLanguages() {
-		classMap.clear();
-		languages.clear();
-		aliases.clear();
+		Highlighter.classMap.clear();
+		Highlighter.languages.clear();
+		Highlighter.aliases.clear();
 	}
 
 	/**
@@ -231,10 +229,10 @@ public class Highlighter {
 			return null;
 		}
 		name = name.toLowerCase(Locale.ROOT);
-		Language language = classMap.get(name);
+		var language = Highlighter.classMap.get(name);
 		if (language == null) {
-			String id = aliases.get(name);
-			language = id == null ? null : classMap.get(id);
+			var id = Highlighter.aliases.get(name);
+			language = id == null ? null : Highlighter.classMap.get(id);
 		}
 		return language;
 	}
@@ -247,7 +245,7 @@ public class Highlighter {
 	 * @throws IllegalArgumentException if the language is not registered
 	 */
 	public List<String> getAliasesForLanguage(String name) {
-		Language language = getLanguage(name);
+		var language = Highlighter.getLanguage(name);
 		if (language == null) {
 			throw new IllegalArgumentException("Unknown language: \"" + name + "\"");
 		}
@@ -265,21 +263,24 @@ public class Highlighter {
 	 * this set. Limiting this set to only the languages you want to use will
 	 * greatly improve highlighting speed.
 	 *
-	 * @param set the language names to use for auto-detection, or null to use
-	 *            all registered languages (the default)
+	 * @param set the language names to use for auto-detection, or null to use all
+	 *            registered languages (the default)
 	 */
 	public void setAutodetectLanguages(List<String> set) {
-		autodetectLanguages = set == null ? null : List.copyOf(new LinkedHashSet<>(set));
+		this.autodetectLanguages = set == null ? null : List.copyOf(new LinkedHashSet<>(set));
 	}
 
-	/** The languages used for auto-detection, or null when all registered languages are used. */
+	/**
+	 * The languages used for auto-detection, or null when all registered languages
+	 * are used.
+	 */
 	public List<String> getAutodetectLanguages() {
-		return autodetectLanguages;
+		return this.autodetectLanguages;
 	}
 
 	/** The tab replacement string, null means that tabs are not replaced. */
 	public String getTabReplace() {
-		return tabReplace;
+		return this.tabReplace;
 	}
 
 	/**
@@ -292,7 +293,7 @@ public class Highlighter {
 
 	/** The prefix of the CSS class names, {@code "hljs-"} by default. */
 	public String getClassPrefix() {
-		return classPrefix;
+		return this.classPrefix;
 	}
 
 	public void setClassPrefix(String classPrefix) {
@@ -304,15 +305,15 @@ public class Highlighter {
 	 * exceptions, the code is returned escaped instead.
 	 */
 	public void enableSafeMode() {
-		safeMode = true;
+		this.safeMode = true;
 	}
 
 	public void disableSafeMode() {
-		safeMode = false;
+		this.safeMode = false;
 	}
 
 	public boolean isSafeMode() {
-		return safeMode;
+		return this.safeMode;
 	}
 
 	// ---- highlighting
@@ -325,7 +326,7 @@ public class Highlighter {
 	 * @throws IllegalArgumentException if the language is not registered
 	 */
 	public HighlightResult highlight(String languageName, String code) {
-		return highlight(languageName, code, true);
+		return this.highlight(languageName, code, true);
 	}
 
 	/**
@@ -333,68 +334,69 @@ public class Highlighter {
 	 *
 	 * @param languageName   a language name or alias
 	 * @param code           the code to highlight
-	 * @param ignoreIllegals when false, the code is not highlighted when an
-	 *                       illegal lexeme is found ({@link HighlightResult#isIllegal()})
+	 * @param ignoreIllegals when false, the code is not highlighted when an illegal
+	 *                       lexeme is found ({@link HighlightResult#isIllegal()})
 	 * @throws IllegalArgumentException if the language is not registered
 	 */
 	public HighlightResult highlight(String languageName, String code, boolean ignoreIllegals) {
-		return highlight(languageName, code, ignoreIllegals, null);
+		return this.highlight(languageName, code, ignoreIllegals, null);
 	}
 
 	HighlightResult highlight(String languageName, String code, boolean ignoreIllegals, Frame continuation) {
-		Language language = getLanguage(languageName);
+		var language = Highlighter.getLanguage(languageName);
 		if (language == null) {
 			throw new IllegalArgumentException("Unknown language: \"" + languageName + "\"");
 		}
-		language.compile(safeMode);
+		language.compile(this.safeMode);
 		return new Run(language, code, ignoreIllegals).highlight(continuation);
 	}
 
 	/**
-	 * Highlights the code with each of the auto-detection languages and returns
-	 * the result with the highest relevance.
+	 * Highlights the code with each of the auto-detection languages and returns the
+	 * result with the highest relevance.
 	 */
 	public HighlightResult highlightAuto(String code) {
-		return highlightAuto(code, null);
+		return this.highlightAuto(code, null);
 	}
 
 	/**
-	 * Highlights the code with each of the given languages and returns the
-	 * result with the highest relevance.
+	 * Highlights the code with each of the given languages and returns the result
+	 * with the highest relevance.
 	 *
 	 * @param languageSubset the languages to try, null for the auto-detection
 	 *                       languages
 	 */
 	public HighlightResult highlightAuto(String code, List<String> languageSubset) {
 		if (languageSubset == null) {
-			languageSubset = autodetectLanguages != null && !autodetectLanguages.isEmpty() ? autodetectLanguages
-					: listRegisteredLanguages();
+			languageSubset = this.autodetectLanguages != null && !this.autodetectLanguages.isEmpty()
+					? this.autodetectLanguages
+					: Highlighter.listRegisteredLanguages();
 		}
 
-		HighlightResult plaintext = new HighlightResult("", 0, escape(code), false, null, null);
+		var plaintext = new HighlightResult("", 0, Highlighter.escape(code), false, null, null);
 
 		List<HighlightResult> results = new ArrayList<>();
 		results.add(plaintext); // plaintext is always an option
 		for (String name : languageSubset) {
-			Language language = getLanguage(name);
+			var language = Highlighter.getLanguage(name);
 			if (language == null || language.isDisableAutodetect()) {
 				continue;
 			}
-			results.add(highlight(name, code, false));
+			results.add(this.highlight(name, code, false));
 		}
 
 		// a stable sort, so that ties keep the order of the languages
-		for (int i = 1; i < results.size(); i++) {
-			HighlightResult current = results.get(i);
-			int j = i;
-			while (j > 0 && compareAutoResults(results.get(j - 1), current) > 0) {
+		for (var i = 1; i < results.size(); i++) {
+			var current = results.get(i);
+			var j = i;
+			while (j > 0 && Highlighter.compareAutoResults(results.get(j - 1), current) > 0) {
 				results.set(j, results.get(j - 1));
 				j--;
 			}
 			results.set(j, current);
 		}
 
-		HighlightResult result = results.get(0);
+		var result = results.get(0);
 		if (results.size() > 1) {
 			result.setSecondBest(results.get(1));
 		}
@@ -414,11 +416,11 @@ public class Highlighter {
 		// always award the tie to the base language
 		// ie if C++ and Arduino are tied, it's more likely to be C++
 		// (highlight.js results for illegal code have no language)
-		String aLanguage = a.isIllegal() ? "" : a.getLanguage();
-		String bLanguage = b.isIllegal() ? "" : b.getLanguage();
+		var aLanguage = a.isIllegal() ? "" : a.getLanguage();
+		var bLanguage = b.isIllegal() ? "" : b.getLanguage();
 		if (!aLanguage.isEmpty() && !bLanguage.isEmpty()) {
-			Language aLang = getLanguage(aLanguage);
-			Language bLang = getLanguage(bLanguage);
+			var aLang = Highlighter.getLanguage(aLanguage);
+			var bLang = Highlighter.getLanguage(bLanguage);
 			if (aLang != null && bLanguage.equals(aLang.getSupersetOf())) {
 				return 1;
 			} else if (bLang != null && aLanguage.equals(bLang.getSupersetOf())) {
@@ -430,10 +432,10 @@ public class Highlighter {
 
 	static String escape(String value) {
 		StringBuilder sb = null;
-		int len = value.length();
-		for (int i = 0; i < len; i++) {
-			char ch = value.charAt(i);
-			String replacement = switch (ch) {
+		var len = value.length();
+		for (var i = 0; i < len; i++) {
+			var ch = value.charAt(i);
+			var replacement = switch (ch) {
 			case '&' -> "&amp;";
 			case '<' -> "&lt;";
 			case '>' -> "&gt;";
@@ -488,14 +490,20 @@ public class Highlighter {
 		private final StringBuilder modeBuffer = new StringBuilder();
 		private final Map<String, Frame> continuations = new HashMap<>();
 		private Frame top;
-		/** The relevance, which may be a fraction (keyword scores like "1.5"); rounded down in the result. */
+		/**
+		 * The relevance, which may be a fraction (keyword scores like "1.5"); rounded
+		 * down in the result.
+		 */
 		private double relevance;
 		private Match lastMatch;
 		/** The number of matches processed, to detect infinite loops. */
 		private int iterations;
 		/** The first rule of the terminators of the current mode to consider. */
 		private int regexIndex;
-		/** Whether to continue at the same position, with the rules after the one whose match was ignored. */
+		/**
+		 * Whether to continue at the same position, with the rules after the one whose
+		 * match was ignored.
+		 */
 		private boolean continueScanAtSamePosition;
 		/** The data of the callbacks of each mode. */
 		private final Map<Mode, Map<String, Object>> callbackData = new IdentityHashMap<>();
@@ -507,107 +515,115 @@ public class Highlighter {
 		}
 
 		HighlightResult highlight(Frame continuation) {
-			top = continuation != null ? continuation : new Frame(language.getMode(), null, null);
+			this.top = continuation != null ? continuation : new Frame(this.language.getMode(), null, null);
 
 			// reopen the spans of the continued modes
 			List<String> classNames = new ArrayList<>();
-			for (Frame current = top; current.parent != null; current = current.parent) {
+			for (var current = this.top; current.parent != null; current = current.parent) {
 				if (current.mode.className != null && !current.mode.className.isEmpty()) {
 					classNames.add(0, current.mode.className);
 				}
 			}
 			for (String className : classNames) {
-				result.append(buildSpan(className, "", true, false));
+				this.result.append(this.buildSpan(className, "", true, false));
 			}
 
 			try {
-				int index = 0;
+				var index = 0;
 				while (true) {
-					iterations++;
-					if (continueScanAtSamePosition) {
+					this.iterations++;
+					if (this.continueScanAtSamePosition) {
 						// only regexes not matched previously will now be
 						// considered for a potential match
-						continueScanAtSamePosition = false;
+						this.continueScanAtSamePosition = false;
 					} else {
-						regexIndex = 0;
+						this.regexIndex = 0;
 					}
-					Terminators terminators = top.mode.terminators;
-					int resumeFrom = regexIndex;
-					Match match = terminators.exec(codeToHighlight, index, resumeFrom);
-					int matcherStart = resumeFrom;
+					var terminators = this.top.mode.terminators;
+					var resumeFrom = this.regexIndex;
+					var match = terminators.exec(this.codeToHighlight, index, resumeFrom);
+					var matcherStart = resumeFrom;
 
-					// When a match was ignored, the scan resumes at the same position with the rules
+					// When a match was ignored, the scan resumes at the same position with the
+					// rules
 					// after the ignored one. There is no easy way to say "resume scanning at the
-					// existing position but also skip the current rule ONLY": a resumed scan skips all
+					// existing position but also skip the current rule ONLY": a resumed scan skips
+					// all
 					// prior rules too, and could scan ahead past matches of those rules. So, like
-					// highlight.js, a second full scan starts at the position after: the resumed scan
-					// is only used when it matches at the same position, otherwise the full scan is.
+					// highlight.js, a second full scan starts at the position after: the resumed
+					// scan
+					// is only used when it matches at the same position, otherwise the full scan
+					// is.
 					if (resumeFrom != 0 && (match == null || match.index() != index)) {
-						match = terminators.exec(codeToHighlight, index + 1, 0);
+						match = terminators.exec(this.codeToHighlight, index + 1, 0);
 						matcherStart = 0;
 					}
 					if (match == null) {
 						break;
 					}
 					if (match.position >= 0) {
-						// like highlight.js, the position of the rule is relative to the scan that found it
-						regexIndex = resumeFrom + (match.position - matcherStart) + 1;
-						if (regexIndex == terminators.count()) {
+						// like highlight.js, the position of the rule is relative to the scan that
+						// found it
+						this.regexIndex = resumeFrom + match.position - matcherStart + 1;
+						if (this.regexIndex == terminators.count()) {
 							// wrap-around to considering all matches again
-							regexIndex = 0;
+							this.regexIndex = 0;
 						}
 					}
-					int count = processLexeme(codeToHighlight.substring(index, match.index()), match);
+					var count = this.processLexeme(this.codeToHighlight.substring(index, match.index()), match);
 					index = match.index() + count;
 				}
-				processLexeme(codeToHighlight.substring(Math.min(index, codeToHighlight.length())), null);
+				this.processLexeme(this.codeToHighlight.substring(Math.min(index, this.codeToHighlight.length())),
+						null);
 
-				for (Frame current = top; current.parent != null; current = current.parent) {
+				for (var current = this.top; current.parent != null; current = current.parent) {
 					if (current.mode.className != null && !current.mode.className.isEmpty()) {
-						result.append(SPAN_END_TAG);
+						this.result.append(Highlighter.SPAN_END_TAG);
 					}
 				}
 
-				return new HighlightResult(language.getId(), (int) Math.floor(relevance), replaceTabs(result.toString()), false, null,
-						top);
+				return new HighlightResult(this.language.getId(), (int) Math.floor(this.relevance),
+						this.replaceTabs(this.result.toString()), false, null, this.top);
 			} catch (IllegalLexemeException e) {
-				return new HighlightResult(language.getId(), 0, escape(codeToHighlight), true, null, null);
+				return new HighlightResult(this.language.getId(), 0, Highlighter.escape(this.codeToHighlight), true,
+						null, null);
 			} catch (RuntimeException | StackOverflowError e) {
-				if (safeMode) {
-					return new HighlightResult(language.getId(), 0, escape(codeToHighlight), false, e, top);
+				if (Highlighter.this.safeMode) {
+					return new HighlightResult(this.language.getId(), 0, Highlighter.escape(this.codeToHighlight),
+							false, e, this.top);
 				}
 				throw e;
 			}
 		}
 
 		private String replaceTabs(String code) {
-			return tabReplace != null ? code.replace("\t", tabReplace) : code;
+			return Highlighter.this.tabReplace != null ? code.replace("\t", Highlighter.this.tabReplace) : code;
 		}
 
 		/**
 		 * Whether the regex matches the code at the index. Like highlight.js, which
-		 * matches against the remainder of the code, the code before the index is
-		 * not visible to the regex (the region bounds are opaque).
+		 * matches against the remainder of the code, the code before the index is not
+		 * visible to the regex (the region bounds are opaque).
 		 */
 		private boolean testRe(Pattern re, int index) {
 			if (re == null) {
 				return false;
 			}
-			Matcher m = re.matcher(codeToHighlight);
-			m.region(index, codeToHighlight.length());
+			var m = re.matcher(this.codeToHighlight);
+			m.region(index, this.codeToHighlight.length());
 			return m.lookingAt();
 		}
 
 		private Response response(Mode mode) {
-			return new Response(callbackData.computeIfAbsent(mode, m -> new HashMap<>()));
+			return new Response(this.callbackData.computeIfAbsent(mode, m -> new HashMap<>()));
 		}
 
 		private Frame endOfMode(Frame frame, Match match) {
-			boolean matched = testRe(frame.endRe != null ? frame.endRe : frame.mode.endRe, match.index());
+			var matched = this.testRe(frame.endRe != null ? frame.endRe : frame.mode.endRe, match.index());
 
 			if (matched) {
 				if (frame.mode.onEnd != null) {
-					Response resp = response(frame.mode);
+					var resp = this.response(frame.mode);
 					frame.mode.onEnd.call(match, resp);
 					if (resp.isIgnored()) {
 						matched = false;
@@ -624,23 +640,23 @@ public class Highlighter {
 			// even if on:end fires an `ignore` it's still possible
 			// that we might trigger the end node because of a parent mode
 			if (Mode.is(frame.mode.endsWithParent)) {
-				return endOfMode(frame.parent, match);
+				return this.endOfMode(frame.parent, match);
 			}
 			return null;
 		}
 
 		private int doIgnore(String lexeme) {
-			if (regexIndex == 0) {
+			if (this.regexIndex == 0) {
 				// no more regexs to potentially match here, so we move the cursor forward one
 				// space
 				if (!lexeme.isEmpty()) {
-					modeBuffer.append(lexeme.charAt(0));
+					this.modeBuffer.append(lexeme.charAt(0));
 				}
 				return 1;
 			} else {
 				// no need to move the cursor, we still have additional regexes to try and
 				// match at this very spot
-				continueScanAtSamePosition = true;
+				this.continueScanAtSamePosition = true;
 				return 0;
 			}
 		}
@@ -652,109 +668,111 @@ public class Highlighter {
 			if (className == null || className.isEmpty()) {
 				return insideSpan;
 			}
-			return "<span class=\"" + (noPrefix ? "" : classPrefix) + className + "\">" + insideSpan
-					+ (leaveOpen ? "" : SPAN_END_TAG);
+			return "<span class=\"" + (noPrefix ? "" : Highlighter.this.classPrefix) + className + "\">" + insideSpan
+					+ (leaveOpen ? "" : Highlighter.SPAN_END_TAG);
 		}
 
 		private void processKeywords() {
-			Mode mode = top.mode;
-			String buffer = modeBuffer.toString();
+			var mode = this.top.mode;
+			var buffer = this.modeBuffer.toString();
 			if (mode.compiledKeywords == null) {
-				result.append(escape(buffer));
+				this.result.append(Highlighter.escape(buffer));
 				return;
 			}
 
-			int lastIndex = 0;
-			Matcher m = mode.keywordPatternRe.matcher(buffer);
-			boolean caseInsensitive = language.isCaseInsensitive();
+			var lastIndex = 0;
+			var m = mode.keywordPatternRe.matcher(buffer);
+			var caseInsensitive = this.language.isCaseInsensitive();
 			while (m.find()) {
-				result.append(escape(buffer.substring(lastIndex, m.start())));
-				String lexeme = m.group();
-				Mode.Keyword keyword = mode.compiledKeywords
-						.get(caseInsensitive ? lexeme.toLowerCase(Locale.ROOT) : lexeme);
+				this.result.append(Highlighter.escape(buffer.substring(lastIndex, m.start())));
+				var lexeme = m.group();
+				var keyword = mode.compiledKeywords.get(caseInsensitive ? lexeme.toLowerCase(Locale.ROOT) : lexeme);
 				if (keyword != null) {
-					relevance += keyword.relevance();
+					this.relevance += keyword.relevance();
 					if (keyword.className().startsWith("_")) {
 						// _ implied for relevance only, do not highlight
 						// by applying a class name
-						result.append(escape(lexeme));
+						this.result.append(Highlighter.escape(lexeme));
 					} else {
-						result.append(buildSpan(language.classNameAlias(keyword.className()), escape(lexeme), false, false));
+						this.result.append(this.buildSpan(this.language.classNameAlias(keyword.className()),
+								Highlighter.escape(lexeme), false, false));
 					}
 				} else {
-					result.append(escape(lexeme));
+					this.result.append(Highlighter.escape(lexeme));
 				}
 				lastIndex = m.end();
 			}
-			result.append(escape(buffer.substring(lastIndex)));
+			this.result.append(Highlighter.escape(buffer.substring(lastIndex)));
 		}
 
 		private void processSubLanguage() {
-			Mode mode = top.mode;
-			String buffer = modeBuffer.toString();
+			var mode = this.top.mode;
+			var buffer = this.modeBuffer.toString();
 			if (buffer.isEmpty()) {
 				return;
 			}
 
-			Highlighter hl = new Highlighter(false);
-			hl.autodetectLanguages = autodetectLanguages;
-			hl.classPrefix = classPrefix;
-			hl.safeMode = safeMode;
+			var hl = new Highlighter(false);
+			hl.autodetectLanguages = Highlighter.this.autodetectLanguages;
+			hl.classPrefix = Highlighter.this.classPrefix;
+			hl.safeMode = Highlighter.this.safeMode;
 
 			HighlightResult res;
 			if (mode.subLanguage instanceof String subLanguage) {
-				if (!classMap.containsKey(subLanguage)) {
-					result.append(escape(buffer));
+				if (!Highlighter.classMap.containsKey(subLanguage)) {
+					this.result.append(Highlighter.escape(buffer));
 					return;
 				}
-				res = hl.highlight(subLanguage, buffer, true, continuations.get(subLanguage));
-				continuations.put(subLanguage, res.top);
+				res = hl.highlight(subLanguage, buffer, true, this.continuations.get(subLanguage));
+				this.continuations.put(subLanguage, res.top);
 			} else {
 				@SuppressWarnings("unchecked")
-				List<String> subset = (List<String>) mode.subLanguage;
+				var subset = (List<String>) mode.subLanguage;
 				res = hl.highlightAuto(buffer, subset.isEmpty() ? null : subset);
 			}
 
 			// Counting embedded language score towards the host language may be disabled
-			// with zeroing the containing mode relevance. Use case in point is Markdown that
-			// allows XML everywhere and makes every XML snippet to have a much larger Markdown
+			// with zeroing the containing mode relevance. Use case in point is Markdown
+			// that
+			// allows XML everywhere and makes every XML snippet to have a much larger
+			// Markdown
 			// score.
 			if (mode.relevance != null && mode.relevance > 0) {
-				relevance += res.getRelevance();
+				this.relevance += res.getRelevance();
 			}
 
-			result.append(buildSpan(res.getLanguage(), res.getValue(), false, true));
+			this.result.append(this.buildSpan(res.getLanguage(), res.getValue(), false, true));
 		}
 
 		private void processBuffer() {
-			if (top.mode.subLanguage != null) {
-				processSubLanguage();
+			if (this.top.mode.subLanguage != null) {
+				this.processSubLanguage();
 			} else {
-				processKeywords();
+				this.processKeywords();
 			}
-			modeBuffer.setLength(0);
+			this.modeBuffer.setLength(0);
 		}
 
 		private void startNewMode(Mode mode, Pattern endRe) {
 			if (mode.className != null && !mode.className.isEmpty()) {
-				result.append(buildSpan(language.classNameAlias(mode.className), "", true, false));
+				this.result.append(this.buildSpan(this.language.classNameAlias(mode.className), "", true, false));
 			}
-			top = new Frame(mode, top, endRe);
+			this.top = new Frame(mode, this.top, endRe);
 		}
 
 		private int doBeginMatch(Match match) {
-			String lexeme = match.lexeme();
-			Mode newMode = match.rule;
+			var lexeme = match.lexeme();
+			var newMode = match.rule;
 
 			// first internal before callbacks, then the public ones
 			for (Mode.Callback cb : new Mode.Callback[] { newMode.beforeBegin, newMode.onBegin }) {
 				if (cb == null) {
 					continue;
 				}
-				Response resp = response(newMode);
+				var resp = this.response(newMode);
 				cb.call(match, resp);
 				if (resp.isIgnored()) {
-					return doIgnore(lexeme);
+					return this.doIgnore(lexeme);
 				}
 			}
 
@@ -764,54 +782,54 @@ public class Highlighter {
 			}
 
 			if (Mode.is(newMode.skip)) {
-				modeBuffer.append(lexeme);
+				this.modeBuffer.append(lexeme);
 			} else {
 				if (Mode.is(newMode.excludeBegin)) {
-					modeBuffer.append(lexeme);
+					this.modeBuffer.append(lexeme);
 				}
-				processBuffer();
+				this.processBuffer();
 				if (!Mode.is(newMode.returnBegin) && !Mode.is(newMode.excludeBegin)) {
-					modeBuffer.setLength(0);
-					modeBuffer.append(lexeme);
+					this.modeBuffer.setLength(0);
+					this.modeBuffer.append(lexeme);
 				}
 			}
-			startNewMode(newMode, endRe);
+			this.startNewMode(newMode, endRe);
 
 			return Mode.is(newMode.returnBegin) ? 0 : lexeme.length();
 		}
 
 		private Integer doEndMatch(Match match) {
-			String lexeme = match.lexeme();
-			Frame endMode = endOfMode(top, match);
+			var lexeme = match.lexeme();
+			var endMode = this.endOfMode(this.top, match);
 			if (endMode == null) {
 				return null;
 			}
 
-			Mode origin = top.mode;
+			var origin = this.top.mode;
 			if (Mode.is(origin.skip)) {
-				modeBuffer.append(lexeme);
+				this.modeBuffer.append(lexeme);
 			} else {
-				if (!(Mode.is(origin.returnEnd) || Mode.is(origin.excludeEnd))) {
-					modeBuffer.append(lexeme);
+				if (!Mode.is(origin.returnEnd) && !Mode.is(origin.excludeEnd)) {
+					this.modeBuffer.append(lexeme);
 				}
-				processBuffer();
+				this.processBuffer();
 				if (Mode.is(origin.excludeEnd)) {
-					modeBuffer.append(lexeme);
+					this.modeBuffer.append(lexeme);
 				}
 			}
 
 			do {
-				if (top.mode.className != null && !top.mode.className.isEmpty()) {
-					result.append(SPAN_END_TAG);
+				if (this.top.mode.className != null && !this.top.mode.className.isEmpty()) {
+					this.result.append(Highlighter.SPAN_END_TAG);
 				}
-				if (!Mode.is(top.mode.skip) && top.mode.subLanguage == null) {
-					relevance += top.mode.relevance;
+				if (!Mode.is(this.top.mode.skip) && this.top.mode.subLanguage == null) {
+					this.relevance += this.top.mode.relevance;
 				}
-				top = top.parent;
-			} while (top != endMode.parent);
+				this.top = this.top.parent;
+			} while (this.top != endMode.parent);
 
 			if (endMode.mode.starts != null) {
-				startNewMode(endMode.mode.starts, Mode.is(endMode.mode.endSameAsBegin) ? endMode.endRe : null);
+				this.startNewMode(endMode.mode.starts, Mode.is(endMode.mode.endSameAsBegin) ? endMode.endRe : null);
 			}
 
 			return Mode.is(origin.returnEnd) ? 0 : lexeme.length();
@@ -819,36 +837,39 @@ public class Highlighter {
 
 		private int processLexeme(String textBeforeMatch, Match match) {
 			// add non-matched text to the current mode buffer
-			modeBuffer.append(textBeforeMatch);
+			this.modeBuffer.append(textBeforeMatch);
 
 			if (match == null) {
-				processBuffer();
+				this.processBuffer();
 				return 0;
 			}
-			String lexeme = match.lexeme();
+			var lexeme = match.lexeme();
 
 			// we've found a 0 width match and we're stuck, so we need to advance
-			// this happens when we have badly behaved rules that have optional matchers to the degree that
+			// this happens when we have badly behaved rules that have optional matchers to
+			// the degree that
 			// sometimes they can end up matching nothing at all
 			// Ref: https://github.com/highlightjs/highlight.js/issues/2140
-			if (lastMatch != null && Terminators.BEGIN.equals(lastMatch.type) && Terminators.END.equals(match.type)
-					&& lastMatch.index() == match.index() && lexeme.isEmpty()) {
-				// spit the "skipped" character that our regex choked on back into the output sequence
-				if (match.index() < codeToHighlight.length()) {
-					modeBuffer.append(codeToHighlight.charAt(match.index()));
+			if (this.lastMatch != null && Terminators.BEGIN.equals(this.lastMatch.type)
+					&& Terminators.END.equals(match.type) && this.lastMatch.index() == match.index()
+					&& lexeme.isEmpty()) {
+				// spit the "skipped" character that our regex choked on back into the output
+				// sequence
+				if (match.index() < this.codeToHighlight.length()) {
+					this.modeBuffer.append(this.codeToHighlight.charAt(match.index()));
 				}
 				return 1;
 			}
-			lastMatch = match;
+			this.lastMatch = match;
 
 			if (Terminators.BEGIN.equals(match.type)) {
-				return doBeginMatch(match);
-			} else if (Terminators.ILLEGAL.equals(match.type) && !ignoreIllegals) {
+				return this.doBeginMatch(match);
+			} else if (Terminators.ILLEGAL.equals(match.type) && !this.ignoreIllegals) {
 				// illegal match, we do not continue processing
-				String className = top.mode.className != null ? top.mode.className : "<unnamed>";
+				var className = this.top.mode.className != null ? this.top.mode.className : "<unnamed>";
 				throw new IllegalLexemeException("Illegal lexeme \"" + lexeme + "\" for mode \"" + className + "\"");
 			} else if (Terminators.END.equals(match.type)) {
-				Integer processed = doEndMatch(match);
+				var processed = this.doEndMatch(match);
 				if (processed != null) {
 					return processed;
 				}
@@ -866,22 +887,28 @@ public class Highlighter {
 			// decent number of iterations yet our index (cursor position in our
 			// parsing) still 3x behind our index then something is very wrong
 			// so we bail
-			if (iterations > 100000 && iterations > match.index() * 3) {
+			if (this.iterations > 100000 && this.iterations > match.index() * 3) {
 				throw new IllegalStateException("potential infinite loop, way more iterations than matches");
 			}
 
-			// Why might be find ourselves here? Only one occasion now. An end match that was
-			// triggered but could not be completed. When might this happen? When an `endSameasBegin`
-			// rule sets the end rule to a specific match. Since the overall mode termination rule that's
-			// being used to scan the text isn't recompiled that means that any match that LOOKS like
+			// Why might be find ourselves here? Only one occasion now. An end match that
+			// was
+			// triggered but could not be completed. When might this happen? When an
+			// `endSameasBegin`
+			// rule sets the end rule to a specific match. Since the overall mode
+			// termination rule that's
+			// being used to scan the text isn't recompiled that means that any match that
+			// LOOKS like
 			// the end (but is not, because it is not an exact match to the beginning) will
 			// end up here. A definite end match, but when `doEndMatch` tries to "reapply"
-			// the end rule and fails to match, we wind up here, and just silently ignore the end.
+			// the end rule and fails to match, we wind up here, and just silently ignore
+			// the end.
 			//
 			// This causes no real harm other than stopping a few times too many.
 
-			modeBuffer.append(lexeme);
+			this.modeBuffer.append(lexeme);
 			return lexeme.length();
 		}
 	}
+
 }

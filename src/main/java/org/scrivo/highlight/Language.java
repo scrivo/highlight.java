@@ -64,31 +64,31 @@ public final class Language {
 	}
 
 	public String getId() {
-		return id;
+		return this.id;
 	}
 
 	public LanguageDefinition getDefinition() {
-		return definition;
+		return this.definition;
 	}
 
 	/**
 	 * Evaluates the language definition anew, like {@code rawDefinition()} in
-	 * highlight.js. The result is not compiled and can be modified, which is how
-	 * a language can build upon another one.
+	 * highlight.js. The result is not compiled and can be modified, which is how a
+	 * language can build upon another one.
 	 */
 	public Mode rawDefinition() {
-		return definition.define(new Hljs(languageResolver));
+		return this.definition.define(new Hljs(this.languageResolver));
 	}
 
 	/** The mode tree of this language, as defined by its definition. */
 	public Mode getMode() {
-		Mode m = mode;
+		var m = this.mode;
 		if (m == null) {
 			synchronized (this) {
-				if (mode == null) {
-					mode = rawDefinition();
+				if (this.mode == null) {
+					this.mode = this.rawDefinition();
 				}
-				m = mode;
+				m = this.mode;
 			}
 		}
 		return m;
@@ -96,33 +96,36 @@ public final class Language {
 
 	/** The human readable name of the language, like {@code "JavaScript"}. */
 	public String getName() {
-		return getMode().name;
+		return this.getMode().name;
 	}
 
 	public List<String> getAliases() {
-		return getMode().aliases == null ? List.of() : getMode().aliases;
+		return this.getMode().aliases == null ? List.of() : this.getMode().aliases;
 	}
 
 	public boolean isCaseInsensitive() {
-		return Mode.is(getMode().case_insensitive);
+		return Mode.is(this.getMode().case_insensitive);
 	}
 
 	public boolean isDisableAutodetect() {
-		return Mode.is(getMode().disableAutodetect);
-	}
-
-	/** The language this language is a superset of, which wins a tie in auto-detection; null if there is none. */
-	public String getSupersetOf() {
-		return getMode().supersetOf;
+		return Mode.is(this.getMode().disableAutodetect);
 	}
 
 	/**
-	 * The CSS class name to use for a class name of a mode or keyword: its
-	 * alias ({@code classNameAliases}), or the class name itself.
+	 * The language this language is a superset of, which wins a tie in
+	 * auto-detection; null if there is none.
+	 */
+	public String getSupersetOf() {
+		return this.getMode().supersetOf;
+	}
+
+	/**
+	 * The CSS class name to use for a class name of a mode or keyword: its alias
+	 * ({@code classNameAliases}), or the class name itself.
 	 */
 	String classNameAlias(String className) {
-		Map<String, String> aliases = getMode().classNameAliases;
-		String alias = aliases == null || className == null ? null : aliases.get(className);
+		var aliases = this.getMode().classNameAliases;
+		var alias = aliases == null || className == null ? null : aliases.get(className);
 		return alias != null && !alias.isEmpty() ? alias : className;
 	}
 
@@ -133,14 +136,14 @@ public final class Language {
 	 *                 being worked around
 	 */
 	void compile(boolean safeMode) {
-		if (compiled) {
+		if (this.compiled) {
 			return;
 		}
 		synchronized (this) {
-			if (compiled) {
+			if (this.compiled) {
 				return;
 			}
-			Mode root = getMode();
+			var root = this.getMode();
 			// self is not valid at the top-level
 			if (root.contains != null && root.contains.contains(Mode.SELF)) {
 				if (!safeMode) {
@@ -149,15 +152,15 @@ public final class Language {
 				root.contains = new ArrayList<>(root.contains);
 				root.contains.removeIf(c -> c == Mode.SELF);
 			}
-			new Compiler(isCaseInsensitive(),
+			new Compiler(this.isCaseInsensitive(),
 					root.compilerExtensions == null ? List.of() : root.compilerExtensions).compileMode(root, null);
-			compiled = true;
+			this.compiled = true;
 		}
 	}
 
 	@Override
 	public String toString() {
-		return "Language[" + id + "]";
+		return "Language[" + this.id + "]";
 	}
 
 	/** Compiles a mode tree (mode_compiler.js in highlight.js). */
@@ -171,7 +174,7 @@ public final class Language {
 		}
 
 		private Pattern langRe(String value) {
-			return JsRegex.compile(value, caseInsensitive);
+			return JsRegex.compile(value, this.caseInsensitive);
 		}
 
 		void compileMode(Mode mode, Mode parent) {
@@ -181,19 +184,19 @@ public final class Language {
 
 			// do this early so compiler extensions generally don't have to worry about
 			// the distinction between match/begin
-			compileMatch(mode);
+			Compiler.compileMatch(mode);
 
-			for (Mode.CompilerExtension extension : extensions) {
+			for (Mode.CompilerExtension extension : this.extensions) {
 				extension.apply(mode, parent);
 			}
 
 			// __beforeBegin is considered private API, internal use only
 			mode.beforeBegin = null;
 
-			beginKeywords(mode, parent);
+			Compiler.beginKeywords(mode, parent);
 			// do this later so compiler extensions that come earlier have access to the
 			// raw array if they wanted to perhaps manipulate it, etc.
-			compileIllegal(mode);
+			Compiler.compileIllegal(mode);
 			// default to 1 relevance if not specified
 			if (mode.relevance == null) {
 				mode.relevance = 1;
@@ -201,20 +204,21 @@ public final class Language {
 
 			mode.compiled = true;
 
-			Object keywords = mode.keywords;
+			var keywords = mode.keywords;
 
 			String kwPattern = null;
 			if (keywords instanceof Map<?, ?> map) {
-				// like highlight.js, this removes the pattern from the (possibly shared) keywords
+				// like highlight.js, this removes the pattern from the (possibly shared)
+				// keywords
 				Object pattern = map.remove("$pattern");
 				kwPattern = pattern == null ? null : String.valueOf(pattern);
 			}
 
 			if (keywords != null && !"".equals(keywords)) {
-				mode.compiledKeywords = compileKeywords(keywords);
+				mode.compiledKeywords = this.compileKeywords(keywords);
 			}
 
-			boolean hasLexemes = mode.lexemes != null && !mode.lexemes.isEmpty();
+			var hasLexemes = mode.lexemes != null && !mode.lexemes.isEmpty();
 			// both are not allowed
 			if (hasLexemes && kwPattern != null && !kwPattern.isEmpty()) {
 				throw new IllegalStateException(
@@ -223,14 +227,14 @@ public final class Language {
 
 			// `mode.lexemes` was the old standard before we added and now recommend
 			// using `keywords.$pattern` to pass the keyword pattern
-			mode.keywordPatternRe = langRe(hasLexemes ? mode.lexemes
-					: kwPattern != null && !kwPattern.isEmpty() ? kwPattern : "\\w+");
+			mode.keywordPatternRe = this
+					.langRe(hasLexemes ? mode.lexemes : kwPattern != null && !kwPattern.isEmpty() ? kwPattern : "\\w+");
 
 			if (parent != null) {
 				if (mode.begin == null || mode.begin.isEmpty()) {
 					mode.begin = "\\B|\\b";
 				}
-				mode.beginRe = langRe(mode.begin);
+				mode.beginRe = this.langRe(mode.begin);
 				if (Mode.is(mode.endSameAsBegin)) {
 					mode.end = mode.begin;
 				}
@@ -238,7 +242,7 @@ public final class Language {
 					mode.end = "\\B|\\b";
 				}
 				if (mode.end != null && !mode.end.isEmpty()) {
-					mode.endRe = langRe(mode.end);
+					mode.endRe = this.langRe(mode.end);
 				}
 				mode.terminatorEnd = mode.end == null ? "" : mode.end;
 				if (Mode.is(mode.endsWithParent) && parent.terminatorEnd != null && !parent.terminatorEnd.isEmpty()) {
@@ -246,45 +250,50 @@ public final class Language {
 				}
 			}
 			if (mode.illegal != null && !"".equals(mode.illegal)) {
-				mode.illegalRe = langRe((String) mode.illegal);
+				mode.illegalRe = this.langRe((String) mode.illegal);
 			}
 			List<Mode> expanded = new ArrayList<>();
 			if (mode.contains != null) {
 				for (Mode c : mode.contains) {
-					expanded.addAll(expandOrCloneMode(c == Mode.SELF ? mode : c));
+					expanded.addAll(Compiler.expandOrCloneMode(c == Mode.SELF ? mode : c));
 				}
 			}
 			mode.contains = expanded;
 			for (Mode c : mode.contains) {
-				compileMode(c, mode);
+				this.compileMode(c, mode);
 			}
 
 			if (mode.starts != null) {
-				compileMode(mode.starts, parent);
+				this.compileMode(mode.starts, parent);
 			}
 
-			mode.terminators = new Terminators(mode, caseInsensitive);
+			mode.terminators = new Terminators(mode, this.caseInsensitive);
 		}
 
-		/** `match` to match a single expression for readability (compiler_extensions.js). */
+		/**
+		 * `match` to match a single expression for readability
+		 * (compiler_extensions.js).
+		 */
 		private static void compileMatch(Mode mode) {
 			if (mode.match == null || mode.match.isEmpty()) {
 				return;
 			}
-			if ((mode.begin != null && !mode.begin.isEmpty()) || (mode.end != null && !mode.end.isEmpty())) {
+			if (mode.begin != null && !mode.begin.isEmpty() || mode.end != null && !mode.end.isEmpty()) {
 				throw new IllegalStateException("begin & end are not supported with match");
 			}
 			mode.begin = mode.match;
 			mode.remove("match");
 		}
 
-		/** Allow `illegal` to contain a list of illegal values (compiler_extensions.js). */
+		/**
+		 * Allow `illegal` to contain a list of illegal values (compiler_extensions.js).
+		 */
 		private static void compileIllegal(Mode mode) {
 			if (!(mode.illegal instanceof List<?> list)) {
 				return;
 			}
-			String[] alternatives = new String[list.size()];
-			for (int i = 0; i < alternatives.length; i++) {
+			var alternatives = new String[list.size()];
+			for (var i = 0; i < alternatives.length; i++) {
 				alternatives[i] = Js.source(list.get(i));
 			}
 			mode.illegal = Regex.either(alternatives);
@@ -322,7 +331,7 @@ public final class Language {
 		 * special _internal_ 'on:begin' callback for modes with `beginKeywords`
 		 */
 		private static void skipIfHasPrecedingDot(Match match, Response response) {
-			int before = match.index() - 1;
+			var before = match.index() - 1;
 			if (before >= 0 && match.input().charAt(before) == '.') {
 				response.ignoreMatch();
 			}
@@ -340,7 +349,8 @@ public final class Language {
 
 		private static List<Mode> expandOrCloneMode(Mode mode) {
 			if (mode.variants != null && !mode.variants.isEmpty() && mode.cachedVariants == null) {
-				// build the list before assigning it, so the variants don't inherit a partial list
+				// build the list before assigning it, so the variants don't inherit a partial
+				// list
 				List<Mode> cachedVariants = new ArrayList<>();
 				for (Mode variant : mode.variants) {
 					cachedVariants.add(Hljs.merge(mode, new Mode().variants((List<Mode>) null), variant));
@@ -359,8 +369,9 @@ public final class Language {
 			// if we have dependencies on parents then we need a unique
 			// instance of ourselves, so we can be reused with many
 			// different parents without issue
-			if (dependencyOnParent(mode)) {
-				return List.of(Hljs.merge(mode, new Mode().starts(mode.starts != null ? Hljs.merge(mode.starts) : null)));
+			if (Compiler.dependencyOnParent(mode)) {
+				return List
+						.of(Hljs.merge(mode, new Mode().starts(mode.starts != null ? Hljs.merge(mode.starts) : null)));
 			}
 
 			// no special dependency issues, just return ourselves
@@ -368,45 +379,46 @@ public final class Language {
 		}
 
 		/**
-		 * Compiles the keywords: a string of keywords, a list of keywords, or a map
-		 * of class names to such strings or lists (compile_keywords.js).
+		 * Compiles the keywords: a string of keywords, a list of keywords, or a map of
+		 * class names to such strings or lists (compile_keywords.js).
 		 */
 		private Map<String, Mode.Keyword> compileKeywords(Object rawKeywords) {
 			Map<String, Mode.Keyword> compiled = new HashMap<>();
-			compileKeywords(rawKeywords, "keyword", compiled);
+			this.compileKeywords(rawKeywords, "keyword", compiled);
 			return compiled;
 		}
 
 		private void compileKeywords(Object rawKeywords, String className, Map<String, Mode.Keyword> compiled) {
 			if (rawKeywords instanceof String s) {
-				compileList(className, List.of(s.split(" ", -1)), compiled);
+				this.compileList(className, List.of(s.split(" ", -1)), compiled);
 			} else if (rawKeywords instanceof List<?> list) {
 				List<String> keywords = new ArrayList<>();
 				for (Object keyword : list) {
 					keywords.add(String.valueOf(keyword));
 				}
-				compileList(className, keywords, compiled);
+				this.compileList(className, keywords, compiled);
 			} else if (rawKeywords instanceof Map<?, ?> map) {
 				// collapse all our objects back into the parent object
 				for (Map.Entry<?, ?> e : map.entrySet()) {
-					compileKeywords(e.getValue(), (String) e.getKey(), compiled);
+					this.compileKeywords(e.getValue(), (String) e.getKey(), compiled);
 				}
 			}
 		}
 
 		private void compileList(String className, List<String> keywordList, Map<String, Mode.Keyword> compiled) {
 			for (String keyword : keywordList) {
-				if (caseInsensitive) {
+				if (this.caseInsensitive) {
 					keyword = keyword.toLowerCase(Locale.ROOT);
 				}
-				String[] pair = keyword.split("\\|", -1);
-				String providedScore = pair.length > 1 ? pair[1] : null;
-				compiled.put(pair[0], new Mode.Keyword(className, scoreForKeyword(pair[0], providedScore)));
+				var pair = keyword.split("\\|", -1);
+				var providedScore = pair.length > 1 ? pair[1] : null;
+				compiled.put(pair[0], new Mode.Keyword(className, Compiler.scoreForKeyword(pair[0], providedScore)));
 			}
 		}
 
 		private static double scoreForKeyword(String keyword, String providedScore) {
-			// manual scores always win over common keywords, also a score of "0" (which is truthy in JS)
+			// manual scores always win over common keywords, also a score of "0" (which is
+			// truthy in JS)
 			if (providedScore != null && !providedScore.isEmpty()) {
 				try {
 					// like Number(): scores can be fractions, like "1.5"
@@ -415,7 +427,8 @@ public final class Language {
 					return 0;
 				}
 			}
-			return COMMON_KEYWORDS.contains(keyword.toLowerCase(Locale.ROOT)) ? 0 : 1;
+			return Language.COMMON_KEYWORDS.contains(keyword.toLowerCase(Locale.ROOT)) ? 0 : 1;
 		}
 	}
+
 }

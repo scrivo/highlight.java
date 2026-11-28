@@ -49,16 +49,17 @@ public final class Response {
 	 * mode in the code being highlighted.
 	 */
 	public Map<String, Object> data() {
-		return data;
+		return this.data;
 	}
 
 	/** Ignores the match: highlighting continues as if the rule had not matched. */
 	public void ignoreMatch() {
-		ignore = true;
+		this.ignore = true;
 	}
 
 	/** Whether {@link #ignoreMatch()} was called. */
 	public boolean isIgnored() {
-		return ignore;
+		return this.ignore;
 	}
+
 }

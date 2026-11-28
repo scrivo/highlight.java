@@ -57,10 +57,13 @@ public final class Js {
 		return new ArrayList<>(Arrays.asList(items));
 	}
 
-	/** An object literal used as a map of strings, like a keyword map: a new mutable map. */
+	/**
+	 * An object literal used as a map of strings, like a keyword map: a new mutable
+	 * map.
+	 */
 	public static Map<String, String> map(String... keysAndValues) {
 		Map<String, String> map = new LinkedHashMap<>();
-		for (int i = 0; i + 1 < keysAndValues.length; i += 2) {
+		for (var i = 0; i + 1 < keysAndValues.length; i += 2) {
 			map.put(keysAndValues[i], keysAndValues[i + 1]);
 		}
 		return map;
@@ -69,7 +72,7 @@ public final class Js {
 	/** An object literal with modes as values: a new mutable map. */
 	public static Map<String, Mode> modeMap(Object... keysAndValues) {
 		Map<String, Mode> map = new LinkedHashMap<>();
-		for (int i = 0; i + 1 < keysAndValues.length; i += 2) {
+		for (var i = 0; i + 1 < keysAndValues.length; i += 2) {
 			map.put((String) keysAndValues[i], (Mode) keysAndValues[i + 1]);
 		}
 		return map;
@@ -78,7 +81,7 @@ public final class Js {
 	/** An object literal with values of any type: a new mutable map. */
 	public static Map<String, Object> objectMap(Object... keysAndValues) {
 		Map<String, Object> map = new LinkedHashMap<>();
-		for (int i = 0; i + 1 < keysAndValues.length; i += 2) {
+		for (var i = 0; i + 1 < keysAndValues.length; i += 2) {
 			map.put((String) keysAndValues[i], keysAndValues[i + 1]);
 		}
 		return map;
@@ -95,8 +98,7 @@ public final class Js {
 	}
 
 	/**
-	 * The keyword map of a mode, whose values may be strings or lists of
-	 * keywords.
+	 * The keyword map of a mode, whose values may be strings or lists of keywords.
 	 *
 	 * @throws ClassCastException when the keywords are not a map
 	 */
@@ -106,8 +108,8 @@ public final class Js {
 	}
 
 	/**
-	 * {@code array.concat(...)}: a new list with the elements of the list,
-	 * followed by the arguments (lists are flattened, other values appended).
+	 * {@code array.concat(...)}: a new list with the elements of the list, followed
+	 * by the arguments (lists are flattened, other values appended).
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> List<T> concat(List<? extends T> list, Object... items) {
@@ -124,12 +126,15 @@ public final class Js {
 
 	/** {@code array.slice(start)}. */
 	public static <T> List<T> slice(List<T> list, int start) {
-		int size = list.size();
-		int from = start < 0 ? Math.max(0, size + start) : Math.min(start, size);
+		var size = list.size();
+		var from = start < 0 ? Math.max(0, size + start) : Math.min(start, size);
 		return new ArrayList<>(list.subList(from, size));
 	}
 
-	/** {@code array.filter(predicate)}: a new list with the elements that pass the test. */
+	/**
+	 * {@code array.filter(predicate)}: a new list with the elements that pass the
+	 * test.
+	 */
 	public static <T> List<T> filter(List<T> list, Predicate<? super T> predicate) {
 		List<T> result = new ArrayList<>();
 		for (T item : list) {
@@ -140,7 +145,10 @@ public final class Js {
 		return result;
 	}
 
-	/** {@code array.pop()}: removes the last element of the list and returns it, null when the list is empty. */
+	/**
+	 * {@code array.pop()}: removes the last element of the list and returns it,
+	 * null when the list is empty.
+	 */
 	public static <T> T pop(List<T> list) {
 		return list.isEmpty() ? null : list.remove(list.size() - 1);
 	}
@@ -154,7 +162,10 @@ public final class Js {
 		return result;
 	}
 
-	/** {@code array.find(predicate)}: the first element that passes the test, null when there is none. */
+	/**
+	 * {@code array.find(predicate)}: the first element that passes the test, null
+	 * when there is none.
+	 */
 	public static <T> T find(List<T> list, Predicate<? super T> predicate) {
 		for (T item : list) {
 			if (predicate.test(item)) {
@@ -164,9 +175,12 @@ public final class Js {
 		return null;
 	}
 
-	/** {@code array.findIndex(predicate)}: the index of the first element that passes the test, or -1. */
+	/**
+	 * {@code array.findIndex(predicate)}: the index of the first element that
+	 * passes the test, or -1.
+	 */
 	public static <T> int findIndex(List<T> list, Predicate<? super T> predicate) {
-		for (int i = 0; i < list.size(); i++) {
+		for (var i = 0; i < list.size(); i++) {
 			if (predicate.test(list.get(i))) {
 				return i;
 			}
@@ -175,29 +189,35 @@ public final class Js {
 	}
 
 	/**
-	 * {@code array.splice(start, deleteCount, ...items)}: removes elements from
-	 * the list and inserts the items in their place.
+	 * {@code array.splice(start, deleteCount, ...items)}: removes elements from the
+	 * list and inserts the items in their place.
 	 *
 	 * @return the removed elements
 	 */
 	@SafeVarargs
 	public static <T> List<T> splice(List<T> list, int start, int deleteCount, T... items) {
-		int size = list.size();
-		int from = start < 0 ? Math.max(0, size + start) : Math.min(start, size);
-		int to = Math.min(size, from + Math.max(0, deleteCount));
-		List<T> range = list.subList(from, to);
+		var size = list.size();
+		var from = start < 0 ? Math.max(0, size + start) : Math.min(start, size);
+		var to = Math.min(size, from + Math.max(0, deleteCount));
+		var range = list.subList(from, to);
 		List<T> removed = new ArrayList<>(range);
 		range.clear();
 		list.addAll(from, Arrays.asList(items));
 		return removed;
 	}
 
-	/** {@code string[index]}: the character at the index as a string, null (undefined) when out of range. */
+	/**
+	 * {@code string[index]}: the character at the index as a string, null
+	 * (undefined) when out of range.
+	 */
 	public static String charAt(String s, int index) {
 		return index >= 0 && index < s.length() ? String.valueOf(s.charAt(index)) : null;
 	}
 
-	/** {@code object.key} for an object of unknown type: a value of a map or a property of a mode. */
+	/**
+	 * {@code object.key} for an object of unknown type: a value of a map or a
+	 * property of a mode.
+	 */
 	public static Object get(Object object, String key) {
 		if (object instanceof Map<?, ?> map) {
 			return map.get(key);
@@ -215,9 +235,8 @@ public final class Js {
 	}
 
 	/**
-	 * A regular expression as a value, for lists that hold both strings and
-	 * regular expressions; elsewhere a regular expression is represented by its
-	 * source.
+	 * A regular expression as a value, for lists that hold both strings and regular
+	 * expressions; elsewhere a regular expression is represented by its source.
 	 *
 	 * @param source the source, in JavaScript syntax
 	 * @param flags  the flags, like {@code "g"}
@@ -226,7 +245,7 @@ public final class Js {
 		/** Like JavaScript, {@code /source/flags}. */
 		@Override
 		public String toString() {
-			return "/" + source + "/" + flags;
+			return "/" + this.source + "/" + this.flags;
 		}
 	}
 
@@ -235,7 +254,10 @@ public final class Js {
 		return new RegExp(source, "");
 	}
 
-	/** The source of a regular expression: the source of a {@link RegExp}, or a string. */
+	/**
+	 * The source of a regular expression: the source of a {@link RegExp}, or a
+	 * string.
+	 */
 	public static String source(Object value) {
 		if (value instanceof RegExp re) {
 			return re.source();
@@ -247,33 +269,39 @@ public final class Js {
 	public static List<String> sources(List<?> values) {
 		List<String> result = new ArrayList<>();
 		for (Object value : values) {
-			result.add(source(value));
+			result.add(Js.source(value));
 		}
 		return result;
 	}
 
 	/**
-	 * {@code /regex/.test(value)}: whether the regex matches the value, as a
-	 * string (a {@link RegExp} is converted to {@code /source/flags}, like in JavaScript).
+	 * {@code /regex/.test(value)}: whether the regex matches the value, as a string
+	 * (a {@link RegExp} is converted to {@code /source/flags}, like in JavaScript).
 	 */
 	public static boolean test(String regex, Object value) {
 		return JsRegex.compile(regex, false).matcher(String.valueOf(value)).find();
 	}
 
-	/** {@code string.match(/regex/)}: the groups of the first match, null when it does not match. */
+	/**
+	 * {@code string.match(/regex/)}: the groups of the first match, null when it
+	 * does not match.
+	 */
 	public static List<String> match(String s, String regex) {
-		Matcher m = JsRegex.compile(regex, false).matcher(s);
+		var m = JsRegex.compile(regex, false).matcher(s);
 		if (!m.find()) {
 			return null;
 		}
 		List<String> groups = new ArrayList<>();
-		for (int i = 0; i <= m.groupCount(); i++) {
+		for (var i = 0; i <= m.groupCount(); i++) {
 			groups.add(m.group(i));
 		}
 		return groups;
 	}
 
-	/** {@code Object.assign(target, ...sources)} for modes: copies the properties and returns the target. */
+	/**
+	 * {@code Object.assign(target, ...sources)} for modes: copies the properties
+	 * and returns the target.
+	 */
 	public static Mode assign(Mode target, Mode... sources) {
 		for (Mode source : sources) {
 			if (source != null) {
@@ -293,14 +321,14 @@ public final class Js {
 
 	/** {@code string.slice(start)}. */
 	public static String slice(String s, int start) {
-		return slice(s, start, s.length());
+		return Js.slice(s, start, s.length());
 	}
 
 	/** {@code string.slice(start, end)}. */
 	public static String slice(String s, int start, int end) {
-		int length = s.length();
-		int from = start < 0 ? Math.max(0, length + start) : Math.min(start, length);
-		int to = end < 0 ? Math.max(0, length + end) : Math.min(end, length);
+		var length = s.length();
+		var from = start < 0 ? Math.max(0, length + start) : Math.min(start, length);
+		var to = end < 0 ? Math.max(0, length + end) : Math.min(end, length);
 		return from < to ? s.substring(from, to) : "";
 	}
 
@@ -321,8 +349,8 @@ public final class Js {
 
 	/** {@code array.join(separator)}. */
 	public static String join(List<?> list, String separator) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < list.size(); i++) {
+		var sb = new StringBuilder();
+		for (var i = 0; i < list.size(); i++) {
 			if (i > 0) {
 				sb.append(separator);
 			}
@@ -336,12 +364,12 @@ public final class Js {
 	public static List<String> split(String s, String separator) {
 		List<String> result = new ArrayList<>();
 		if (separator.isEmpty()) {
-			for (int i = 0; i < s.length(); i++) {
+			for (var i = 0; i < s.length(); i++) {
 				result.add(String.valueOf(s.charAt(i)));
 			}
 			return result;
 		}
-		int start = 0;
+		var start = 0;
 		int pos;
 		while ((pos = s.indexOf(separator, start)) >= 0) {
 			result.add(s.substring(start, pos));
@@ -351,9 +379,12 @@ public final class Js {
 		return result;
 	}
 
-	/** {@code string.replace(pattern, replacement)} with a string pattern: replaces the first occurrence. */
+	/**
+	 * {@code string.replace(pattern, replacement)} with a string pattern: replaces
+	 * the first occurrence.
+	 */
 	public static String replace(String s, String search, String replacement) {
-		int pos = s.indexOf(search);
+		var pos = s.indexOf(search);
 		return pos < 0 ? s : s.substring(0, pos) + replacement + s.substring(pos + search.length());
 	}
 
@@ -364,14 +395,14 @@ public final class Js {
 	 * @param global whether the regex has the {@code g} flag
 	 */
 	public static String replaceRegex(String s, String regex, String replacement, boolean global) {
-		Matcher m = Pattern.compile(JsRegex.translate(regex)).matcher(s);
-		String quoted = Matcher.quoteReplacement(replacement);
+		var m = Pattern.compile(JsRegex.translate(regex)).matcher(s);
+		var quoted = Matcher.quoteReplacement(replacement);
 		return global ? m.replaceAll(quoted) : m.replaceFirst(quoted);
 	}
 
 	/** {@code a || b}: the first value when it is truthy, the second otherwise. */
 	public static <T> T or(T a, T b) {
-		return truthy(a) ? a : b;
+		return Js.truthy(a) ? a : b;
 	}
 
 	/** Whether a value is truthy in JavaScript. */
@@ -390,4 +421,5 @@ public final class Js {
 		}
 		return true;
 	}
+
 }

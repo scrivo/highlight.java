@@ -34,9 +34,9 @@ import java.util.List;
  * A match of a terminator of a mode, as handed to the callbacks of a mode
  * ({@link Mode#onBegin} and {@link Mode#onEnd}).
  * <p>
- * Like the match array of highlight.js, group 0 is the text matched by the
- * rule and the groups that follow are the capturing groups of the rule's own
- * regular expression: {@code group(1)} is its first group.
+ * Like the match array of highlight.js, group 0 is the text matched by the rule
+ * and the groups that follow are the capturing groups of the rule's own regular
+ * expression: {@code group(1)} is its first group.
  */
 public final class Match {
 
@@ -44,7 +44,10 @@ public final class Match {
 	private final String[] groups;
 	private final String input;
 
-	/** The kind of terminator: {@link Terminators#BEGIN}, {@link Terminators#END} or {@link Terminators#ILLEGAL}. */
+	/**
+	 * The kind of terminator: {@link Terminators#BEGIN}, {@link Terminators#END} or
+	 * {@link Terminators#ILLEGAL}.
+	 */
 	final String type;
 	/** The mode that begins, for a begin match. */
 	final Mode rule;
@@ -62,42 +65,43 @@ public final class Match {
 
 	/** The position of the match in the code. */
 	public int index() {
-		return index;
+		return this.index;
 	}
 
 	/** The matched text. */
 	public String lexeme() {
-		return groups[0];
+		return this.groups[0];
 	}
 
 	/**
 	 * A group of the match: 0 for the matched text, 1 and up for the capturing
 	 * groups of the rule.
 	 *
-	 * @return the text of the group, or null when the group did not participate
-	 *         in the match
+	 * @return the text of the group, or null when the group did not participate in
+	 *         the match
 	 */
 	public String group(int group) {
-		return group >= 0 && group < groups.length ? groups[group] : null;
+		return group >= 0 && group < this.groups.length ? this.groups[group] : null;
 	}
 
 	/** The number of capturing groups (not counting group 0). */
 	public int groupCount() {
-		return groups.length - 1;
+		return this.groups.length - 1;
 	}
 
 	/** The code the match was found in. */
 	public String input() {
-		return input;
+		return this.input;
 	}
 
 	/** The groups, from group 0. */
 	public List<String> groups() {
-		return Arrays.asList(groups.clone());
+		return Arrays.asList(this.groups.clone());
 	}
 
 	@Override
 	public String toString() {
-		return "Match[" + index + ", " + Arrays.toString(groups) + "]";
+		return "Match[" + this.index + ", " + Arrays.toString(this.groups) + "]";
 	}
+
 }

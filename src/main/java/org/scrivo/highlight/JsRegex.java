@@ -40,8 +40,8 @@ import java.util.regex.Pattern;
  * are the differences with Java that matter:
  * <ul>
  * <li>{@code ^}, {@code $} and {@code .} use JavaScript's line terminators
- * ({@code \n}, {@code \r}, {@code  } and {@code  }): Java treats
- * {@code \r\n} as a single line terminator and also knows {@code \u0085};</li>
+ * ({@code \n}, {@code \r}, {@code  } and {@code  }): Java treats {@code \r\n}
+ * as a single line terminator and also knows {@code \u0085};</li>
  * <li>{@code \s} includes Unicode spaces in JavaScript;</li>
  * <li>{@code \v} is a vertical tab in JavaScript, a class in Java;</li>
  * <li>{@code \0} is the NUL character in JavaScript;</li>
@@ -51,15 +51,15 @@ import java.util.regex.Pattern;
  * starts a nested class; {@code &&} is an intersection in Java; a {@code -}
  * next to a class escape such as {@code \w} is a literal;</li>
  * <li>{@code \b} is a backspace inside a character class;</li>
- * <li>an opening brace that does not start a quantifier is a literal in JavaScript,
- * an error in Java;</li>
+ * <li>an opening brace that does not start a quantifier is a literal in
+ * JavaScript, an error in Java;</li>
  * <li>escaped letters that are not JavaScript escapes are literals in
  * JavaScript, but errors or something else (like {@code \h}, {@code \e},
  * {@code \Q}) in Java.</li>
  * </ul>
  * {@code \w} and {@code \d} are ASCII only in both flavors. {@code \b} and
- * {@code \B} are ASCII only in JavaScript, but only since JDK 19 in Java, so
- * on older JDKs they are spelled out with look-arounds on {@code \w}.
+ * {@code \B} are ASCII only in JavaScript, but only since JDK 19 in Java, so on
+ * older JDKs they are spelled out with look-arounds on {@code \w}.
  */
 public final class JsRegex {
 
@@ -72,11 +72,14 @@ public final class JsRegex {
 	 */
 	private static final boolean ASCII_WORD_BOUNDARY = Runtime.version().feature() >= 19;
 
-	/** JavaScript's {@code \b}, the native one is faster but only correct as of JDK 19. */
-	static final String WORD_BOUNDARY = ASCII_WORD_BOUNDARY ? "\\b" : "(?:(?<=\\w)(?!\\w)|(?<!\\w)(?=\\w))";
+	/**
+	 * JavaScript's {@code \b}, the native one is faster but only correct as of JDK
+	 * 19.
+	 */
+	static final String WORD_BOUNDARY = JsRegex.ASCII_WORD_BOUNDARY ? "\\b" : "(?:(?<=\\w)(?!\\w)|(?<!\\w)(?=\\w))";
 
 	/** JavaScript's {@code \B}. */
-	static final String NOT_WORD_BOUNDARY = ASCII_WORD_BOUNDARY ? "\\B" : "(?:(?<=\\w)(?=\\w)|(?<!\\w)(?!\\w))";
+	static final String NOT_WORD_BOUNDARY = JsRegex.ASCII_WORD_BOUNDARY ? "\\B" : "(?:(?<=\\w)(?=\\w)|(?<!\\w)(?!\\w))";
 
 	/** JavaScript's line terminators. */
 	static final String LINE_TERMINATOR = "\\n\\r\\u2028\\u2029";
@@ -88,20 +91,20 @@ public final class JsRegex {
 	}
 
 	/**
-	 * Compiles the source of a JavaScript regular expression, as highlight.js
-	 * would with the {@code m} flag.
+	 * Compiles the source of a JavaScript regular expression, as highlight.js would
+	 * with the {@code m} flag.
 	 *
 	 * @param source          the JavaScript regex source
 	 * @param caseInsensitive adds the {@code i} flag
 	 * @throws java.util.regex.PatternSyntaxException if the expression is invalid
 	 */
 	public static Pattern compile(String source, boolean caseInsensitive) {
-		String key = (caseInsensitive ? "i" : "-") + source;
-		Pattern pattern = PATTERNS.get(key);
+		var key = (caseInsensitive ? "i" : "-") + source;
+		var pattern = JsRegex.PATTERNS.get(key);
 		if (pattern == null) {
-			int flags = caseInsensitive ? Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE : 0;
-			pattern = Pattern.compile(translate(source), flags);
-			PATTERNS.put(key, pattern);
+			var flags = caseInsensitive ? Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE : 0;
+			pattern = Pattern.compile(JsRegex.translate(source), flags);
+			JsRegex.PATTERNS.put(key, pattern);
 		}
 		return pattern;
 	}
@@ -110,18 +113,18 @@ public final class JsRegex {
 	 * Counts the capture groups of a JavaScript regular expression.
 	 */
 	public static int countMatchGroups(String source) {
-		return compile(source + "|", false).matcher("").groupCount();
+		return JsRegex.compile(source + "|", false).matcher("").groupCount();
 	}
 
 	/**
-	 * Translates the source of a JavaScript regular expression (with the
-	 * {@code m} flag) into an equivalent Java regular expression.
+	 * Translates the source of a JavaScript regular expression (with the {@code m}
+	 * flag) into an equivalent Java regular expression.
 	 */
 	public static String translate(String source) {
-		String translated = TRANSLATIONS.get(source);
+		var translated = JsRegex.TRANSLATIONS.get(source);
 		if (translated == null) {
 			translated = new Translator(source).translate();
-			TRANSLATIONS.put(source, translated);
+			JsRegex.TRANSLATIONS.put(source, translated);
 		}
 		return translated;
 	}
@@ -131,7 +134,10 @@ public final class JsRegex {
 		private final int length;
 		private final StringBuilder out = new StringBuilder();
 
-		/** Whether the last escape translated in a class was a class escape, like {@code \w}. */
+		/**
+		 * Whether the last escape translated in a class was a class escape, like
+		 * {@code \w}.
+		 */
 		private boolean classEscape;
 
 		Translator(String source) {
@@ -140,42 +146,42 @@ public final class JsRegex {
 		}
 
 		String translate() {
-			for (int i = 0; i < length; i++) {
-				char ch = source.charAt(i);
+			for (var i = 0; i < this.length; i++) {
+				var ch = this.source.charAt(i);
 				switch (ch) {
-				case '\\' -> i = escape(i, false, out);
-				case '[' -> i = characterClass(i);
-				case '{' -> i = brace(i);
-				case '}' -> out.append("\\}");
-				case ']' -> out.append("\\]");
-				case '.' -> out.append("[^").append(LINE_TERMINATOR).append(']');
-				case '^' -> out.append("(?:^|(?<=[").append(LINE_TERMINATOR).append("]))");
-				case '$' -> out.append("(?=[").append(LINE_TERMINATOR).append("]|\\z)");
-				default -> out.append(ch);
+				case '\\' -> i = this.escape(i, false, this.out);
+				case '[' -> i = this.characterClass(i);
+				case '{' -> i = this.brace(i);
+				case '}' -> this.out.append("\\}");
+				case ']' -> this.out.append("\\]");
+				case '.' -> this.out.append("[^").append(JsRegex.LINE_TERMINATOR).append(']');
+				case '^' -> this.out.append("(?:^|(?<=[").append(JsRegex.LINE_TERMINATOR).append("]))");
+				case '$' -> this.out.append("(?=[").append(JsRegex.LINE_TERMINATOR).append("]|\\z)");
+				default -> this.out.append(ch);
 				}
 			}
-			return out.toString();
+			return this.out.toString();
 		}
 
 		/** A quantifier stays a quantifier, any other brace is a literal. */
 		private int brace(int i) {
-			int j = i + 1;
-			int digits = 0;
-			while (j < length && Character.isDigit(source.charAt(j))) {
+			var j = i + 1;
+			var digits = 0;
+			while (j < this.length && Character.isDigit(this.source.charAt(j))) {
 				j++;
 				digits++;
 			}
-			if (digits > 0 && j < length && source.charAt(j) == ',') {
+			if (digits > 0 && j < this.length && this.source.charAt(j) == ',') {
 				j++;
-				while (j < length && Character.isDigit(source.charAt(j))) {
+				while (j < this.length && Character.isDigit(this.source.charAt(j))) {
 					j++;
 				}
 			}
-			if (digits > 0 && j < length && source.charAt(j) == '}') {
-				out.append(source, i, j + 1);
+			if (digits > 0 && j < this.length && this.source.charAt(j) == '}') {
+				this.out.append(this.source, i, j + 1);
 				return j;
 			}
-			out.append("\\{");
+			this.out.append("\\{");
 			return i;
 		}
 
@@ -184,27 +190,27 @@ public final class JsRegex {
 		 * @return the position of the closing {@code ]}
 		 */
 		private int characterClass(int i) {
-			int start = i;
-			boolean negated = i + 1 < length && source.charAt(i + 1) == '^';
+			var start = i;
+			var negated = i + 1 < this.length && this.source.charAt(i + 1) == '^';
 			i += negated ? 2 : 1;
 
-			StringBuilder items = new StringBuilder();
-			boolean prevClassEscape = false;
+			var items = new StringBuilder();
+			var prevClassEscape = false;
 
-			for (; i < length; i++) {
-				char ch = source.charAt(i);
+			for (; i < this.length; i++) {
+				var ch = this.source.charAt(i);
 				if (ch == ']') {
 					break;
 				}
 				if (ch == '\\') {
-					i = escape(i, true, items);
-					prevClassEscape = classEscape;
+					i = this.escape(i, true, items);
+					prevClassEscape = this.classEscape;
 					continue;
 				}
 				if (ch == '[' || ch == '&') {
 					items.append('\\').append(ch);
-				} else if (ch == '-' && (prevClassEscape || nextIsClassEscape(i + 1)
-						|| (i + 1 < length && source.charAt(i + 1) == ']'))) {
+				} else if (ch == '-' && (prevClassEscape || this.nextIsClassEscape(i + 1)
+						|| i + 1 < this.length && this.source.charAt(i + 1) == ']')) {
 					items.append("\\-");
 				} else {
 					items.append(ch);
@@ -212,23 +218,24 @@ public final class JsRegex {
 				prevClassEscape = false;
 			}
 
-			if (i >= length) {
+			if (i >= this.length) {
 				// unterminated class, leave it to Java to report
-				out.append(source, start, length);
-				return length - 1;
+				this.out.append(this.source, start, this.length);
+				return this.length - 1;
 			}
 
 			if (items.length() == 0) {
 				// `[]` never matches, `[^]` matches anything
-				out.append(negated ? "[\\s\\S]" : "(?!)");
+				this.out.append(negated ? "[\\s\\S]" : "(?!)");
 			} else {
-				out.append('[').append(negated ? "^" : "").append(items).append(']');
+				this.out.append('[').append(negated ? "^" : "").append(items).append(']');
 			}
 			return i;
 		}
 
 		private boolean nextIsClassEscape(int i) {
-			return i + 1 < length && source.charAt(i) == '\\' && "dDwWsS".indexOf(source.charAt(i + 1)) >= 0;
+			return i + 1 < this.length && this.source.charAt(i) == '\\'
+					&& "dDwWsS".indexOf(this.source.charAt(i + 1)) >= 0;
 		}
 
 		/**
@@ -236,39 +243,39 @@ public final class JsRegex {
 		 * @return the position of the last character of the escape
 		 */
 		private int escape(int i, boolean inClass, StringBuilder out) {
-			classEscape = false;
-			if (i + 1 >= length) {
+			this.classEscape = false;
+			if (i + 1 >= this.length) {
 				out.append("\\\\");
 				return i;
 			}
 
-			char next = source.charAt(i + 1);
+			var next = this.source.charAt(i + 1);
 			switch (next) {
 			case 'u': {
-				if (i + 2 < length && source.charAt(i + 2) == '{') {
-					int close = source.indexOf('}', i + 3);
-					if (close > i + 3 && isHex(i + 3, close)) {
-						out.append("\\x{").append(source, i + 3, close).append('}');
+				if (i + 2 < this.length && this.source.charAt(i + 2) == '{') {
+					var close = this.source.indexOf('}', i + 3);
+					if (close > i + 3 && this.isHex(i + 3, close)) {
+						out.append("\\x{").append(this.source, i + 3, close).append('}');
 						return close;
 					}
 				}
-				if (i + 6 <= length && isHex(i + 2, i + 6)) {
-					out.append(source, i, i + 6);
+				if (i + 6 <= this.length && this.isHex(i + 2, i + 6)) {
+					out.append(this.source, i, i + 6);
 					return i + 5;
 				}
 				out.append('u');
 				return i + 1;
 			}
 			case 'x':
-				if (i + 4 <= length && isHex(i + 2, i + 4)) {
-					out.append(source, i, i + 4);
+				if (i + 4 <= this.length && this.isHex(i + 2, i + 4)) {
+					out.append(this.source, i, i + 4);
 					return i + 3;
 				}
 				out.append('x');
 				return i + 1;
 			case 'c':
-				if (i + 2 < length && isAsciiLetter(source.charAt(i + 2))) {
-					out.append(source, i, i + 3);
+				if (i + 2 < this.length && Translator.isAsciiLetter(this.source.charAt(i + 2))) {
+					out.append(this.source, i, i + 3);
 					return i + 2;
 				}
 				out.append("\\\\c");
@@ -280,30 +287,30 @@ public final class JsRegex {
 				out.append("\\x00");
 				return i + 1;
 			case 'd', 'D', 'w', 'W':
-				classEscape = true;
+				this.classEscape = true;
 				out.append('\\').append(next);
 				return i + 1;
 			case 's':
-				classEscape = true;
-				out.append(inClass ? SPACE : "[" + SPACE + "]");
+				this.classEscape = true;
+				out.append(inClass ? JsRegex.SPACE : "[" + JsRegex.SPACE + "]");
 				return i + 1;
 			case 'S':
 				// a nested class in a class is a union in Java
-				classEscape = true;
-				out.append("[^").append(SPACE).append(']');
+				this.classEscape = true;
+				out.append("[^").append(JsRegex.SPACE).append(']');
 				return i + 1;
 			case 't', 'n', 'r', 'f':
 				out.append('\\').append(next);
 				return i + 1;
 			case 'b':
 				// in a JavaScript character class `\b` is a backspace
-				out.append(inClass ? "\\x08" : WORD_BOUNDARY);
+				out.append(inClass ? "\\x08" : JsRegex.WORD_BOUNDARY);
 				return i + 1;
 			case 'B':
-				out.append(inClass ? "B" : NOT_WORD_BOUNDARY);
+				out.append(inClass ? "B" : JsRegex.NOT_WORD_BOUNDARY);
 				return i + 1;
 			case 'k':
-				if (i + 2 < length && source.charAt(i + 2) == '<') {
+				if (i + 2 < this.length && this.source.charAt(i + 2) == '<') {
 					out.append("\\k");
 					return i + 1;
 				}
@@ -314,7 +321,7 @@ public final class JsRegex {
 					out.append('\\').append(next);
 					return i + 1;
 				}
-				if (isAsciiLetter(next) || next > 0x7f) {
+				if (Translator.isAsciiLetter(next) || next > 0x7f) {
 					// an identity escape: a literal character in JavaScript
 					out.append(next);
 					return i + 1;
@@ -326,8 +333,8 @@ public final class JsRegex {
 		}
 
 		private boolean isHex(int from, int to) {
-			for (int j = from; j < to; j++) {
-				if (Character.digit(source.charAt(j), 16) < 0) {
+			for (var j = from; j < to; j++) {
+				if (Character.digit(this.source.charAt(j), 16) < 0) {
 					return false;
 				}
 			}
@@ -335,7 +342,8 @@ public final class JsRegex {
 		}
 
 		private static boolean isAsciiLetter(char ch) {
-			return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+			return ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z';
 		}
 	}
+
 }

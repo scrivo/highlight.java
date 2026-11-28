@@ -52,22 +52,22 @@ public final class HighlightResult {
 
 	/** The id of the language, or an empty string when no language was detected. */
 	public String getLanguage() {
-		return language;
+		return this.language;
 	}
 
 	/** The relevance score. */
 	public int getRelevance() {
-		return relevance;
+		return this.relevance;
 	}
 
 	/** The highlighted HTML code. */
 	public String getValue() {
-		return value;
+		return this.value;
 	}
 
 	/** Whether an illegal lexeme was found, the value is the escaped code then. */
 	public boolean isIllegal() {
-		return illegal;
+		return this.illegal;
 	}
 
 	/**
@@ -77,7 +77,7 @@ public final class HighlightResult {
 	 * @return the error, or null
 	 */
 	public Throwable getErrorRaised() {
-		return errorRaised;
+		return this.errorRaised;
 	}
 
 	/**
@@ -86,7 +86,7 @@ public final class HighlightResult {
 	 * @return the result, or null
 	 */
 	public HighlightResult getSecondBest() {
-		return secondBest;
+		return this.secondBest;
 	}
 
 	void setSecondBest(HighlightResult secondBest) {
@@ -95,6 +95,8 @@ public final class HighlightResult {
 
 	@Override
 	public String toString() {
-		return "HighlightResult[language=" + language + ", relevance=" + relevance + ", illegal=" + illegal + "]";
+		return "HighlightResult[language=" + this.language + ", relevance=" + this.relevance + ", illegal="
+				+ this.illegal + "]";
 	}
+
 }

@@ -26,18 +26,14 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
- 
-package org.scrivo.highlight.demo;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
+package org.scrivo.highlight.demo;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -48,6 +44,9 @@ import java.util.Locale;
 
 import org.scrivo.highlight.HighlightResult;
 import org.scrivo.highlight.Highlighter;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 
 /**
  * A small web server that shows the files of a directory, highlighted with
@@ -60,8 +59,8 @@ import org.scrivo.highlight.Highlighter;
  * <li>{@code /list/<path>}: the listing of a directory</li>
  * <li>{@code /view/<path>}: the highlighted contents of a file</li>
  * </ul>
- * The server only listens on the loopback address, as it shows every file
- * below the directory. Nothing above the directory can be reached: not with
+ * The server only listens on the loopback address, as it shows every file below
+ * the directory. Nothing above the directory can be reached: not with
  * {@code ..} in the url, nor through symbolic links.
  * <p>
  * usage: {@code CodeServer [port] [directory]}, the port is 8080 by default and
@@ -74,7 +73,10 @@ public class CodeServer {
 
 	/** Larger files are not highlighted. */
 	private static final long MAX_HIGHLIGHT_SIZE = 2_000_000;
-	/** Larger files of an unknown language are not auto-detected (auto-detection tries all languages). */
+	/**
+	 * Larger files of an unknown language are not auto-detected (auto-detection
+	 * tries all languages).
+	 */
 	private static final long MAX_AUTODETECT_SIZE = 100_000;
 
 	private final Path rootDir;
@@ -92,13 +94,13 @@ public class CodeServer {
 	}
 
 	public static void main(String[] args) throws IOException {
-		int port = 8080;
-		Path dir = Path.of("");
+		var port = 8080;
+		var dir = Path.of("");
 		try {
 			if (args.length > 2) {
 				throw new IllegalArgumentException();
 			}
-			int next = 0;
+			var next = 0;
 			// the port is optional: a single argument that is not a number is the directory
 			if (next < args.length && (args.length == 2 || args[next].matches("\\d+"))) {
 				port = Integer.parseInt(args[next++]);
@@ -122,7 +124,8 @@ public class CodeServer {
 		var codeServer = new CodeServer(dir, "default");
 		var server = codeServer.create(port);
 		server.start();
-		System.out.println("Serving " + codeServer.rootDir + " at http://localhost:" + server.getAddress().getPort() + "/");
+		System.out.println(
+				"Serving " + codeServer.rootDir + " at http://localhost:" + server.getAddress().getPort() + "/");
 	}
 
 	/** Creates the server, it still has to be started. Port 0 picks a free port. */
@@ -136,26 +139,29 @@ public class CodeServer {
 		try (exchange) {
 			var uriPath = exchange.getRequestURI().getPath();
 			String html;
-			if (uriPath.equals("/")) {
-				html = pages.index(rootDir.getFileName() + " - highlight.java", LIST, VIEW);
-			} else if (uriPath.startsWith(LIST) || uriPath.equals("/list")) {
-				var dir = resolve(uriPath, LIST);
-				html = dir != null && Files.isDirectory(dir) ? listPage(dir) : null;
-			} else if (uriPath.startsWith(VIEW) || uriPath.equals("/view")) {
-				var file = resolve(uriPath, VIEW);
-				html = file == null ? null : file.equals(rootDir) ? pages.emptyView() : Files.isRegularFile(file) ? viewPage(file) : null;
+			if ("/".equals(uriPath)) {
+				html = this.pages.index(this.rootDir.getFileName() + " - highlight.java", CodeServer.LIST,
+						CodeServer.VIEW);
+			} else if (uriPath.startsWith(CodeServer.LIST) || "/list".equals(uriPath)) {
+				var dir = this.resolve(uriPath, CodeServer.LIST);
+				html = dir != null && Files.isDirectory(dir) ? this.listPage(dir) : null;
+			} else if (uriPath.startsWith(CodeServer.VIEW) || "/view".equals(uriPath)) {
+				var file = this.resolve(uriPath, CodeServer.VIEW);
+				html = file == null ? null
+						: file.equals(this.rootDir) ? this.pages.emptyView()
+								: Files.isRegularFile(file) ? this.viewPage(file) : null;
 			} else {
 				html = null;
 			}
 			if (html == null) {
-				send(exchange, 404, pages.notFound(uriPath));
+				CodeServer.send(exchange, 404, this.pages.notFound(uriPath));
 			} else {
-				send(exchange, 200, html);
+				CodeServer.send(exchange, 200, html);
 			}
 		} catch (IOException | RuntimeException e) {
 			e.printStackTrace();
 			try {
-				send(exchange, 500, pages.error(e.toString()));
+				CodeServer.send(exchange, 500, this.pages.error(e.toString()));
 			} catch (IOException | RuntimeException ignored) {
 				// the response was already (partly) sent
 			}
@@ -178,13 +184,13 @@ public class CodeServer {
 		var relative = uriPath.length() > prefix.length() ? uriPath.substring(prefix.length()) : "";
 		try {
 			// an absolute path would replace the root directory, .. would climb out of it
-			var path = rootDir.resolve(relative).normalize();
-			if (!path.startsWith(rootDir) || !Files.exists(path)) {
+			var path = this.rootDir.resolve(relative).normalize();
+			if (!path.startsWith(this.rootDir) || !Files.exists(path)) {
 				return null;
 			}
 			// symbolic links must not lead outside the root directory either
 			var real = path.toRealPath();
-			return real.startsWith(rootDir) ? real : null;
+			return real.startsWith(this.rootDir) ? real : null;
 		} catch (InvalidPathException | IOException e) {
 			return null;
 		}
@@ -193,8 +199,8 @@ public class CodeServer {
 	/** The url of a file or directory, with each part of its path encoded. */
 	private String url(String prefix, Path path) {
 		var sb = new StringBuilder(prefix);
-		var relative = rootDir.relativize(path);
-		for (int i = 0; i < relative.getNameCount(); i++) {
+		var relative = this.rootDir.relativize(path);
+		for (var i = 0; i < relative.getNameCount(); i++) {
 			var name = relative.getName(i).toString();
 			if (name.isEmpty()) {
 				continue;
@@ -208,18 +214,18 @@ public class CodeServer {
 	}
 
 	private String displayName(Path path) {
-		return "/" + rootDir.relativize(path).toString().replace('\\', '/');
+		return "/" + this.rootDir.relativize(path).toString().replace('\\', '/');
 	}
 
 	// ---- pages, rendered by CodePages
 
 	private String listPage(Path dir) throws IOException {
 		List<Path> paths = new ArrayList<>();
-		try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
+		try (var stream = Files.newDirectoryStream(dir)) {
 			for (var path : stream) {
 				// leave out symbolic links that lead outside the root directory
 				try {
-					if (path.toRealPath().startsWith(rootDir)) {
+					if (path.toRealPath().startsWith(this.rootDir)) {
 						paths.add(path);
 					}
 				} catch (IOException e) {
@@ -234,31 +240,32 @@ public class CodeServer {
 		List<CodePages.Entry> entries = new ArrayList<>();
 		for (var path : paths) {
 			var directory = Files.isDirectory(path);
-			entries.add(new CodePages.Entry(path.getFileName().toString(), url(directory ? LIST : VIEW, path), directory));
+			entries.add(new CodePages.Entry(path.getFileName().toString(),
+					this.url(directory ? CodeServer.LIST : CodeServer.VIEW, path), directory));
 		}
 		// the root directory has no parent to go to
-		var parentUrl = dir.equals(rootDir) ? null : url(LIST, dir.getParent());
-		return pages.list(displayName(dir), parentUrl, entries);
+		var parentUrl = dir.equals(this.rootDir) ? null : this.url(CodeServer.LIST, dir.getParent());
+		return this.pages.list(this.displayName(dir), parentUrl, entries);
 	}
 
 	private String viewPage(Path file) throws IOException {
-		var title = displayName(file);
+		var title = this.displayName(file);
 		var size = Files.size(file);
-		if (size > MAX_HIGHLIGHT_SIZE) {
-			return pages.message(title, "This file is too large to show (" + size + " bytes).");
+		if (size > CodeServer.MAX_HIGHLIGHT_SIZE) {
+			return this.pages.message(title, "This file is too large to show (" + size + " bytes).");
 		}
 		var bytes = Files.readAllBytes(file);
-		if (isBinary(bytes)) {
-			return pages.message(title, "This is a binary file.");
+		if (CodeServer.isBinary(bytes)) {
+			return this.pages.message(title, "This is a binary file.");
 		}
 		var code = new String(bytes, StandardCharsets.UTF_8);
 
-		var language = languageOf(file);
+		var language = CodeServer.languageOf(file);
 		HighlightResult result;
 		if (language != null) {
-			result = highlighter.highlight(language, code);
-		} else if (size <= MAX_AUTODETECT_SIZE) {
-			result = highlighter.highlightAuto(code);
+			result = this.highlighter.highlight(language, code);
+		} else if (size <= CodeServer.MAX_AUTODETECT_SIZE) {
+			result = this.highlighter.highlightAuto(code);
 		} else {
 			result = null;
 		}
@@ -266,12 +273,15 @@ public class CodeServer {
 		var languageName = result == null || result.getLanguage().isEmpty() ? "plaintext" : result.getLanguage();
 		var value = result == null ? Html.escape(code) : result.getValue();
 		var detected = language == null && result != null && !result.getLanguage().isEmpty();
-		return pages.code(title, languageName, languageName + (detected ? " (detected)" : ""), value);
+		return this.pages.code(title, languageName, languageName + (detected ? " (detected)" : ""), value);
 	}
 
 	// ---- helpers
 
-	/** The language of a file, from its extension or its name (like Makefile), null when unknown. */
+	/**
+	 * The language of a file, from its extension or its name (like Makefile), null
+	 * when unknown.
+	 */
 	static String languageOf(Path file) {
 		var name = file.getFileName().toString();
 		var dot = name.lastIndexOf('.');
@@ -283,7 +293,7 @@ public class CodeServer {
 
 	/** Whether the start of a file contains a NUL byte, as text files don't. */
 	static boolean isBinary(byte[] bytes) {
-		for (int i = 0; i < Math.min(bytes.length, 8000); i++) {
+		for (var i = 0; i < Math.min(bytes.length, 8000); i++) {
 			if (bytes[i] == 0) {
 				return true;
 			}
