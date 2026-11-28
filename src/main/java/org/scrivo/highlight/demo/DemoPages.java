@@ -189,9 +189,9 @@ class DemoPages {
 				</html>
 				""",
 				Map.of("language", Html.escape(language), "result", passed ? "Passed" : "<strong>FAILED</strong>",
-						"actual", Html.escape(result.getLanguage()), "relevance", String.valueOf(result.getRelevance()),
+						"actual", Html.escape(result.getLanguage()), "relevance", DemoPages.number(result.getRelevance()),
 						"secondBest", secondBest == null ? "" : Html.escape(secondBest.getLanguage()),
-						"secondBestRelevance", String.valueOf(secondBest == null ? 0 : secondBest.getRelevance()),
+						"secondBestRelevance", DemoPages.number(secondBest == null ? 0 : secondBest.getRelevance()),
 						"time", String.format("%.3f", seconds), "code", result.getValue(), "cdn", Html.HLJS_CDN));
 	}
 
@@ -268,7 +268,7 @@ class DemoPages {
 									const rows = document.querySelectorAll('tr[data-lang-comparison]');
 									for (const row of rows) {
 										const js = row.querySelector('td.js code');
-										hljs.highlightBlock(js);
+										hljs.highlightElement(js);
 										const java = row.querySelector('td.java code');
 										const equal = java.innerHTML === js.innerHTML;
 										row.querySelector('td.signal').style.backgroundColor = equal ? '#ccffcc' : '#ffcccc';
@@ -398,5 +398,10 @@ class DemoPages {
 					</body>
 				</html>
 				""", Map.of("title", Html.escape(title), "head", head, "body", body, "cdn", Html.HLJS_CDN));
+	}
+
+	/** A number like JavaScript shows it: 12 rather than 12.0, 10.01 as it is. */
+	private static String number(double value) {
+		return value == Math.rint(value) && !Double.isInfinite(value) ? String.valueOf((long) value) : String.valueOf(value);
 	}
 }
