@@ -17,7 +17,8 @@ class HighlightUtilitiesTest {
 
 		Assertions.assertFalse(results.isEmpty());
 		Assertions.assertTrue(results.contains("default"));
-		// the themes in a folder are named after their path, like in highlight.js (11.0.0)
+		// the themes in a folder are named after their path, like in highlight.js
+		// (11.0.0)
 		Assertions.assertTrue(results.contains("base16/monokai"));
 		for (String result : results) {
 			Assertions.assertTrue(result.matches("(base16/)?[\\w.-]+"), result);

@@ -120,8 +120,8 @@ public class Mode {
 	public Object beginScope;
 
 	/**
-	 * The scope of the text matched by {@link #end}: a name, or a {@code Map} of the
-	 * numbers of the regexes of an end of several regexes to scopes.
+	 * The scope of the text matched by {@link #end}: a name, or a {@code Map} of
+	 * the numbers of the regexes of an end of several regexes to scopes.
 	 */
 	public Object endScope;
 

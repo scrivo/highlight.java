@@ -315,7 +315,10 @@ class HighlighterTest {
 		}
 	}
 
-	/** A begin of several regexes, with a scope for some of them (test/api/multiClassMatch.js, highlight.js 11.0.0). */
+	/**
+	 * A begin of several regexes, with a scope for some of them
+	 * (test/api/multiClassMatch.js, highlight.js 11.0.0).
+	 */
 	private static void registerMultiClassLanguage() {
 		Highlighter.registerLanguage("test",
 				hljs -> new Mode().contains(
@@ -358,19 +361,24 @@ class HighlighterTest {
 		var hl = new Highlighter(false);
 		hl.disableSafeMode();
 
-		Assertions.assertEquals("<span class=\"hljs-carrot\">^^^what "
-				+ "<span class=\"hljs-a\">a</span>b<span class=\"hljs-c\">c</span> now^^^</span>",
+		Assertions.assertEquals(
+				"<span class=\"hljs-carrot\">^^^what "
+						+ "<span class=\"hljs-a\">a</span>b<span class=\"hljs-c\">c</span> now^^^</span>",
 				hl.highlight("test", "^^^what abc now^^^").getValue());
 	}
 
-	/** beginScope and endScope (test/parser/beginEndScope.js, highlight.js 11.0.0). */
+	/**
+	 * beginScope and endScope (test/parser/beginEndScope.js, highlight.js 11.0.0).
+	 */
 	private static void registerBeginEndScopeLanguage() {
-		Highlighter.registerLanguage("test", hljs -> new Mode().contains(
-				new Mode().begin("xyz").end("123").scope("string").beginScope("red").endScope("green"),
-				new Mode().begin("123").end(List.of("a", "((b))", "c", "d"))
-						.endScope(Map.of(1, "apple", 2, "boy", 4, "delta")),
-				new Mode().begin("dumb").end("luck").beginScope("red").endScope("green"),
-				new Mode().begin("abc").beginScope("letters").contains(new Mode().match("def").scope("more"))), true);
+		Highlighter.registerLanguage("test",
+				hljs -> new Mode().contains(
+						new Mode().begin("xyz").end("123").scope("string").beginScope("red").endScope("green"),
+						new Mode().begin("123").end(List.of("a", "((b))", "c", "d"))
+								.endScope(Map.of(1, "apple", 2, "boy", 4, "delta")),
+						new Mode().begin("dumb").end("luck").beginScope("red").endScope("green"),
+						new Mode().begin("abc").beginScope("letters").contains(new Mode().match("def").scope("more"))),
+				true);
 	}
 
 	@Test
@@ -389,8 +397,10 @@ class HighlighterTest {
 		var hl = new Highlighter(false);
 		hl.disableSafeMode();
 
-		Assertions.assertEquals("<span class=\"hljs-string\"><span class=\"hljs-red\">xyz</span> me "
-				+ "<span class=\"hljs-green\">123</span></span>", hl.highlight("test", "xyz me 123").getValue());
+		Assertions.assertEquals(
+				"<span class=\"hljs-string\"><span class=\"hljs-red\">xyz</span> me "
+						+ "<span class=\"hljs-green\">123</span></span>",
+				hl.highlight("test", "xyz me 123").getValue());
 	}
 
 	@Test
@@ -413,17 +423,20 @@ class HighlighterTest {
 				hl.highlight("test", "abcdef").getValue());
 	}
 
-	/** A keyword counts for relevance 7 times, no more (test/parser/max_keyword_hits.js, highlight.js 11.0.0). */
+	/**
+	 * A keyword counts for relevance 7 times, no more
+	 * (test/parser/max_keyword_hits.js, highlight.js 11.0.0).
+	 */
 	@Test
 	void maxKeywordHits() {
 		Highlighter.registerLanguage("test-language", hljs -> new Mode().keywords("bob suzy|2"), true);
 		var hl = new Highlighter(false);
 
-		Assertions.assertEquals(7, hl.highlight("test-language", "bob bob bob bob bob bob bob bob bob bob bob bob bob")
-				.getRelevance());
-		Assertions.assertEquals(14, hl
-				.highlight("test-language", "suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy")
-				.getRelevance());
+		Assertions.assertEquals(7,
+				hl.highlight("test-language", "bob bob bob bob bob bob bob bob bob bob bob bob bob").getRelevance());
+		Assertions.assertEquals(14,
+				hl.highlight("test-language", "suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy")
+						.getRelevance());
 	}
 
 	/**
@@ -432,14 +445,17 @@ class HighlighterTest {
 	 */
 	@Test
 	void nestedScopes() {
-		Highlighter.registerLanguage("test", hljs -> new Mode().contains(
-				new Mode().match("class").scope("title.class.inherited"), new Mode().match("def").scope("title.function")),
+		Highlighter.registerLanguage("test",
+				hljs -> new Mode().contains(new Mode().match("class").scope("title.class.inherited"),
+						new Mode().match("def").scope("title.function")),
 				true);
 		var hl = new Highlighter(false);
 		hl.disableSafeMode();
 
-		Assertions.assertEquals("<span class=\"hljs-title class_ inherited__\">class</span> "
-				+ "<span class=\"hljs-title function_\">def</span>", hl.highlight("test", "class def").getValue());
+		Assertions.assertEquals(
+				"<span class=\"hljs-title class_ inherited__\">class</span> "
+						+ "<span class=\"hljs-title function_\">def</span>",
+				hl.highlight("test", "class def").getValue());
 	}
 
 	/** The span of a sub-language has a language- class (highlight.js 11.0.0). */
@@ -451,7 +467,9 @@ class HighlighterTest {
 		var hl = new Highlighter(false);
 		hl.disableSafeMode();
 
-		Assertions.assertEquals("<span class=\"language-xml\">[<span class=\"hljs-tag\">&lt;<span class=\"hljs-name\">a</span>"
-				+ "&gt;</span>]</span>", hl.highlight("test", "[<a>]").getValue());
+		Assertions.assertEquals(
+				"<span class=\"language-xml\">[<span class=\"hljs-tag\">&lt;<span class=\"hljs-name\">a</span>"
+						+ "&gt;</span>]</span>",
+				hl.highlight("test", "[<a>]").getValue());
 	}
 }

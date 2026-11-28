@@ -144,8 +144,8 @@ public final class Hljs {
 		mode.contains.add(new Mode().scope("doctag")
 				// hack to avoid the space from being included. the space is necessary to
 				// match here to prevent the plain text rule below from gobbling up doctags
-				.begin("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)").end("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
-				.excludeBegin(true).relevance(0));
+				.begin("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+				.end("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):").excludeBegin(true).relevance(0));
 		var englishWord = Regex.either(
 				// list of common 1 and 2 letter words in English
 				"I", "a", "is", "so", "us", "to", "at", "if", "in", "it", "on",

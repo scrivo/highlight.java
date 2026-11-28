@@ -661,7 +661,10 @@ public class Highlighter {
 			return "<span class=\"" + this.classes(scope) + "\">";
 		}
 
-		/** Escaped text in the span of a scope, nothing for empty text (addKeyword in highlight.js). */
+		/**
+		 * Escaped text in the span of a scope, nothing for empty text (addKeyword in
+		 * highlight.js).
+		 */
 		private void addKeyword(String text, String scope) {
 			if (text.isEmpty()) {
 				return;

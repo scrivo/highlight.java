@@ -316,8 +316,9 @@ class LanguageDefinitionTest {
 		// arduino is built on cpp, which it imports
 		var hl = new Highlighter();
 
-		Assertions.assertEquals("<span class=\"hljs-function\"><span class=\"hljs-type\">int</span> "
-				+ "<span class=\"hljs-title\">main</span><span class=\"hljs-params\">()</span> </span>{}",
+		Assertions.assertEquals(
+				"<span class=\"hljs-function\"><span class=\"hljs-type\">int</span> "
+						+ "<span class=\"hljs-title\">main</span><span class=\"hljs-params\">()</span> </span>{}",
 				hl.highlight("arduino", "int main() {}").getValue());
 	}
 
@@ -327,12 +328,13 @@ class LanguageDefinitionTest {
 		// VALUE_CONTAINER
 		var hl = new Highlighter();
 
-		Assertions.assertEquals("<span class=\"hljs-punctuation\">{</span><span class=\"hljs-attr\">&quot;a&quot;</span>"
-				+ "<span class=\"hljs-punctuation\">:</span> <span class=\"hljs-punctuation\">{</span>"
-				+ "<span class=\"hljs-attr\">&quot;b&quot;</span><span class=\"hljs-punctuation\">:</span> "
-				+ "<span class=\"hljs-punctuation\">[</span><span class=\"hljs-number\">1</span>"
-				+ "<span class=\"hljs-punctuation\">]</span><span class=\"hljs-punctuation\">}</span>"
-				+ "<span class=\"hljs-punctuation\">}</span>", hl.highlight("json", "{\"a\": {\"b\": [1]}}").getValue());
+		Assertions.assertEquals("""
+				<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;a&quot;</span>\
+				<span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>\
+				<span class="hljs-attr">&quot;b&quot;</span><span class="hljs-punctuation">:</span> \
+				<span class="hljs-punctuation">[</span><span class="hljs-number">1</span>\
+				<span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span>\
+				<span class="hljs-punctuation">}</span>""", hl.highlight("json", "{\"a\": {\"b\": [1]}}").getValue());
 	}
 
 	@Test

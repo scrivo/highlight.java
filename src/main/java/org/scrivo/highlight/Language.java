@@ -266,7 +266,9 @@ public final class Language {
 			mode.terminators = new Terminators(mode, this.caseInsensitive);
 		}
 
-		/** Whether a value is truthy in JavaScript: not null, false or an empty string. */
+		/**
+		 * Whether a value is truthy in JavaScript: not null, false or an empty string.
+		 */
 		private static boolean truthy(Object value) {
 			return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
 		}
@@ -303,8 +305,8 @@ public final class Language {
 		}
 
 		/**
-		 * Scopes for the parts of a begin or end of several regexes, and for the
-		 * whole match of the begin and end (ext/multi_class.js).
+		 * Scopes for the parts of a begin or end of several regexes, and for the whole
+		 * match of the begin and end (ext/multi_class.js).
 		 */
 		private static void multiClass(Mode mode) {
 			// this exists only to allow `scope: {}` to be used beside `match:`,
@@ -323,7 +325,8 @@ public final class Language {
 
 			if (mode.begin instanceof List<?> regexes) {
 				if (Mode.is(mode.skip) || Mode.is(mode.excludeBegin) || Mode.is(mode.returnBegin)) {
-					throw new IllegalStateException("skip, excludeBegin, returnBegin not compatible with beginScope: {}");
+					throw new IllegalStateException(
+							"skip, excludeBegin, returnBegin not compatible with beginScope: {}");
 				}
 				if (mode.beginScope == null) {
 					throw new IllegalStateException("beginScope must be object");
@@ -370,7 +373,9 @@ public final class Language {
 			return null;
 		}
 
-		/** The regexes joined, each in a group, with their backreferences renumbered. */
+		/**
+		 * The regexes joined, each in a group, with their backreferences renumbered.
+		 */
 		private static String joinRegexes(List<?> regexes) {
 			List<String> sources = new ArrayList<>();
 			for (Object regex : regexes) {
