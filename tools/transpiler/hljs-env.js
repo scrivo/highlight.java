@@ -5,7 +5,7 @@
  * language definitions can be evaluated in Node without a build step.
  *
  * Only what language definitions use at definition time is provided: the
- * common regexes and modes, `inherit`, `COMMENT`, `SHEBANG`, `END_SAME_AS_BEGIN`,
+ * common regexes and modes, the `regex` helpers, `inherit`, `COMMENT`, `SHEBANG`, `END_SAME_AS_BEGIN`,
  * `getLanguage` and `requireLanguage`.
  *
  * The ES modules of highlight.js are evaluated with a small loader that
@@ -100,6 +100,7 @@ function createHljs(hljsDir) {
 
     const utils = loadModule(path.join(libDir, 'utils.js'), cache);
     const MODES = loadModule(path.join(libDir, 'modes.js'), cache);
+    const regex = loadModule(path.join(libDir, 'regex.js'), cache);
 
     const languages = Object.create(null);
     const aliases = Object.create(null);
@@ -107,6 +108,16 @@ function createHljs(hljsDir) {
     const hljs = {
         inherit: utils.inherit,
     };
+    // exposed since highlight.js 11.3.0
+    if (fs.readFileSync(path.join(hljsDir, 'src', 'highlight.js'), 'utf8').includes('hljs.regex = {')) {
+        hljs.regex = {
+            concat: regex.concat,
+            lookahead: regex.lookahead,
+            either: regex.either,
+            optional: regex.optional,
+            anyNumberOfTimes: regex.anyNumberOfTimes,
+        };
+    }
 
     function loadDefinition(name) {
         const file = path.join(langDir, name + '.js');

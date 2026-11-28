@@ -56,6 +56,7 @@ const MODE_PROPS = {
     name: 'string',
     aliases: 'strings',
     case_insensitive: 'boolean',
+    unicodeRegex: 'boolean',
     disableAutodetect: 'boolean',
     // a scope name, or the scopes of the regexes of a begin or end of several regexes
     className: 'scope',
@@ -92,7 +93,7 @@ const MODE_PROPS = {
 /** Keys that only occur in modes. */
 const MODE_KEYS = ['begin', 'end', 'className', 'scope', 'beginScope', 'endScope', 'beforeMatch', 'contains', 'variants',
     'beginKeywords', 'keywords', 'starts', 'relevance', 'illegal', 'endsWithParent', 'returnBegin', 'excludeBegin',
-    'excludeEnd', 'returnEnd', 'subLanguage', 'endsParent', 'skip', 'case_insensitive', 'aliases', 'name', 'match',
+    'excludeEnd', 'returnEnd', 'subLanguage', 'endsParent', 'skip', 'case_insensitive', 'unicodeRegex', 'aliases', 'name', 'match',
     'on:begin', 'on:end'];
 
 const JAVA_TYPES = {
@@ -593,6 +594,8 @@ class Emitter {
                 if (node.operator === 'typeof') return 'string';
 
                 return 'unknown';
+            case 'AssignmentExpression':
+                return node.operator === '=' ? this.typeOf(node.right) : 'unknown';
             case 'ConditionalExpression': {
                 const t = this.typeOf(node.consequent);
 
@@ -739,16 +742,19 @@ class Emitter {
     /** Whether an object literal holds modes by name, like { IMPORTANT: {...}, HEXCOLOR: {...} }. */
     isModeMap(node) {
         if (!node.properties.length) return false;
+        let literals = 0;
 
         return node.properties.every((p) => {
             if (p.type !== 'Property' || p.computed) return false;
             const k = propKey(p);
             if (MODE_PROPS[k] !== undefined || MODE_KEYS.includes(k)) return false;
-            if (p.value.type !== 'ObjectExpression') return false;
+            // a mode from elsewhere, like `hljs.C_BLOCK_COMMENT_MODE` (css-shared since 11.3.0)
+            if (p.value.type !== 'ObjectExpression') return this.typeOf(p.value) === 'mode';
             const keys = p.value.properties.map(propKey);
+            literals++;
 
             return keys.some(function (key) { return MODE_KEYS.includes(key); });
-        });
+        }) && literals > 0;
     }
 
     objectVarType(name, init, scope) {
@@ -902,7 +908,7 @@ class Emitter {
                 return fns[method] || 'unknown';
             }
             if (callee.object.type === 'Literal' && callee.object.regex && method === 'test') return 'boolean';
-            if (method === 'match' && objType === 'string') return 'any';
+            if (method === 'match' && objType === 'string') return 'match';
             if (callee.object.type === 'Identifier' && callee.object.name === 'Object' && method === 'assign') {
                 return this.typeOf(node.arguments[0]);
             }
@@ -939,7 +945,7 @@ class Emitter {
             if (method === 'has' && objType === 'stringset') return 'boolean';
             if (method === 'slice') return objType === 'string' ? 'string' : objType;
             if (method === 'reverse') return objType;
-            if (['join', 'trim', 'replace', 'toString'].includes(method)) return 'string';
+            if (['join', 'trim', 'replace', 'toString', 'substr'].includes(method)) return 'string';
         }
         if (callee.type === 'Identifier') {
             const imp = !this.lookup(callee.name) && this.imports_.get(callee.name);
@@ -1555,7 +1561,9 @@ class Emitter {
         switch (node.type) {
             case 'Literal':
                 if (node.regex) {
-                    if (node.regex.flags && node.regex.flags !== 'g') {
+                    // the u flag is that of the language (unicodeRegex), as highlight.js only uses the source
+                    if (node.regex.flags && node.regex.flags !== 'g' &&
+                        !(node.regex.flags === 'u' && this.unicodeRegex && expected !== 'regexp')) {
                         throw new TranspileError('Unsupported regex flags ' + node.regex.flags, node);
                     }
                     if (expected === 'regexp') {
@@ -1634,6 +1642,15 @@ class Emitter {
                 return this.emitCall(node, indent, expected);
             case 'TemplateLiteral':
                 return this.emitTemplate(node, indent);
+            case 'AssignmentExpression': {
+                // like `if ((m = s.match(re)))`
+                if (node.operator !== '=' || node.left.type !== 'Identifier') {
+                    throw new TranspileError('Unsupported assignment expression', node);
+                }
+
+                return '(' + javaName(node.left.name) + ' = ' +
+                    this.emitValue(node.right, indent, this.identifierType(node.left.name, node.left)) + ')';
+            }
             case 'ConditionalExpression': {
                 const t = expected || this.typeOf(node);
 
@@ -2391,6 +2408,12 @@ class Emitter {
                 this.use('Js');
 
                 return call('reverse', [self()], indent);
+            case 'substr': {
+                if (objType !== 'string') throw new TranspileError('Unsupported substr', node);
+                this.use('Js');
+
+                return call('substr', [self()].concat(args.map((a) => this.emitValue(a, indent, 'number'))), indent);
+            }
             case 'slice': {
                 if (objType === 'string') {
                     this.use('Js');
@@ -2699,7 +2722,20 @@ function transpile(source, languageId, options) {
     comments.filter(function (c) { return c.end <= exported.start; }).forEach(function (c) { cm.used.add(c); });
 
     const emitter = new Emitter(source, cm, languageId);
+    emitter.unicodeRegex = /\bunicodeRegex:\s*true\b/.test(source);
     registerImports(ast, emitter, options, className(languageId));
+    // `const regex = hljs.regex;` (since 11.3.0) is the same as `import * as regex from '../lib/regex.js'`
+    fn.body.body = fn.body.body.filter(function (st) {
+        if (st.type !== 'VariableDeclaration' || st.declarations.length !== 1) return true;
+        const d = st.declarations[0];
+        if (d.id.type !== 'Identifier' || !d.init || d.init.type !== 'MemberExpression' || d.init.computed ||
+            d.init.object.type !== 'Identifier' || d.init.object.name !== 'hljs' || d.init.property.name !== 'regex') {
+            return true;
+        }
+        emitter.imports_.set(d.id.name, { kind: 'regex' });
+
+        return false;
+    });
     const moduleScope = { info: analyse({ type: 'BlockStatement', body: moduleFunctions }, []), fn: null, id: 0 };
     emitter.scopes.push(moduleScope);
     const body = emitter.withFunctionScope(fn, function () {

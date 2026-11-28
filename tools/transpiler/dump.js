@@ -8,6 +8,7 @@
  * - Functions (the callbacks of modes) are reduced to "<function>".
  * - Mode objects receive an `$id` on first visit; later visits emit `{$ref: id}`.
  * - Keyword maps (anything under a `keywords` key) are plain maps without identity.
+ * - Lists nested in `contains` are flattened, as the mode compiler does.
  */
 const REGEX_KEYS = ['begin', 'end', 'illegal', 'lexemes'];
 
@@ -49,6 +50,13 @@ function canonicalize(root) {
                 }
                 if (v === false && REGEX_KEYS.includes(key)) {
                     // `false` instead of a regex means no regex, null in Java
+                    return;
+                }
+                if (key === 'contains' && Array.isArray(v)) {
+                    // a list in contains is flattened by the compiler (`[].concat(...mode.contains)`),
+                    // the transpiled definitions flatten it right away (scala since 11.3.0)
+                    out[key] = walk([].concat(...v), inKeywords);
+
                     return;
                 }
                 out[key] = walk(v, inKeywords || key === 'keywords');
