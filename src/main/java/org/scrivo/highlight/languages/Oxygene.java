@@ -47,12 +47,11 @@ public final class Oxygene implements LanguageDefinition {
 			.className("string")
 			.begin("(#\\d+)+");
 		Mode FUNCTION = new Mode()
-			.className("function")
 			.beginKeywords("function constructor destructor procedure method")
 			.end("[:;]")
 			.keywords("function constructor|10 destructor|10 procedure|10 method|10")
 			.contains(
-				hljs.TITLE_MODE,
+				hljs.inherit(hljs.TITLE_MODE, new Mode().scope("title.function")),
 				new Mode()
 					.className("params")
 					.begin("\\(")
@@ -63,6 +62,12 @@ public final class Oxygene implements LanguageDefinition {
 						CHAR_STRING),
 				CURLY_COMMENT,
 				PAREN_COMMENT);
+
+		Mode SEMICOLON = new Mode()
+			.scope("punctuation")
+			.match(";")
+			.relevance(0);
+
 		return new Mode()
 			.name("Oxygene")
 			.case_insensitive(true)
@@ -76,17 +81,6 @@ public final class Oxygene implements LanguageDefinition {
 				CHAR_STRING,
 				hljs.NUMBER_MODE,
 				FUNCTION,
-				new Mode()
-					.className("class")
-					.begin("=\\bclass\\b")
-					.end("end;")
-					.keywords(OXYGENE_KEYWORDS)
-					.contains(
-						STRING,
-						CHAR_STRING,
-						CURLY_COMMENT,
-						PAREN_COMMENT,
-						hljs.C_LINE_COMMENT_MODE,
-						FUNCTION));
+				SEMICOLON);
 	}
 }

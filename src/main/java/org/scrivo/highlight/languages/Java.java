@@ -69,7 +69,8 @@ public final class Java implements LanguageDefinition {
 			"module",
 			"requires",
 			"exports",
-			"do");
+			"do",
+			"sealed");
 
 		List<String> BUILT_INS = list(
 			"super",
@@ -151,6 +152,10 @@ public final class Java implements LanguageDefinition {
 					.className(scopes(
 						1, "keyword",
 						3, "title.class")),
+				new Mode()
+					// Exceptions for hyphenated keywords
+					.match("non-sealed")
+					.scope("keyword"),
 				new Mode()
 					.begin(list(
 						JAVA_IDENT_RE,

@@ -164,18 +164,18 @@ public final class Nsis implements LanguageDefinition {
 		Mode DEFINES = new Mode()
 			// ${defines}
 			.className("variable")
-			.begin("\\$+\\{[\\w.:-]+\\}");
+			.begin("\\$+\\{[\\!\\w.:-]+\\}");
 
 		Mode VARIABLES = new Mode()
 			// $variables
 			.className("variable")
-			.begin("\\$+\\w+")
+			.begin("\\$+\\w[\\w\\.]*")
 			.illegal("\\(\\)\\{\\}");
 
 		Mode LANGUAGES = new Mode()
 			// $(language_strings)
 			.className("variable")
-			.begin("\\$+\\([\\w^.:-]+\\)");
+			.begin("\\$+\\([\\w^.:!-]+\\)");
 
 		Mode PARAMETERS = new Mode()
 			// command parameters
@@ -187,9 +187,9 @@ public final class Nsis implements LanguageDefinition {
 			.className("keyword")
 			.begin(Regex.concat("!", Regex.either(COMPILER_FLAGS.toArray(new String[0]))));
 
-		Mode METACHARS = new Mode()
+		Mode ESCAPE_CHARS = new Mode()
 			// $\n, $\r, $\t, $$
-			.className("meta")
+			.className("char.escape")
 			.begin("\\$(\\\\[nrt]|\\$)");
 
 		Mode PLUGINS = new Mode()
@@ -211,7 +211,7 @@ public final class Nsis implements LanguageDefinition {
 					.end("`"))
 			.illegal("\\n")
 			.contains(
-				METACHARS,
+				ESCAPE_CHARS,
 				CONSTANTS,
 				DEFINES,
 				VARIABLES,
@@ -486,7 +486,7 @@ public final class Nsis implements LanguageDefinition {
 			"WinVista",
 			"zlib");
 
-		Mode FUNCTION_DEF = new Mode()
+		Mode FUNCTION_DEFINITION = new Mode()
 			.match(list(
 				"Function",
 				"\\s+",
@@ -494,6 +494,20 @@ public final class Nsis implements LanguageDefinition {
 			.scope(scopes(
 				1, "keyword",
 				3, "title.function"));
+
+		// Var Custom.Variable.Name.Item
+		// Var /GLOBAL Custom.Variable.Name.Item
+		String VARIABLE_NAME_RE = "[A-Za-z][\\w.]*";
+		Mode VARIABLE_DEFINITION = new Mode()
+			.match(list(
+				"Var",
+				"\\s+",
+				"(?:\\/GLOBAL\\s+)?",
+				VARIABLE_NAME_RE))
+			.scope(scopes(
+				1, "keyword",
+				3, "params",
+				4, "variable"));
 
 		return new Mode()
 			.name("NSIS")
@@ -506,7 +520,8 @@ public final class Nsis implements LanguageDefinition {
 				hljs.C_BLOCK_COMMENT_MODE,
 				hljs.COMMENT(";", "$", new Mode()
 						.relevance(0)),
-				FUNCTION_DEF,
+				VARIABLE_DEFINITION,
+				FUNCTION_DEFINITION,
 				new Mode()
 					.beginKeywords("Function PageEx Section SectionGroup FunctionEnd SectionEnd"),
 				STRING,

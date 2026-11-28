@@ -7,14 +7,14 @@ import static org.scrivo.highlight.Js.*;
 import java.util.List;
 
 import org.scrivo.highlight.Hljs;
-import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Stan
  * Description: The Stan probabilistic programming language
- * Author: Jeffrey B. Arnold &lt;jeffrey.arnold&#64;gmail.com&gt;
+ * Author: Sean Pinkney &lt;sean.pinkney&#64;gmail.com&gt;
  * Website: http://mc-stan.org/
  * Category: scientific
  */
@@ -33,6 +33,7 @@ public final class Stan implements LanguageDefinition {
 			"quantities",
 			"transformed",
 			"generated");
+
 		List<String> STATEMENTS = list(
 			"for",
 			"in",
@@ -42,15 +43,10 @@ public final class Stan implements LanguageDefinition {
 			"break",
 			"continue",
 			"return");
-		List<String> SPECIAL_FUNCTIONS = list(
-			"print",
-			"reject",
-			"increment_log_prob|10",
-			"integrate_ode|10",
-			"integrate_ode_rk45|10",
-			"integrate_ode_bdf|10",
-			"algebra_solver");
-		List<String> VAR_TYPES = list(
+
+		List<String> TYPES = list(
+			"array",
+			"complex",
 			"int",
 			"real",
 			"vector",
@@ -65,13 +61,23 @@ public final class Stan implements LanguageDefinition {
 			"corr_matrix|10",
 			"cov_matrix|10",
 			"void");
+
+		// to get the functions list
+		// clone the [stan-docs repo](https://github.com/stan-dev/docs)
+		// then cd into it and run this bash script https://gist.github.com/joshgoebel/dcd33f82d4059a907c986049893843cf
+		//
+		// the output files are
+		// distributions_quoted.txt
+		// functions_quoted.txt
 		List<String> FUNCTIONS = list(
 			"Phi",
 			"Phi_approx",
 			"abs",
 			"acos",
 			"acosh",
+			"add_diag",
 			"algebra_solver",
+			"algebra_solver_newton",
 			"append_array",
 			"append_col",
 			"append_row",
@@ -80,56 +86,21 @@ public final class Stan implements LanguageDefinition {
 			"atan",
 			"atan2",
 			"atanh",
-			"bernoulli_cdf",
-			"bernoulli_lccdf",
-			"bernoulli_lcdf",
-			"bernoulli_logit_lpmf",
-			"bernoulli_logit_rng",
-			"bernoulli_lpmf",
-			"bernoulli_rng",
 			"bessel_first_kind",
 			"bessel_second_kind",
-			"beta_binomial_cdf",
-			"beta_binomial_lccdf",
-			"beta_binomial_lcdf",
-			"beta_binomial_lpmf",
-			"beta_binomial_rng",
-			"beta_cdf",
-			"beta_lccdf",
-			"beta_lcdf",
-			"beta_lpdf",
-			"beta_rng",
 			"binary_log_loss",
-			"binomial_cdf",
 			"binomial_coefficient_log",
-			"binomial_lccdf",
-			"binomial_lcdf",
-			"binomial_logit_lpmf",
-			"binomial_lpmf",
-			"binomial_rng",
 			"block",
-			"categorical_logit_lpmf",
-			"categorical_logit_rng",
-			"categorical_lpmf",
-			"categorical_rng",
-			"cauchy_cdf",
-			"cauchy_lccdf",
-			"cauchy_lcdf",
-			"cauchy_lpdf",
-			"cauchy_rng",
 			"cbrt",
 			"ceil",
-			"chi_square_cdf",
-			"chi_square_lccdf",
-			"chi_square_lcdf",
-			"chi_square_lpdf",
-			"chi_square_rng",
+			"chol2inv",
 			"cholesky_decompose",
 			"choose",
 			"col",
 			"cols",
 			"columns_dot_product",
 			"columns_dot_self",
+			"conj",
 			"cos",
 			"cosh",
 			"cov_exp_quad",
@@ -147,34 +118,16 @@ public final class Stan implements LanguageDefinition {
 			"diagonal",
 			"digamma",
 			"dims",
-			"dirichlet_lpdf",
-			"dirichlet_rng",
 			"distance",
 			"dot_product",
 			"dot_self",
-			"double_exponential_cdf",
-			"double_exponential_lccdf",
-			"double_exponential_lcdf",
-			"double_exponential_lpdf",
-			"double_exponential_rng",
-			"e",
 			"eigenvalues_sym",
 			"eigenvectors_sym",
 			"erf",
 			"erfc",
 			"exp",
 			"exp2",
-			"exp_mod_normal_cdf",
-			"exp_mod_normal_lccdf",
-			"exp_mod_normal_lcdf",
-			"exp_mod_normal_lpdf",
-			"exp_mod_normal_rng",
 			"expm1",
-			"exponential_cdf",
-			"exponential_lccdf",
-			"exponential_lcdf",
-			"exponential_lpdf",
-			"exponential_rng",
 			"fabs",
 			"falling_factorial",
 			"fdim",
@@ -183,94 +136,68 @@ public final class Stan implements LanguageDefinition {
 			"fmax",
 			"fmin",
 			"fmod",
-			"frechet_cdf",
-			"frechet_lccdf",
-			"frechet_lcdf",
-			"frechet_lpdf",
-			"frechet_rng",
-			"gamma_cdf",
-			"gamma_lccdf",
-			"gamma_lcdf",
-			"gamma_lpdf",
 			"gamma_p",
 			"gamma_q",
-			"gamma_rng",
-			"gaussian_dlm_obs_lpdf",
+			"generalized_inverse",
+			"get_imag",
 			"get_lp",
-			"gumbel_cdf",
-			"gumbel_lccdf",
-			"gumbel_lcdf",
-			"gumbel_lpdf",
-			"gumbel_rng",
+			"get_real",
 			"head",
-			"hypergeometric_lpmf",
-			"hypergeometric_rng",
+			"hmm_hidden_state_prob",
+			"hmm_marginal",
 			"hypot",
+			"identity_matrix",
 			"inc_beta",
 			"int_step",
+			"integrate_1d",
 			"integrate_ode",
+			"integrate_ode_adams",
 			"integrate_ode_bdf",
 			"integrate_ode_rk45",
 			"inv",
 			"inv_Phi",
-			"inv_chi_square_cdf",
-			"inv_chi_square_lccdf",
-			"inv_chi_square_lcdf",
-			"inv_chi_square_lpdf",
-			"inv_chi_square_rng",
 			"inv_cloglog",
-			"inv_gamma_cdf",
-			"inv_gamma_lccdf",
-			"inv_gamma_lcdf",
-			"inv_gamma_lpdf",
-			"inv_gamma_rng",
 			"inv_logit",
 			"inv_sqrt",
 			"inv_square",
-			"inv_wishart_lpdf",
-			"inv_wishart_rng",
 			"inverse",
 			"inverse_spd",
 			"is_inf",
 			"is_nan",
+			"lambert_w0",
+			"lambert_wm1",
 			"lbeta",
 			"lchoose",
+			"ldexp",
 			"lgamma",
-			"lkj_corr_cholesky_lpdf",
-			"lkj_corr_cholesky_rng",
-			"lkj_corr_lpdf",
-			"lkj_corr_rng",
+			"linspaced_array",
+			"linspaced_int_array",
+			"linspaced_row_vector",
+			"linspaced_vector",
 			"lmgamma",
 			"lmultiply",
 			"log",
-			"log10",
 			"log1m",
 			"log1m_exp",
 			"log1m_inv_logit",
 			"log1p",
 			"log1p_exp",
-			"log2",
 			"log_determinant",
 			"log_diff_exp",
 			"log_falling_factorial",
 			"log_inv_logit",
+			"log_inv_logit_diff",
 			"log_mix",
+			"log_modified_bessel_first_kind",
 			"log_rising_factorial",
 			"log_softmax",
 			"log_sum_exp",
-			"logistic_cdf",
-			"logistic_lccdf",
-			"logistic_lcdf",
-			"logistic_lpdf",
-			"logistic_rng",
 			"logit",
-			"lognormal_cdf",
-			"lognormal_lccdf",
-			"lognormal_lcdf",
-			"lognormal_lpdf",
-			"lognormal_rng",
 			"machine_precision",
+			"map_rect",
 			"matrix_exp",
+			"matrix_exp_multiply",
+			"matrix_power",
 			"max",
 			"mdivide_left_spd",
 			"mdivide_left_tri_low",
@@ -280,120 +207,80 @@ public final class Stan implements LanguageDefinition {
 			"min",
 			"modified_bessel_first_kind",
 			"modified_bessel_second_kind",
-			"multi_gp_cholesky_lpdf",
-			"multi_gp_lpdf",
-			"multi_normal_cholesky_lpdf",
-			"multi_normal_cholesky_rng",
-			"multi_normal_lpdf",
-			"multi_normal_prec_lpdf",
-			"multi_normal_rng",
-			"multi_student_t_lpdf",
-			"multi_student_t_rng",
-			"multinomial_lpmf",
-			"multinomial_rng",
 			"multiply_log",
 			"multiply_lower_tri_self_transpose",
-			"neg_binomial_2_cdf",
-			"neg_binomial_2_lccdf",
-			"neg_binomial_2_lcdf",
-			"neg_binomial_2_log_lpmf",
-			"neg_binomial_2_log_rng",
-			"neg_binomial_2_lpmf",
-			"neg_binomial_2_rng",
-			"neg_binomial_cdf",
-			"neg_binomial_lccdf",
-			"neg_binomial_lcdf",
-			"neg_binomial_lpmf",
-			"neg_binomial_rng",
 			"negative_infinity",
-			"normal_cdf",
-			"normal_lccdf",
-			"normal_lcdf",
-			"normal_lpdf",
-			"normal_rng",
+			"norm",
 			"not_a_number",
 			"num_elements",
-			"ordered_logistic_lpmf",
-			"ordered_logistic_rng",
+			"ode_adams",
+			"ode_adams_tol",
+			"ode_adjoint_tol_ctl",
+			"ode_bdf",
+			"ode_bdf_tol",
+			"ode_ckrk",
+			"ode_ckrk_tol",
+			"ode_rk45",
+			"ode_rk45_tol",
+			"one_hot_array",
+			"one_hot_int_array",
+			"one_hot_row_vector",
+			"one_hot_vector",
+			"ones_array",
+			"ones_int_array",
+			"ones_row_vector",
+			"ones_vector",
 			"owens_t",
-			"pareto_cdf",
-			"pareto_lccdf",
-			"pareto_lcdf",
-			"pareto_lpdf",
-			"pareto_rng",
-			"pareto_type_2_cdf",
-			"pareto_type_2_lccdf",
-			"pareto_type_2_lcdf",
-			"pareto_type_2_lpdf",
-			"pareto_type_2_rng",
-			"pi",
-			"poisson_cdf",
-			"poisson_lccdf",
-			"poisson_lcdf",
-			"poisson_log_lpmf",
-			"poisson_log_rng",
-			"poisson_lpmf",
-			"poisson_rng",
+			"polar",
 			"positive_infinity",
 			"pow",
 			"print",
 			"prod",
+			"proj",
 			"qr_Q",
 			"qr_R",
+			"qr_thin_Q",
+			"qr_thin_R",
 			"quad_form",
 			"quad_form_diag",
 			"quad_form_sym",
+			"quantile",
 			"rank",
-			"rayleigh_cdf",
-			"rayleigh_lccdf",
-			"rayleigh_lcdf",
-			"rayleigh_lpdf",
-			"rayleigh_rng",
+			"reduce_sum",
 			"reject",
 			"rep_array",
 			"rep_matrix",
 			"rep_row_vector",
 			"rep_vector",
+			"reverse",
 			"rising_factorial",
 			"round",
 			"row",
 			"rows",
 			"rows_dot_product",
 			"rows_dot_self",
-			"scaled_inv_chi_square_cdf",
-			"scaled_inv_chi_square_lccdf",
-			"scaled_inv_chi_square_lcdf",
-			"scaled_inv_chi_square_lpdf",
-			"scaled_inv_chi_square_rng",
+			"scale_matrix_exp_multiply",
 			"sd",
 			"segment",
 			"sin",
 			"singular_values",
 			"sinh",
 			"size",
-			"skew_normal_cdf",
-			"skew_normal_lccdf",
-			"skew_normal_lcdf",
-			"skew_normal_lpdf",
-			"skew_normal_rng",
 			"softmax",
 			"sort_asc",
 			"sort_desc",
 			"sort_indices_asc",
 			"sort_indices_desc",
 			"sqrt",
-			"sqrt2",
 			"square",
 			"squared_distance",
 			"step",
-			"student_t_cdf",
-			"student_t_lccdf",
-			"student_t_lcdf",
-			"student_t_lpdf",
-			"student_t_rng",
 			"sub_col",
 			"sub_row",
 			"sum",
+			"svd_U",
+			"svd_V",
+			"symmetrize_from_lower_tri",
 			"tail",
 			"tan",
 			"tanh",
@@ -402,6 +289,7 @@ public final class Stan implements LanguageDefinition {
 			"tgamma",
 			"to_array_1d",
 			"to_array_2d",
+			"to_complex",
 			"to_matrix",
 			"to_row_vector",
 			"to_vector",
@@ -410,34 +298,28 @@ public final class Stan implements LanguageDefinition {
 			"trace_quad_form",
 			"trigamma",
 			"trunc",
-			"uniform_cdf",
-			"uniform_lccdf",
-			"uniform_lcdf",
-			"uniform_lpdf",
-			"uniform_rng",
+			"uniform_simplex",
 			"variance",
-			"von_mises_lpdf",
-			"von_mises_rng",
-			"weibull_cdf",
-			"weibull_lccdf",
-			"weibull_lcdf",
-			"weibull_lpdf",
-			"weibull_rng",
-			"wiener_lpdf",
-			"wishart_lpdf",
-			"wishart_rng");
+			"zeros_array",
+			"zeros_int_array",
+			"zeros_row_vector");
+
 		List<String> DISTRIBUTIONS = list(
 			"bernoulli",
 			"bernoulli_logit",
+			"bernoulli_logit_glm",
 			"beta",
 			"beta_binomial",
+			"beta_proportion",
 			"binomial",
 			"binomial_logit",
 			"categorical",
 			"categorical_logit",
+			"categorical_logit_glm",
 			"cauchy",
 			"chi_square",
 			"dirichlet",
+			"discrete_range",
 			"double_exponential",
 			"exp_mod_normal",
 			"exponential",
@@ -445,6 +327,7 @@ public final class Stan implements LanguageDefinition {
 			"gamma",
 			"gaussian_dlm_obs",
 			"gumbel",
+			"hmm_latent",
 			"hypergeometric",
 			"inv_chi_square",
 			"inv_gamma",
@@ -460,18 +343,26 @@ public final class Stan implements LanguageDefinition {
 			"multi_normal_prec",
 			"multi_student_t",
 			"multinomial",
+			"multinomial_logit",
 			"neg_binomial",
 			"neg_binomial_2",
 			"neg_binomial_2_log",
+			"neg_binomial_2_log_glm",
 			"normal",
+			"normal_id_glm",
 			"ordered_logistic",
+			"ordered_logistic_glm",
+			"ordered_probit",
 			"pareto",
 			"pareto_type_2",
 			"poisson",
 			"poisson_log",
+			"poisson_log_glm",
 			"rayleigh",
 			"scaled_inv_chi_square",
+			"skew_double_exponential",
 			"skew_normal",
+			"std_normal",
 			"student_t",
 			"uniform",
 			"von_mises",
@@ -483,20 +374,24 @@ public final class Stan implements LanguageDefinition {
 				.relevance(0)
 				.contains(
 					new Mode()
-						.className("doctag")
+						.scope("doctag")
 						.match("@(return|param)")));
 
 		Mode INCLUDE = new Mode()
-			.className("meta")
-			.begin("^#include\\b")
+			.scope("meta")
+			.begin("#include\\b")
 			.end("$")
-			.relevance(0) // relevance comes from keywords
-			.keywords("include")
 			.contains(
 				new Mode()
-					.match("[a-z][a-z-.]+")
-					.className("string"),
+					.match("[a-z][a-z-._]+")
+					.scope("string"),
 				hljs.C_LINE_COMMENT_MODE);
+
+		List<String> RANGE_CONSTRAINTS = list(
+			"lower",
+			"upper",
+			"offset",
+			"multiplier");
 
 		return new Mode()
 			.name("Stan")
@@ -504,7 +399,8 @@ public final class Stan implements LanguageDefinition {
 			.keywords(objectMap(
 				"$pattern", hljs.IDENT_RE,
 				"title", BLOCKS,
-				"keyword", Js.<String>concat(Js.<String>concat(STATEMENTS, VAR_TYPES), SPECIAL_FUNCTIONS),
+				"type", TYPES,
+				"keyword", STATEMENTS,
 				"built_in", FUNCTIONS))
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
@@ -512,32 +408,63 @@ public final class Stan implements LanguageDefinition {
 				hljs.HASH_COMMENT_MODE,
 				BLOCK_COMMENT,
 				new Mode()
-					// hack: in range constraints, lower must follow "<"
-					.begin("<\\s*lower\\s*=")
-					.keywords("lower"),
-				new Mode()
-					// hack: in range constraints, upper must follow either , or <
-					// <lower = ..., upper = ...> or <upper = ...>
-					.begin("[<,]\\s*upper\\s*=")
-					.keywords("upper"),
-				new Mode()
-					.className("keyword")
-					.begin("\\btarget\\s*\\+="),
-				new Mode()
-					.begin("~\\s*(" + hljs.IDENT_RE + ")\\s*\\(")
-					.keywords(DISTRIBUTIONS),
-				new Mode()
-					.className("number")
-					.variants(
-						new Mode()
-							.begin("\\b\\d+(?:\\.\\d*)?(?:[eE][+-]?\\d+)?"),
-						new Mode()
-							.begin("\\.\\d+(?:[eE][+-]?\\d+)?\\b"))
+					.scope("built_in")
+					.match("\\s(pi|e|sqrt2|log2|log10)(?=\\()")
 					.relevance(0),
 				new Mode()
-					.className("string")
+					.match(Regex.concat("[<,]\\s*", Regex.either(RANGE_CONSTRAINTS.toArray(new String[0])), "\\s*="))
+					.keywords(RANGE_CONSTRAINTS),
+				new Mode()
+					.scope("keyword")
+					.match("\\btarget(?=\\s*\\+=)"),
+				new Mode()
+					// highlights the 'T' in T[,] for only Stan language distributrions
+					.match(list(
+						"~\\s*",
+						Regex.either(DISTRIBUTIONS.toArray(new String[0])),
+						"(?:\\(\\))",
+						"\\s*T(?=\\s*\\[)"))
+					.scope(scopes(
+						2, "built_in",
+						4, "keyword")),
+				new Mode()
+					// highlights distributions that end with special endings
+					.scope("built_in")
+					.keywords(DISTRIBUTIONS)
+					.begin(Regex.concat("\\w*", Regex.either(DISTRIBUTIONS.toArray(new String[0])), "(_lpdf|_lupdf|_lpmf|_cdf|_lcdf|_lccdf|_qf)(?=\\s*[\\(.*\\)])")),
+				new Mode()
+					// highlights distributions after ~
+					.begin(list(
+						"~",
+						"\\s*",
+						Regex.concat(Regex.either(DISTRIBUTIONS.toArray(new String[0])), "(?=\\s*[\\(.*\\)])")))
+					.scope(scopes(3, "built_in")),
+				new Mode()
+					// highlights user defined distributions after ~
+					.begin(list(
+						"~",
+						"\\s*\\w+(?=\\s*[\\(.*\\)])",
+						"(?!.*/\b(" + Regex.either(DISTRIBUTIONS.toArray(new String[0])) + ")\b)"))
+					.scope(scopes(2, "title.function")),
+				new Mode()
+					// highlights user defined distributions with special endings
+					.scope("title.function")
+					.begin("\\w*(_lpdf|_lupdf|_lpmf|_cdf|_lcdf|_lccdf|_qf)(?=\\s*[\\(.*\\)])"),
+				new Mode()
+					.scope("number")
+					.match(Regex.concat("(?:\\b\\d+(?:_\\d+)*(?:\\.(?:\\d+(?:_\\d+)*)?)?|\\B\\.\\d+(?:_\\d+)*)", "(?:[eE][+-]?\\d+(?:_\\d+)*)?i?(?!\\w)"))
+					// Comes from @RunDevelopment accessed 11/29/2021 at
+					// https://github.com/PrismJS/prism/blob/c53ad2e65b7193ab4f03a1797506a54bbb33d5a2/components/prism-stan.js#L56
+					// start of big noncapture group which
+					// 1. gets numbers that are by themselves
+					// 2. numbers that are separated by _
+					// 3. numbers that are separted by .
+					// grabs scientific notation
+					// grabs complex numbers with i
+					.relevance(0),
+				new Mode()
+					.scope("string")
 					.begin("\"")
-					.end("\"")
-					.relevance(0));
+					.end("\""));
 	}
 }

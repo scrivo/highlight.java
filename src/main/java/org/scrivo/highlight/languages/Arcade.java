@@ -26,32 +26,230 @@ public final class Arcade implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		String IDENT_RE = "[A-Za-z_][0-9A-Za-z_]*";
-		Map<String, String> KEYWORDS = map(
-			"keyword", "if for while var new function do return void else break",
-			"literal", "BackSlash DoubleQuote false ForwardSlash Infinity NaN NewLine null PI SingleQuote Tab TextFormatting true undefined",
-			"built_in", "Abs Acos Angle Attachments Area AreaGeodetic Asin Atan Atan2 Average Bearing Boolean Buffer BufferGeodetic "
-					+ "Ceil Centroid Clip Console Constrain Contains Cos Count Crosses Cut Date DateAdd "
-					+ "DateDiff Day Decode DefaultValue Dictionary Difference Disjoint Distance DistanceGeodetic Distinct "
-					+ "DomainCode DomainName Equals Exp Extent Feature FeatureSet FeatureSetByAssociation FeatureSetById FeatureSetByPortalItem "
-					+ "FeatureSetByRelationshipName FeatureSetByTitle FeatureSetByUrl Filter First Floor Geometry GroupBy Guid HasKey Hour IIf IndexOf "
-					+ "Intersection Intersects IsEmpty IsNan IsSelfIntersecting Length LengthGeodetic Log Max Mean Millisecond Min Minute Month "
-					+ "MultiPartToSinglePart Multipoint NextSequenceValue Now Number OrderBy Overlaps Point Polygon "
-					+ "Polyline Portal Pow Random Relate Reverse RingIsClockWise Round Second SetGeometry Sin Sort Sqrt Stdev Sum "
-					+ "SymmetricDifference Tan Text Timestamp Today ToLocal Top Touches ToUTC TrackCurrentTime "
-					+ "TrackGeometryWindow TrackIndex TrackStartTime TrackWindow TypeOf Union UrlEncode Variance "
-					+ "Weekday When Within Year ");
+		Map<String, Object> KEYWORDS = objectMap(
+			"keyword", list(
+				"if",
+				"for",
+				"while",
+				"var",
+				"new",
+				"function",
+				"do",
+				"return",
+				"void",
+				"else",
+				"break"),
+			"literal", list(
+				"BackSlash",
+				"DoubleQuote",
+				"false",
+				"ForwardSlash",
+				"Infinity",
+				"NaN",
+				"NewLine",
+				"null",
+				"PI",
+				"SingleQuote",
+				"Tab",
+				"TextFormatting",
+				"true",
+				"undefined"),
+			"built_in", list(
+				"Abs",
+				"Acos",
+				"All",
+				"Angle",
+				"Any",
+				"Area",
+				"AreaGeodetic",
+				"Array",
+				"Asin",
+				"Atan",
+				"Atan2",
+				"Attachments",
+				"Average",
+				"Back",
+				"Bearing",
+				"Boolean",
+				"Buffer",
+				"BufferGeodetic",
+				"Ceil",
+				"Centroid",
+				"Clip",
+				"Concatenate",
+				"Console",
+				"Constrain",
+				"Contains",
+				"ConvertDirection",
+				"Cos",
+				"Count",
+				"Crosses",
+				"Cut",
+				"Date",
+				"DateAdd",
+				"DateDiff",
+				"Day",
+				"Decode",
+				"DefaultValue",
+				"Densify",
+				"DensifyGeodetic",
+				"Dictionary",
+				"Difference",
+				"Disjoint",
+				"Distance",
+				"DistanceGeodetic",
+				"Distinct",
+				"Domain",
+				"DomainCode",
+				"DomainName",
+				"EnvelopeIntersects",
+				"Equals",
+				"Erase",
+				"Exp",
+				"Expects",
+				"Extent",
+				"Feature",
+				"FeatureSet",
+				"FeatureSetByAssociation",
+				"FeatureSetById",
+				"FeatureSetByName",
+				"FeatureSetByPortalItem",
+				"FeatureSetByRelationshipName",
+				"Filter",
+				"Find",
+				"First",
+				"Floor",
+				"FromCharCode",
+				"FromCodePoint",
+				"FromJSON",
+				"GdbVersion",
+				"Generalize",
+				"Geometry",
+				"GetFeatureSet",
+				"GetUser",
+				"GroupBy",
+				"Guid",
+				"Hash",
+				"HasKey",
+				"Hour",
+				"IIf",
+				"Includes",
+				"IndexOf",
+				"Insert",
+				"Intersection",
+				"Intersects",
+				"IsEmpty",
+				"IsNan",
+				"ISOMonth",
+				"ISOWeek",
+				"ISOWeekday",
+				"ISOYear",
+				"IsSelfIntersecting",
+				"IsSimple",
+				"Left|0",
+				"Length",
+				"Length3D",
+				"LengthGeodetic",
+				"Log",
+				"Lower",
+				"Map",
+				"Max",
+				"Mean",
+				"Mid",
+				"Millisecond",
+				"Min",
+				"Minute",
+				"Month",
+				"MultiPartToSinglePart",
+				"Multipoint",
+				"NextSequenceValue",
+				"None",
+				"Now",
+				"Number",
+				"Offset|0",
+				"OrderBy",
+				"Overlaps",
+				"Point",
+				"Polygon",
+				"Polyline",
+				"Pop",
+				"Portal",
+				"Pow",
+				"Proper",
+				"Push",
+				"Random",
+				"Reduce",
+				"Relate",
+				"Replace",
+				"Resize",
+				"Reverse",
+				"Right|0",
+				"RingIsClockwise",
+				"Rotate",
+				"Round",
+				"Schema",
+				"Second",
+				"SetGeometry",
+				"Simplify",
+				"Sin",
+				"Slice",
+				"Sort",
+				"Splice",
+				"Split",
+				"Sqrt",
+				"Stdev",
+				"SubtypeCode",
+				"SubtypeName",
+				"Subtypes",
+				"Sum",
+				"SymmetricDifference",
+				"Tan",
+				"Text",
+				"Timestamp",
+				"ToCharCode",
+				"ToCodePoint",
+				"Today",
+				"ToHex",
+				"ToLocal",
+				"Top|0",
+				"Touches",
+				"ToUTC",
+				"TrackAccelerationAt",
+				"TrackAccelerationWindow",
+				"TrackCurrentAcceleration",
+				"TrackCurrentDistance",
+				"TrackCurrentSpeed",
+				"TrackCurrentTime",
+				"TrackDistanceAt",
+				"TrackDistanceWindow",
+				"TrackDuration",
+				"TrackFieldWindow",
+				"TrackGeometryWindow",
+				"TrackIndex",
+				"TrackSpeedAt",
+				"TrackSpeedWindow",
+				"TrackStartTime",
+				"TrackWindow",
+				"Trim",
+				"TypeOf",
+				"Union",
+				"Upper",
+				"UrlEncode",
+				"Variance",
+				"Week",
+				"Weekday",
+				"When",
+				"Within",
+				"Year"));
 		Mode SYMBOL = new Mode()
 			.className("symbol")
 			.begin("\\$[datastore|feature|layer|map|measure|sourcefeature|sourcelayer|targetfeature|targetlayer|value|view]+");
 		Mode NUMBER = new Mode()
 			.className("number")
 			.variants(
-				new Mode()
-					.begin("\\b(0[bB][01]+)"),
-				new Mode()
-					.begin("\\b(0[oO][0-7]+)"),
-				new Mode()
-					.begin(hljs.C_NUMBER_RE))
+				new Mode().begin("\\b(0[bB][01]+)"),
+				new Mode().begin("\\b(0[oO][0-7]+)"),
+				new Mode().begin(hljs.C_NUMBER_RE))
 			.relevance(0);
 		Mode SUBST = new Mode()
 			.className("subst")
@@ -78,6 +276,7 @@ public final class Arcade implements LanguageDefinition {
 
 		return new Mode()
 			.name("ArcGIS Arcade")
+			.case_insensitive(true)
 			.keywords(KEYWORDS)
 			.contains(
 				hljs.APOS_STRING_MODE,
@@ -118,10 +317,8 @@ public final class Arcade implements LanguageDefinition {
 								new Mode()
 									.className("params")
 									.variants(
-										new Mode()
-											.begin(IDENT_RE),
-										new Mode()
-											.begin("\\(\\s*\\)"),
+										new Mode().begin(IDENT_RE),
+										new Mode().begin("\\(\\s*\\)"),
 										new Mode()
 											.begin("\\(")
 											.end("\\)")
@@ -146,8 +343,7 @@ public final class Arcade implements LanguageDefinition {
 							.excludeEnd(true)
 							.contains(PARAMS_CONTAINS))
 					.illegal("\\[|%"),
-				new Mode()
-					.begin("\\$[(.]"))
+				new Mode().begin("\\$[(.]"))
 			.illegal("#(?!!)");
 	}
 }

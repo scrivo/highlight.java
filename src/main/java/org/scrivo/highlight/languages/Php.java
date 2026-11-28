@@ -4,12 +4,15 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: PHP
@@ -24,20 +27,25 @@ public final class Php implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		String IDENT_RE_CORE = "[a-zA-Z0-9_\u007f-ÿ]*"
+				+ "(?![A-Za-z0-9])(?![$]))";
+		// negative look-ahead tries to avoid matching patterns that are not
+		// Perl at all like $ident$, @ident@, etc.
+		String IDENT_RE = Regex.concat("([a-zA-Z_\\x7f-\\xff]", IDENT_RE_CORE);
+
+		// Will not detect camelCase classes
+		String PASCAL_CASE_CLASS_NAME_RE = Regex.concat("([A-Z]", IDENT_RE_CORE);
 		Mode VARIABLE = new Mode()
-			.className("variable")
-			.begin("\\$+[a-zA-Z_\u007f-ÿ][a-zA-Z0-9_\u007f-ÿ]*"
-					+ "(?![A-Za-z0-9])(?![$])");
-			// negative look-ahead tries to avoid matching patterns that are not
-			// Perl at all like $ident$, @ident@, etc.
+			.scope("variable")
+			.match("\\$+" + IDENT_RE);
 		Mode PREPROCESSOR = new Mode()
-			.className("meta")
+			.scope("meta")
 			.variants(
 				new Mode().begin("<\\?php").relevance(10), // boost for obvious PHP
 				new Mode().begin("<\\?[=]?"),
 				new Mode().begin("\\?>")); // end php tag
 		Mode SUBST = new Mode()
-			.className("subst")
+			.scope("subst")
 			.variants(
 				new Mode().begin("\\$\\w+"),
 				new Mode().begin("\\{\\$").end("\\}"));
@@ -50,81 +58,325 @@ public final class Php implements LanguageDefinition {
 				.begin("<<<[ \\t]*(\\w+)\\n")
 				.end("[ \\t]*(\\w+)\\b")
 				.contains(Js.<Mode>concat(hljs.QUOTE_STRING_MODE.contains, SUBST)));
+
+		// list of valid whitespaces because non-breaking space might be part of a IDENT_RE
+		String WHITESPACE = "[ \t\n]";
 		Mode STRING = new Mode()
-			.className("string")
-			.contains(hljs.BACKSLASH_ESCAPE, PREPROCESSOR)
+			.scope("string")
 			.variants(
-				hljs.inherit(SINGLE_QUOTED, new Mode()
-						.begin("b'")
-						.end("'")),
-				hljs.inherit(DOUBLE_QUOTED, new Mode()
-						.begin("b\"")
-						.end("\"")),
 				DOUBLE_QUOTED,
 				SINGLE_QUOTED,
 				HEREDOC);
 		Mode NUMBER = new Mode()
-			.className("number")
+			.scope("number")
 			.variants(
-				new Mode().begin("\\b0b[01]+(?:_[01]+)*\\b"), // Binary w/ underscore support
-				new Mode().begin("\\b0o[0-7]+(?:_[0-7]+)*\\b"), // Octals w/ underscore support
-				new Mode().begin("\\b0x[\\da-f]+(?:_[\\da-f]+)*\\b"), // Hex w/ underscore support
+				new Mode().begin("\\b0[bB][01]+(?:_[01]+)*\\b"), // Binary w/ underscore support
+				new Mode().begin("\\b0[oO][0-7]+(?:_[0-7]+)*\\b"), // Octals w/ underscore support
+				new Mode().begin("\\b0[xX][\\da-fA-F]+(?:_[\\da-fA-F]+)*\\b"), // Hex w/ underscore support
 				// Decimals w/ underscore support, with optional fragments and scientific exponent (e) suffix.
-				new Mode().begin("(?:\\b\\d+(?:_\\d+)*(\\.(?:\\d+(?:_\\d+)*))?|\\B\\.\\d+)(?:e[+-]?\\d+)?"))
+				new Mode()
+					.begin("(?:\\b\\d+(?:_\\d+)*(\\.(?:\\d+(?:_\\d+)*))?|\\B\\.\\d+)(?:[eE][+-]?\\d+)?"))
 			.relevance(0);
-		Map<String, String> KEYWORDS = map(
-			"keyword", "__CLASS__ __DIR__ __FILE__ __FUNCTION__ __LINE__ __METHOD__ __NAMESPACE__ __TRAIT__ "
-					+ "die echo exit include include_once print require require_once "
-					+ "array abstract and as binary bool boolean break callable case catch class clone const continue declare "
-					+ "default do double else elseif empty enddeclare endfor endforeach endif endswitch endwhile enum eval extends "
-					+ "final finally float for foreach from global goto if implements instanceof insteadof int integer interface "
-					+ "isset iterable list match|0 mixed new object or private protected public real return string switch throw trait "
-					+ "try unset use var void while xor yield",
+		List<String> LITERALS = list(
+			"false",
+			"null",
+			"true");
+		List<String> KWS = list(
 			// Magic constants:
 			// <https://www.php.net/manual/en/language.constants.predefined.php>
+			"__CLASS__",
+			"__DIR__",
+			"__FILE__",
+			"__FUNCTION__",
+			"__COMPILER_HALT_OFFSET__",
+			"__LINE__",
+			"__METHOD__",
+			"__NAMESPACE__",
+			"__TRAIT__",
 			// Function that look like language construct or language construct that look like function:
 			// List of keywords that may not require parenthesis
+			"die",
+			"echo",
+			"exit",
+			"include",
+			"include_once",
+			"print",
+			"require",
+			"require_once",
 			// These are not language construct (function) but operate on the currently-executing function and can access the current symbol table
 			// 'compact extract func_get_arg func_get_args func_num_args get_called_class get_parent_class ' +
 			// Other keywords:
 			// <https://www.php.net/manual/en/reserved.php>
 			// <https://www.php.net/manual/en/language.types.type-juggling.php>
-			"literal", "false null true",
-			"built_in", "Error|0 "
-					+ "AppendIterator ArgumentCountError ArithmeticError ArrayIterator ArrayObject AssertionError BadFunctionCallException BadMethodCallException CachingIterator CallbackFilterIterator CompileError Countable DirectoryIterator DivisionByZeroError DomainException EmptyIterator ErrorException Exception FilesystemIterator FilterIterator GlobIterator InfiniteIterator InvalidArgumentException IteratorIterator LengthException LimitIterator LogicException MultipleIterator NoRewindIterator OutOfBoundsException OutOfRangeException OuterIterator OverflowException ParentIterator ParseError RangeException RecursiveArrayIterator RecursiveCachingIterator RecursiveCallbackFilterIterator RecursiveDirectoryIterator RecursiveFilterIterator RecursiveIterator RecursiveIteratorIterator RecursiveRegexIterator RecursiveTreeIterator RegexIterator RuntimeException SeekableIterator SplDoublyLinkedList SplFileInfo SplFileObject SplFixedArray SplHeap SplMaxHeap SplMinHeap SplObjectStorage SplObserver SplObserver SplPriorityQueue SplQueue SplStack SplSubject SplSubject SplTempFileObject TypeError UnderflowException UnexpectedValueException UnhandledMatchError "
-					+ "ArrayAccess Closure Generator Iterator IteratorAggregate Serializable Stringable Throwable Traversable WeakReference WeakMap "
-					+ "Directory __PHP_Incomplete_Class parent php_user_filter self static stdClass");
+			"array",
+			"abstract",
+			"and",
+			"as",
+			"binary",
+			"bool",
+			"boolean",
+			"break",
+			"callable",
+			"case",
+			"catch",
+			"class",
+			"clone",
+			"const",
+			"continue",
+			"declare",
+			"default",
+			"do",
+			"double",
+			"else",
+			"elseif",
+			"empty",
+			"enddeclare",
+			"endfor",
+			"endforeach",
+			"endif",
+			"endswitch",
+			"endwhile",
+			"enum",
+			"eval",
+			"extends",
+			"final",
+			"finally",
+			"float",
+			"for",
+			"foreach",
+			"from",
+			"global",
+			"goto",
+			"if",
+			"implements",
+			"instanceof",
+			"insteadof",
+			"int",
+			"integer",
+			"interface",
+			"isset",
+			"iterable",
+			"list",
+			"match|0",
+			"mixed",
+			"new",
+			"never",
+			"object",
+			"or",
+			"private",
+			"protected",
+			"public",
+			"readonly",
+			"real",
+			"return",
+			"string",
+			"switch",
+			"throw",
+			"trait",
+			"try",
+			"unset",
+			"use",
+			"var",
+			"void",
+			"while",
+			"xor",
+			"yield");
+
+		List<String> BUILT_INS = list(
 			// Standard PHP library:
 			// <https://www.php.net/manual/en/book.spl.php>
-			// error is too common a name esp since PHP is case in-sensitive
+			"Error|0",
+			"AppendIterator",
+			"ArgumentCountError",
+			"ArithmeticError",
+			"ArrayIterator",
+			"ArrayObject",
+			"AssertionError",
+			"BadFunctionCallException",
+			"BadMethodCallException",
+			"CachingIterator",
+			"CallbackFilterIterator",
+			"CompileError",
+			"Countable",
+			"DirectoryIterator",
+			"DivisionByZeroError",
+			"DomainException",
+			"EmptyIterator",
+			"ErrorException",
+			"Exception",
+			"FilesystemIterator",
+			"FilterIterator",
+			"GlobIterator",
+			"InfiniteIterator",
+			"InvalidArgumentException",
+			"IteratorIterator",
+			"LengthException",
+			"LimitIterator",
+			"LogicException",
+			"MultipleIterator",
+			"NoRewindIterator",
+			"OutOfBoundsException",
+			"OutOfRangeException",
+			"OuterIterator",
+			"OverflowException",
+			"ParentIterator",
+			"ParseError",
+			"RangeException",
+			"RecursiveArrayIterator",
+			"RecursiveCachingIterator",
+			"RecursiveCallbackFilterIterator",
+			"RecursiveDirectoryIterator",
+			"RecursiveFilterIterator",
+			"RecursiveIterator",
+			"RecursiveIteratorIterator",
+			"RecursiveRegexIterator",
+			"RecursiveTreeIterator",
+			"RegexIterator",
+			"RuntimeException",
+			"SeekableIterator",
+			"SplDoublyLinkedList",
+			"SplFileInfo",
+			"SplFileObject",
+			"SplFixedArray",
+			"SplHeap",
+			"SplMaxHeap",
+			"SplMinHeap",
+			"SplObjectStorage",
+			"SplObserver",
+			"SplPriorityQueue",
+			"SplQueue",
+			"SplStack",
+			"SplSubject",
+			"SplTempFileObject",
+			"TypeError",
+			"UnderflowException",
+			"UnexpectedValueException",
+			"UnhandledMatchError",
 			// Reserved interfaces:
 			// <https://www.php.net/manual/en/reserved.interfaces.php>
+			"ArrayAccess",
+			"BackedEnum",
+			"Closure",
+			"Fiber",
+			"Generator",
+			"Iterator",
+			"IteratorAggregate",
+			"Serializable",
+			"Stringable",
+			"Throwable",
+			"Traversable",
+			"UnitEnum",
+			"WeakReference",
+			"WeakMap",
 			// Reserved classes:
 			// <https://www.php.net/manual/en/reserved.classes.php>
+			"Directory",
+			"__PHP_Incomplete_Class",
+			"parent",
+			"php_user_filter",
+			"self",
+			"static",
+			"stdClass");
+
+		Map<String, Object> KEYWORDS = objectMap(
+			"keyword", KWS,
+			"literal", dualCase(LITERALS),
+			"built_in", BUILT_INS);
+
+		Mode CONSTRUCTOR_CALL = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"new",
+						Regex.concat(WHITESPACE, "+"),
+						// to prevent built ins from being confused as the class constructor call
+						Regex.concat("(?!", join(normalizeKeywords(BUILT_INS), "\\b|"), "\\b)"),
+						Regex.concat("\\\\?", IDENT_RE),
+						Regex.concat(WHITESPACE, "*", "\\(")))
+					.scope(scopes(
+						1, "keyword",
+						4, "title.class")));
+
+		Mode FUNCTION_INVOKE = new Mode()
+			.relevance(0)
+			.match(list(
+				"\\b",
+				// to prevent keywords from being confused as the function title
+				Regex.concat("(?!fn\\b|function\\b|", join(normalizeKeywords(KWS), "\\b|"), "|", join(normalizeKeywords(BUILT_INS), "\\b|"), "\\b)"),
+				IDENT_RE,
+				Regex.concat(WHITESPACE, "*"),
+				Regex.lookahead("(?=\\()")))
+			.scope(scopes(3, "title.function.invoke"));
+
+		String CONSTANT_REFERENCE = Regex.concat(IDENT_RE, "\\b(?!\\()");
+
+		Mode LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						Regex.concat("::", Regex.lookahead("(?!class\\b)")),
+						CONSTANT_REFERENCE))
+					.scope(scopes(2, "variable.constant")),
+				new Mode()
+					.match(list(
+						"::",
+						"class"))
+					.scope(scopes(2, "variable.language")),
+				new Mode()
+					.match(list(
+						PASCAL_CASE_CLASS_NAME_RE,
+						Regex.concat("::", Regex.lookahead("(?!class\\b)"))))
+					.scope(scopes(1, "title.class")),
+				new Mode()
+					.match(list(
+						PASCAL_CASE_CLASS_NAME_RE,
+						"::",
+						"class"))
+					.scope(scopes(
+						1, "title.class",
+						3, "variable.language")));
+
 		return new Mode()
-			.case_insensitive(true)
+			.case_insensitive(false)
 			.keywords(KEYWORDS)
 			.contains(
 				hljs.HASH_COMMENT_MODE,
-				hljs.COMMENT("//", "$", new Mode().contains(PREPROCESSOR)),
+				hljs.COMMENT("//", "$"),
 				hljs.COMMENT("/\\*", "\\*/", new Mode()
 						.contains(
 							new Mode()
-								.className("doctag")
-								.begin("@[A-Za-z]+"))),
-				hljs.COMMENT("__halt_compiler.+?;", null, new Mode()
-						.endsWithParent(true)
-						.keywords("__halt_compiler")),
+								.scope("doctag")
+								.match("@[A-Za-z]+"))),
+				new Mode()
+					.match("__halt_compiler\\(\\);")
+					.keywords("__halt_compiler")
+					.starts(new Mode()
+						.scope("comment")
+						.end(hljs.MATCH_NOTHING_RE)
+						.contains(
+							new Mode()
+								.match("\\?>")
+								.scope("meta")
+								.endsParent(true))),
 				PREPROCESSOR,
 				new Mode()
-					.className("keyword")
-					.begin("\\$this\\b"),
+					.scope("variable.language")
+					.match("\\$this\\b"),
 				VARIABLE,
+				FUNCTION_INVOKE,
+				LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
 				new Mode()
-					// swallow composed identifiers to avoid parsing them as keywords
-					.begin("(::|->)+[a-zA-Z_\\x7f-\\xff][a-zA-Z0-9_\\x7f-\\xff]*"),
+					.match(list(
+						"const",
+						"\\s",
+						IDENT_RE,
+						"\\s*="))
+					.scope(scopes(
+						1, "keyword",
+						3, "variable.constant")),
+				CONSTRUCTOR_CALL,
 				new Mode()
-					.className("function")
+					.scope("function")
 					.relevance(0)
 					.beginKeywords("fn function")
 					.end("[;{]")
@@ -138,7 +390,7 @@ public final class Php implements LanguageDefinition {
 							.begin("=>") // No markup, just a relevance booster
 							.endsParent(true),
 						new Mode()
-							.className("params")
+							.scope("params")
 							.begin("\\(")
 							.end("\\)")
 							.excludeBegin(true)
@@ -147,11 +399,12 @@ public final class Php implements LanguageDefinition {
 							.contains(
 								Mode.SELF,
 								VARIABLE,
+								LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
 								hljs.C_BLOCK_COMMENT_MODE,
 								STRING,
 								NUMBER)),
 				new Mode()
-					.className("class")
+					.scope("class")
 					.variants(
 						new Mode().beginKeywords("enum").illegal("[($\"]"),
 						new Mode().beginKeywords("class interface trait").illegal("[:($\"]"))
@@ -161,18 +414,53 @@ public final class Php implements LanguageDefinition {
 					.contains(
 						new Mode().beginKeywords("extends implements"),
 						hljs.UNDERSCORE_TITLE_MODE),
+				// both use and namespace still use "old style" rules (vs multi-match)
+				// because the namespace name can include `\` and we still want each
+				// element to be treated as its own *individual* title
 				new Mode()
 					.beginKeywords("namespace")
 					.relevance(0)
 					.end(";")
 					.illegal("[.']")
-					.contains(hljs.UNDERSCORE_TITLE_MODE),
+					.contains(hljs.inherit(hljs.UNDERSCORE_TITLE_MODE, new Mode().scope("title.class"))),
 				new Mode()
 					.beginKeywords("use")
 					.relevance(0)
 					.end(";")
-					.contains(hljs.UNDERSCORE_TITLE_MODE),
+					.contains(
+						// TODO: title.function vs title.class
+						new Mode()
+							.match("\\b(as|const|function)\\b")
+							.scope("keyword"),
+						// TODO: could be title.class or title.function
+						hljs.UNDERSCORE_TITLE_MODE),
 				STRING,
 				NUMBER);
+	}
+
+	/** Dual-case keywords
+	 *
+	 * ["then","FILE"] =>
+	 *     ["then", "THEN", "FILE", "file"]
+	 *
+	 * @param {string[]} items*/
+	private static List<String> dualCase(List<String> items) {
+		/** @type string[]*/
+		List<String> result = Js.<String>list();
+		for (String item : items) {
+			result.add(item);
+			if (Objects.equals(toLowerCase(item), item)) {
+				result.add(toUpperCase(item));
+			} else {
+				result.add(toLowerCase(item));
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * @param {string[]} items*/
+	private static List<String> normalizeKeywords(List<String> items) {
+		return map(items, item -> replaceRegex(item, "\\|\\d+$", "", false));
 	}
 }

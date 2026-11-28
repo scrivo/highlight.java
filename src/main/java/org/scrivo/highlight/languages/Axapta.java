@@ -24,6 +24,7 @@ public final class Axapta implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		String IDENT_RE = hljs.UNDERSCORE_IDENT_RE;
 		List<String> BUILT_IN_KEYWORDS = list(
 			"anytype",
 			"boolean",
@@ -156,6 +157,23 @@ public final class Axapta implements LanguageDefinition {
 			"built_in", BUILT_IN_KEYWORDS,
 			"literal", LITERAL_KEYWORDS);
 
+		Mode CLASS_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"(class|interface)\\s+",
+						IDENT_RE,
+						"\\s+(extends|implements)\\s+",
+						IDENT_RE)),
+				new Mode()
+					.match(list(
+						"class\\s+",
+						IDENT_RE)))
+			.scope(scopes(
+				2, "title.class",
+				4, "title.class.inherited"))
+			.keywords(KEYWORDS);
+
 		return new Mode()
 			.name("X++")
 			.aliases("x++")
@@ -170,15 +188,6 @@ public final class Axapta implements LanguageDefinition {
 					.className("meta")
 					.begin("#")
 					.end("$"),
-				new Mode()
-					.className("class")
-					.beginKeywords("class interface")
-					.end("\\{")
-					.excludeEnd(true)
-					.illegal(":")
-					.contains(
-						new Mode()
-							.beginKeywords("extends implements"),
-						hljs.UNDERSCORE_TITLE_MODE));
+				CLASS_DEFINITION);
 	}
 }

@@ -153,7 +153,7 @@ public final class Swift implements LanguageDefinition {
 
 		// https://docs.swift.org/swift-book/ReferenceManual/Attributes.html
 		Mode AVAILABLE_ATTRIBUTE = new Mode()
-			.match("(@|#)available")
+			.match("(@|#(un)?)available")
 			.className("keyword")
 			.starts(new Mode()
 				.contains(

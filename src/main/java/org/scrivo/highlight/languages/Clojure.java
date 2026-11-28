@@ -25,8 +25,8 @@ public final class Clojure implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String SYMBOLSTART = "a-zA-Z_\\-!.?+*=<>&#'";
-		String SYMBOL_RE = "[" + SYMBOLSTART + "][" + SYMBOLSTART + "0-9/;:]*";
+		String SYMBOLSTART = "a-zA-Z_\\-!.?+*=<>&'";
+		String SYMBOL_RE = "[#]?[" + SYMBOLSTART + "][" + SYMBOLSTART + "0-9/;:$#]*";
 		String globals = "def defonce defprotocol defstruct defmulti defmethod defn- defn defmacro deftype defrecord";
 		Map<String, String> keywords = map(
 			"$pattern", SYMBOL_RE,
@@ -60,30 +60,46 @@ public final class Clojure implements LanguageDefinition {
 					+ "lazy-seq spread list* str find-keyword keyword symbol gensym force rationalize");
 			// Clojure keywords
 
-		String SIMPLE_NUMBER_RE = "[-+]?\\d+(\\.\\d+)?";
-
 		Mode SYMBOL = new Mode()
 			.begin(SYMBOL_RE)
 			.relevance(0);
 		Mode NUMBER = new Mode()
-			.className("number")
-			.begin(SIMPLE_NUMBER_RE)
-			.relevance(0);
+			.scope("number")
+			.relevance(0)
+			.variants(
+				new Mode().match("[-+]?0[xX][0-9a-fA-F]+N?"), // hexadecimal                 // 0x2a
+				new Mode().match("[-+]?0[0-7]+N?"), // octal                       // 052
+				new Mode().match("[-+]?[1-9][0-9]?[rR][0-9a-zA-Z]+N?"), // variable radix from 2 to 36 // 2r101010, 8r52, 36r16
+				new Mode().match("[-+]?[0-9]+\\/[0-9]+N?"), // ratio                       // 1/2
+				new Mode().match("[-+]?[0-9]+((\\.[0-9]*([eE][+-]?[0-9]+)?M?)|([eE][+-]?[0-9]+M?|M))"), // float        // 0.42 4.2E-1M 42E1 42M
+				new Mode().match("[-+]?([1-9][0-9]*|0)N?")); // int (don't match leading 0) // 42 42N
+		Mode CHARACTER = new Mode()
+			.scope("character")
+			.variants(
+				new Mode().match("\\\\o[0-3]?[0-7]{1,2}"), // Unicode Octal 0 - 377
+				new Mode().match("\\\\u[0-9a-fA-F]{4}"), // Unicode Hex 0000 - FFFF
+				new Mode().match("\\\\(newline|space|tab|formfeed|backspace|return)"), // special characters
+				new Mode().match("\\\\\\S").relevance(0)); // any non-whitespace char
+		Mode REGEX = new Mode()
+			.scope("regex")
+			.begin("#\"")
+			.end("\"")
+			.contains(hljs.BACKSLASH_ESCAPE);
 		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
 				.set("illegal", null));
+		Mode COMMA = new Mode()
+			.scope("punctuation")
+			.match(",")
+			.relevance(0);
 		Mode COMMENT = hljs.COMMENT(";", "$", new Mode()
 				.relevance(0));
 		Mode LITERAL = new Mode()
 			.className("literal")
 			.begin("\\b(true|false|nil)\\b");
 		Mode COLLECTION = new Mode()
-			.begin("[\\[\\{]")
+			.begin("\\[|(#::?" + SYMBOL_RE + ")?\\{")
 			.end("[\\]\\}]")
 			.relevance(0);
-		Mode HINT = new Mode()
-			.className("comment")
-			.begin("\\^" + SYMBOL_RE);
-		Mode HINT_COL = hljs.COMMENT("\\^\\{", "\\}");
 		Mode KEY = new Mode()
 			.className("symbol")
 			.begin("[:]{1,2}" + SYMBOL_RE);
@@ -100,10 +116,11 @@ public final class Clojure implements LanguageDefinition {
 			.relevance(0)
 			.starts(BODY);
 		List<Mode> DEFAULT_CONTAINS = list(
+			COMMA,
 			LIST,
+			CHARACTER,
+			REGEX,
 			STRING,
-			HINT,
-			HINT_COL,
 			COMMENT,
 			KEY,
 			COLLECTION,
@@ -127,23 +144,22 @@ public final class Clojure implements LanguageDefinition {
 						.endsParent(true)), DEFAULT_CONTAINS));
 
 		LIST.contains = list(
-			hljs.COMMENT("comment", ""),
 			GLOBAL,
 			NAME,
 			BODY);
 		BODY.contains = DEFAULT_CONTAINS;
 		COLLECTION.contains = DEFAULT_CONTAINS;
-		HINT_COL.contains = list(COLLECTION);
 
 		return new Mode()
 			.name("Clojure")
 			.aliases("clj", "edn")
 			.illegal("\\S")
 			.contains(
+				COMMA,
 				LIST,
+				CHARACTER,
+				REGEX,
 				STRING,
-				HINT,
-				HINT_COL,
 				COMMENT,
 				KEY,
 				COLLECTION,

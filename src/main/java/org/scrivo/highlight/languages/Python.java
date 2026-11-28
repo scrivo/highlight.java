@@ -246,6 +246,13 @@ public final class Python implements LanguageDefinition {
 		// https://docs.python.org/3.9/reference/lexical_analysis.html#numeric-literals
 		String digitpart = "[0-9](_?[0-9])*";
 		String pointfloat = "(\\b(" + digitpart + "))?\\.(" + digitpart + ")|\\b(" + digitpart + ")\\.";
+
+		// Whitespace after a number (or any lexical token) is needed only if its absence
+		// would change the tokenization
+		// https://docs.python.org/3.9/reference/lexical_analysis.html#whitespace-between-tokens
+		// We deviate slightly, requiring a word boundary or a keyword
+		// to avoid accidentally recognizing *prefixes* (e.g., `0` in `0x41` or `08` or `0__1`)
+		String lookahead = "\\b|" + join(RESERVED_WORDS, "|");
 		Mode NUMBER = new Mode()
 			.className("number")
 			.relevance(0)
@@ -261,7 +268,7 @@ public final class Python implements LanguageDefinition {
 				// because both MUST contain a decimal point and so cannot be confused with
 				// the interior part of an identifier
 				new Mode()
-					.begin("(\\b(" + digitpart + ")|(" + pointfloat + "))[eE][+-]?(" + digitpart + ")[jJ]?\\b"),
+					.begin("(\\b(" + digitpart + ")|(" + pointfloat + "))[eE][+-]?(" + digitpart + ")[jJ]?(?=" + lookahead + ")"),
 				new Mode()
 					.begin("(" + pointfloat + ")[jJ]?"),
 				// decinteger, bininteger, octinteger, hexinteger
@@ -271,17 +278,17 @@ public final class Python implements LanguageDefinition {
 				// decinteger is optionally imaginary
 				// https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
 				new Mode()
-					.begin("\\b([1-9](_?[0-9])*|0+(_?0)*)[lLjJ]?\\b"),
+					.begin("\\b([1-9](_?[0-9])*|0+(_?0)*)[lLjJ]?(?=" + lookahead + ")"),
 				new Mode()
-					.begin("\\b0[bB](_?[01])+[lL]?\\b"),
+					.begin("\\b0[bB](_?[01])+[lL]?(?=" + lookahead + ")"),
 				new Mode()
-					.begin("\\b0[oO](_?[0-7])+[lL]?\\b"),
+					.begin("\\b0[oO](_?[0-7])+[lL]?(?=" + lookahead + ")"),
 				new Mode()
-					.begin("\\b0[xX](_?[0-9a-fA-F])+[lL]?\\b"),
+					.begin("\\b0[xX](_?[0-9a-fA-F])+[lL]?(?=" + lookahead + ")"),
 				// imagnumber (digitpart-based)
 				// https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
 				new Mode()
-					.begin("\\b(" + digitpart + ")[jJ]\\b"));
+					.begin("\\b(" + digitpart + ")[jJ](?=" + lookahead + ")"));
 		Mode COMMENT_TYPE = new Mode()
 			.className("comment")
 			.begin(Regex.lookahead("# type:"))
@@ -346,7 +353,7 @@ public final class Python implements LanguageDefinition {
 				hljs.HASH_COMMENT_MODE,
 				new Mode()
 					.match(list(
-						"def",
+						"\\bdef",
 						"\\s+",
 						IDENT_RE))
 					.scope(scopes(
@@ -357,7 +364,7 @@ public final class Python implements LanguageDefinition {
 					.variants(
 						new Mode()
 							.match(list(
-								"class",
+								"\\bclass",
 								"\\s+",
 								IDENT_RE,
 								"\\s*",
@@ -366,7 +373,7 @@ public final class Python implements LanguageDefinition {
 								"\\s*\\)")),
 						new Mode()
 							.match(list(
-								"class",
+								"\\bclass",
 								"\\s+",
 								IDENT_RE)))
 					.scope(scopes(

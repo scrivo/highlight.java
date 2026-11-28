@@ -59,18 +59,73 @@ public final class Groovy implements LanguageDefinition {
 				hljs.QUOTE_STRING_MODE), new Mode()
 				.className("string"));
 
+		Mode CLASS_DEFINITION = new Mode()
+			.match(list(
+				"(class|interface|trait|enum|extends|implements)",
+				"\\s+",
+				hljs.UNDERSCORE_IDENT_RE))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.class"));
+		List<String> TYPES = list(
+			"byte",
+			"short",
+			"char",
+			"int",
+			"long",
+			"boolean",
+			"float",
+			"double",
+			"void");
+		List<String> KEYWORDS = list(
+			// groovy specific keywords
+			"def",
+			"as",
+			"in",
+			"assert",
+			"trait",
+			// common keywords with Java
+			"abstract",
+			"static",
+			"volatile",
+			"transient",
+			"public",
+			"private",
+			"protected",
+			"synchronized",
+			"final",
+			"class",
+			"interface",
+			"enum",
+			"if",
+			"else",
+			"for",
+			"while",
+			"switch",
+			"case",
+			"break",
+			"default",
+			"continue",
+			"throw",
+			"throws",
+			"try",
+			"catch",
+			"finally",
+			"implements",
+			"extends",
+			"new",
+			"import",
+			"package",
+			"return",
+			"instanceof");
+
 		return new Mode()
 			.name("Groovy")
-			.keywords(map(
-				"built_in", "this super",
+			.keywords(objectMap(
+				"variable.language", "this super",
 				"literal", "true false null",
-				"keyword", "byte short char int long boolean float double void "
-						+ "def as in assert trait "
-						+ "abstract static volatile transient public private protected synchronized final "
-						+ "class interface enum if else for while switch case break default continue "
-						+ "throw throws try catch finally implements extends new import package return instanceof"))
-				// groovy specific keywords
-				// common keywords with Java
+				"type", TYPES,
+				"keyword", KEYWORDS))
 			.contains(
 				hljs.SHEBANG(new Mode()
 						.set("binary", "groovy")
@@ -79,15 +134,7 @@ public final class Groovy implements LanguageDefinition {
 				STRING,
 				REGEXP,
 				NUMBER,
-				new Mode()
-					.className("class")
-					.beginKeywords("class interface trait enum")
-					.end("\\{")
-					.illegal(":")
-					.contains(
-						new Mode()
-							.beginKeywords("extends implements"),
-						hljs.UNDERSCORE_TITLE_MODE),
+				CLASS_DEFINITION,
 				new Mode()
 					.className("meta")
 					.begin("@[A-Za-z]+")

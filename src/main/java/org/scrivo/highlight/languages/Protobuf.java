@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -21,26 +23,51 @@ public final class Protobuf implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> KEYWORDS = list(
+			"package",
+			"import",
+			"option",
+			"optional",
+			"required",
+			"repeated",
+			"group",
+			"oneof");
+		List<String> TYPES = list(
+			"double",
+			"float",
+			"int32",
+			"int64",
+			"uint32",
+			"uint64",
+			"sint32",
+			"sint64",
+			"fixed32",
+			"fixed64",
+			"sfixed32",
+			"sfixed64",
+			"bool",
+			"string",
+			"bytes");
+		Mode CLASS_DEFINITION = new Mode()
+			.match(list(
+				"(message|enum|service)\\s+",
+				hljs.IDENT_RE))
+			.scope(scopes(
+				1, "keyword",
+				2, "title.class"));
+
 		return new Mode()
 			.name("Protocol Buffers")
-			.keywords(map(
-				"keyword", "package import option optional required repeated group oneof",
-				"built_in", "double float int32 int64 uint32 uint64 sint32 sint64 "
-						+ "fixed32 fixed64 sfixed32 sfixed64 bool string bytes",
-				"literal", "true false"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"type", TYPES,
+				"literal", list("true", "false")))
 			.contains(
 				hljs.QUOTE_STRING_MODE,
 				hljs.NUMBER_MODE,
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,
-				new Mode()
-					.className("class")
-					.beginKeywords("message enum service")
-					.end("\\{")
-					.illegal("\\n")
-					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.starts(new Mode().endsWithParent(true).excludeEnd(true)))), // hack: eating everything after the first title
+				CLASS_DEFINITION,
 				new Mode()
 					.className("function")
 					.beginKeywords("rpc")

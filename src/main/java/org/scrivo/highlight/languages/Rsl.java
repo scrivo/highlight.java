@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -21,17 +23,117 @@ public final class Rsl implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> BUILT_INS = list(
+			"abs",
+			"acos",
+			"ambient",
+			"area",
+			"asin",
+			"atan",
+			"atmosphere",
+			"attribute",
+			"calculatenormal",
+			"ceil",
+			"cellnoise",
+			"clamp",
+			"comp",
+			"concat",
+			"cos",
+			"degrees",
+			"depth",
+			"Deriv",
+			"diffuse",
+			"distance",
+			"Du",
+			"Dv",
+			"environment",
+			"exp",
+			"faceforward",
+			"filterstep",
+			"floor",
+			"format",
+			"fresnel",
+			"incident",
+			"length",
+			"lightsource",
+			"log",
+			"match",
+			"max",
+			"min",
+			"mod",
+			"noise",
+			"normalize",
+			"ntransform",
+			"opposite",
+			"option",
+			"phong",
+			"pnoise",
+			"pow",
+			"printf",
+			"ptlined",
+			"radians",
+			"random",
+			"reflect",
+			"refract",
+			"renderinfo",
+			"round",
+			"setcomp",
+			"setxcomp",
+			"setycomp",
+			"setzcomp",
+			"shadow",
+			"sign",
+			"sin",
+			"smoothstep",
+			"specular",
+			"specularbrdf",
+			"spline",
+			"sqrt",
+			"step",
+			"tan",
+			"texture",
+			"textureinfo",
+			"trace",
+			"transform",
+			"vtransform",
+			"xcomp",
+			"ycomp",
+			"zcomp");
+
+		List<String> TYPES = list(
+			"matrix",
+			"float",
+			"color",
+			"point",
+			"normal",
+			"vector");
+
+		List<String> KEYWORDS = list(
+			"while",
+			"for",
+			"if",
+			"do",
+			"return",
+			"else",
+			"break",
+			"extern",
+			"continue");
+
+		Mode CLASS_DEFINITION = new Mode()
+			.match(list(
+				"(surface|displacement|light|volume|imager)",
+				"\\s+",
+				hljs.IDENT_RE))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.class"));
+
 		return new Mode()
 			.name("RenderMan RSL")
-			.keywords(map(
-				"keyword", "float color point normal vector matrix while for if do return else break extern continue",
-				"built_in", "abs acos ambient area asin atan atmosphere attribute calculatenormal ceil cellnoise "
-						+ "clamp comp concat cos degrees depth Deriv diffuse distance Du Dv environment exp "
-						+ "faceforward filterstep floor format fresnel incident length lightsource log match "
-						+ "max min mod noise normalize ntransform opposite option phong pnoise pow printf "
-						+ "ptlined radians random reflect refract renderinfo round setcomp setxcomp setycomp "
-						+ "setzcomp shadow sign sin smoothstep specular specularbrdf spline sqrt step tan "
-						+ "texture textureinfo trace transform vtransform xcomp ycomp zcomp"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"built_in", BUILT_INS,
+				"type", TYPES))
 			.illegal("</")
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
@@ -43,10 +145,7 @@ public final class Rsl implements LanguageDefinition {
 					.className("meta")
 					.begin("#")
 					.end("$"),
-				new Mode()
-					.className("class")
-					.beginKeywords("surface displacement light volume imager")
-					.end("\\("),
+				CLASS_DEFINITION,
 				new Mode()
 					.beginKeywords("illuminate illuminance gather")
 					.end("\\("));

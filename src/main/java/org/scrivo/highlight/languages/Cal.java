@@ -10,6 +10,7 @@ import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: C/AL
@@ -23,8 +24,33 @@ public final class Cal implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String KEYWORDS = "div mod in and or not xor asserterror begin case do downto else end exit for if of repeat then to "
-				+ "until while with var";
+		List<String> KEYWORDS = list(
+			"div",
+			"mod",
+			"in",
+			"and",
+			"or",
+			"not",
+			"xor",
+			"asserterror",
+			"begin",
+			"case",
+			"do",
+			"downto",
+			"else",
+			"end",
+			"exit",
+			"for",
+			"local",
+			"if",
+			"of",
+			"repeat",
+			"then",
+			"to",
+			"until",
+			"while",
+			"with",
+			"var");
 		String LITERALS = "false true";
 		List<Mode> COMMENT_MODES = list(
 			hljs.C_LINE_COMMENT_MODE,
@@ -52,37 +78,65 @@ public final class Cal implements LanguageDefinition {
 			.end("\"");
 
 		Mode PROCEDURE = new Mode()
-			.className("function")
-			.beginKeywords("procedure")
-			.end("[:;]")
-			.keywords("procedure|10")
-			.contains(Js.<Mode>concat(list(
-					hljs.TITLE_MODE,
-					new Mode()
-						.className("params")
-						.begin("\\(")
-						.end("\\)")
-						.keywords(KEYWORDS)
-						.contains(
-							STRING,
-							CHAR_STRING)), COMMENT_MODES));
+			.match(list(
+				"procedure",
+				"\\s+",
+				"[a-zA-Z_][\\w@]*",
+				"\\s*"))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.function"))
+			.contains(Js.<Mode>concat(Js.<Mode>list(), new Mode()
+					.className("params")
+					.begin("\\(")
+					.end("\\)")
+					.keywords(KEYWORDS)
+					.contains(
+						STRING,
+						CHAR_STRING,
+						hljs.NUMBER_MODE), COMMENT_MODES));
 
+		List<String> OBJECT_TYPES = list(
+			"Table",
+			"Form",
+			"Report",
+			"Dataport",
+			"Codeunit",
+			"XMLport",
+			"MenuSuite",
+			"Page",
+			"Query");
 		Mode OBJECT = new Mode()
-			.className("class")
-			.begin("OBJECT (Table|Form|Report|Dataport|Codeunit|XMLport|MenuSuite|Page|Query) (\\d+) ([^\\r\\n]+)")
-			.returnBegin(true)
-			.contains(
-				hljs.TITLE_MODE,
-				PROCEDURE);
+			.match(list(
+				"OBJECT",
+				"\\s+",
+				Regex.either(OBJECT_TYPES.toArray(new String[0])),
+				"\\s+",
+				"\\d+",
+				"\\s+(?=[^\\s])",
+				".*",
+				"$"))
+			.relevance(3)
+			.scope(scopes(
+				1, "keyword",
+				3, "type",
+				5, "number",
+				7, "title"));
+
+		Mode PROPERTY = new Mode()
+			.match("[\\w]+(?=\\=)")
+			.scope("attribute")
+			.relevance(0);
 
 		return new Mode()
 			.name("C/AL")
 			.case_insensitive(true)
-			.keywords(map(
+			.keywords(objectMap(
 				"keyword", KEYWORDS,
 				"literal", LITERALS))
 			.illegal("\\/\\*")
 			.contains(
+				PROPERTY,
 				STRING,
 				CHAR_STRING,
 				DATE,

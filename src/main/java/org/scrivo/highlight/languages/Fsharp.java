@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 import org.scrivo.highlight.Regex;
@@ -129,7 +130,9 @@ public final class Fsharp implements LanguageDefinition {
 			"__SOURCE_DIRECTORY__",
 			"__SOURCE_FILE__");
 
-		List<String> TYPES = list(
+		// Since it's possible to re-bind/shadow names (e.g. let char = 'c'),
+		// these builtin types should only be matched when a type name is expected.
+		List<String> KNOWN_TYPES = list(
 			// basic types
 			"bool",
 			"byte",
@@ -167,7 +170,9 @@ public final class Fsharp implements LanguageDefinition {
 			"nativeptr",
 			"obj",
 			"outref",
-			"voidptr");
+			"voidptr",
+			// other important FSharp types
+			"Result");
 
 		List<String> BUILTINS = list(
 			// Somewhat arbitrary list of builtin functions and values.
@@ -181,6 +186,7 @@ public final class Fsharp implements LanguageDefinition {
 			"dict",
 			"readOnlyDict",
 			"set",
+			"get",
 			"enum",
 			"sizeof",
 			"typeof",
@@ -209,7 +215,6 @@ public final class Fsharp implements LanguageDefinition {
 			"failwithf");
 
 		Map<String, Object> ALL_KEYWORDS = objectMap(
-			"type", TYPES,
 			"keyword", KEYWORDS,
 			"literal", LITERALS,
 			"built_in", BUILTINS,
@@ -225,15 +230,59 @@ public final class Fsharp implements LanguageDefinition {
 				ML_COMMENT,
 				hljs.C_LINE_COMMENT_MODE);
 
-		// 'a or ^a
+		// Most identifiers can contain apostrophes
+		String IDENTIFIER_RE = "[a-zA-Z_](\\w|')*";
+
+		Mode QUOTED_IDENTIFIER = new Mode()
+			.scope("variable")
+			.begin("``")
+			.end("``");
+
+		// 'a or ^a where a can be a ``quoted identifier``
+		String BEGIN_GENERIC_TYPE_SYMBOL_RE = "\\B('|\\^)";
 		Mode GENERIC_TYPE_SYMBOL = new Mode()
-			.match(Regex.concat("('|\\^)", hljs.UNDERSCORE_IDENT_RE))
 			.scope("symbol")
+			.variants(
+				// the type name is a quoted identifier:
+				new Mode().match(Regex.concat(BEGIN_GENERIC_TYPE_SYMBOL_RE, "``.*?``")),
+				// the type name is a normal identifier (we don't use IDENTIFIER_RE because there cannot be another apostrophe here):
+				new Mode().match(Regex.concat(BEGIN_GENERIC_TYPE_SYMBOL_RE, hljs.UNDERSCORE_IDENT_RE)))
 			.relevance(0);
+
+		Mode OPERATOR = makeOperatorMode(true);
+
+		// This variant is used when matching '=' should end a parent mode:
+		Mode OPERATOR_WITHOUT_EQUAL = makeOperatorMode(false);
+
+		Mode TYPE_ANNOTATION = makeTypeAnnotationMode(":", "operator", hljs, ALL_KEYWORDS, KNOWN_TYPES, COMMENT, GENERIC_TYPE_SYMBOL, QUOTED_IDENTIFIER, OPERATOR_WITHOUT_EQUAL);
+		Mode DISCRIMINATED_UNION_TYPE_ANNOTATION = makeTypeAnnotationMode("\\bof\\b", "keyword", hljs, ALL_KEYWORDS, KNOWN_TYPES, COMMENT, GENERIC_TYPE_SYMBOL, QUOTED_IDENTIFIER, OPERATOR_WITHOUT_EQUAL);
+
+		// type MyType<'a> = ...
+		Mode TYPE_DECLARATION = new Mode()
+			.begin(list(
+				"(^|\\s+)", // prevents matching the following: `match s.stype with`
+				"type",
+				"\\s+",
+				IDENTIFIER_RE))
+			.beginScope(scopes(
+				2, "keyword",
+				4, "title.class"))
+			.end(Regex.lookahead("\\(|=|$"))
+			.keywords(ALL_KEYWORDS) // match keywords in type constraints. e.g.: when 'a : null
+			.contains(
+				COMMENT,
+				hljs.inherit(QUOTED_IDENTIFIER, new Mode().set("scope", null)), // match to avoid strange patterns inside that may break the parsing
+				GENERIC_TYPE_SYMBOL,
+				new Mode()
+					// For visual consistency, highlight type brackets as operators.
+					.scope("operator")
+					.match("<|>"),
+				TYPE_ANNOTATION); // generic types can have constraints, which are type annotations. e.g. type MyType<'T when 'T : delegate<obj * string>> =
 
 		Mode COMPUTATION_EXPRESSION = new Mode()
 			// computation expressions:
 			.scope("computation-expression")
+			// BUG: might conflict with record deconstruction. e.g. let f { Name = name } = name // will highlight f
 			.match("\\b[_a-z]\\w*(?=\\s*\\{)");
 
 		Mode PREPROCESSOR = new Mode()
@@ -342,10 +391,13 @@ public final class Fsharp implements LanguageDefinition {
 			CHAR_LITERAL,
 			BANG_KEYWORD_MODE,
 			COMMENT,
+			QUOTED_IDENTIFIER,
+			TYPE_ANNOTATION,
 			COMPUTATION_EXPRESSION,
 			PREPROCESSOR,
 			NUMBER,
-			GENERIC_TYPE_SYMBOL);
+			GENERIC_TYPE_SYMBOL,
+			OPERATOR);
 		Mode STRING = new Mode()
 			.variants(
 				INTERPOLATED_TRIPLE_QUOTED_STRING,
@@ -368,33 +420,91 @@ public final class Fsharp implements LanguageDefinition {
 				BANG_KEYWORD_MODE,
 				STRING,
 				COMMENT,
+				QUOTED_IDENTIFIER,
+				TYPE_DECLARATION,
 				new Mode()
-					// type MyType<'a> = ...
-					.begin(list(
-						"type",
-						"\\s+",
-						hljs.UNDERSCORE_IDENT_RE))
-					.beginScope(scopes(
-						1, "keyword",
-						3, "title.class"))
-					.end(Regex.lookahead("\\(|=|$"))
-					.contains(GENERIC_TYPE_SYMBOL),
-				new Mode()
-					// [<Attributes("")>]
+					// e.g. [<Attributes("")>] or [<``module``: MyCustomAttributeThatWorksOnModules>]
+					// or [<Sealed; NoEquality; NoComparison; CompiledName("FSharpAsync`1")>]
 					.scope("meta")
-					.begin("^\\s*\\[<")
-					.excludeBegin(true)
-					.end(Regex.lookahead(">\\]"))
+					.begin("\\[<")
+					.end(">\\]")
 					.relevance(2)
 					.contains(
-						new Mode()
-							.scope("string")
-							.begin("\"")
-							.end("\""),
+						QUOTED_IDENTIFIER,
+						// can contain any constant value
+						TRIPLE_QUOTED_STRING,
+						VERBATIM_STRING,
+						QUOTED_STRING,
+						CHAR_LITERAL,
 						NUMBER),
+				DISCRIMINATED_UNION_TYPE_ANNOTATION,
+				TYPE_ANNOTATION,
 				COMPUTATION_EXPRESSION,
 				PREPROCESSOR,
 				NUMBER,
-				GENERIC_TYPE_SYMBOL);
+				GENERIC_TYPE_SYMBOL,
+				OPERATOR);
+	}
+
+	private static Mode makeOperatorMode(Boolean includeEqual) {
+		// List or symbolic operator characters from the FSharp Spec 4.1, minus the dot, and with `?` added, used for nullable operators.
+		String allOperatorChars = null;
+		if (includeEqual) {
+			allOperatorChars = "!%&*+-/<=>@^|~?";
+		} else {
+			allOperatorChars = "!%&*+-/<>@^|~?";
+		}
+		List<String> OPERATOR_CHARS = arrayFrom(allOperatorChars);
+		String OPERATOR_CHAR_RE = Regex.concat(Js.<String>concat(Js.<String>list(), "[", map(OPERATOR_CHARS, x -> Regex.escape(x)), "]").toArray(new String[0]));
+
+		// The lone dot operator is special. It cannot be redefined, and we don't want to highlight it. It can be used as part of a multi-chars operator though.
+		String OPERATOR_CHAR_OR_DOT_RE = Regex.either(OPERATOR_CHAR_RE, "\\.");
+
+		// When a dot is present, it must be followed by another operator char:
+		String OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE = Regex.concat(OPERATOR_CHAR_OR_DOT_RE, Regex.lookahead(OPERATOR_CHAR_OR_DOT_RE));
+		String SYMBOLIC_OPERATOR_RE = Regex.either(Regex.concat(OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE, OPERATOR_CHAR_OR_DOT_RE, "*"), Regex.concat(OPERATOR_CHAR_RE, "+"));
+		// Matches at least 2 chars operators
+		// Matches at least one char operators
+		return new Mode()
+			.scope("operator")
+			.match(Regex.either(SYMBOLIC_OPERATOR_RE, ":\\?>", ":\\?", ":>", ":=", "::?", "\\$"))
+			// symbolic operators:
+			// other symbolic keywords:
+			// Type casting and conversion operators:
+			// Reference cell assignment
+			// : or :: // A single $ can be used as an operator
+			.relevance(0);
+	}
+
+	private static Mode makeTypeAnnotationMode(String prefix, String prefixScope, Hljs hljs, Map<String, Object> ALL_KEYWORDS, List<String> KNOWN_TYPES, Mode COMMENT, Mode GENERIC_TYPE_SYMBOL, Mode QUOTED_IDENTIFIER, Mode OPERATOR_WITHOUT_EQUAL) {
+		return new Mode()
+			.begin(Regex.concat(prefix, Regex.lookahead(Regex.concat("\\s*", Regex.either("\\w", "'", "\\^", "#", "``", "\\(", "{\\|")))))
+			// a type annotation is a
+			// should be a colon or the 'of' keyword
+			// that has to be followed by
+			// optional space
+			// then either of:
+			// word
+			// generic type name
+			// generic type name
+			// flexible type name
+			// quoted type name
+			// parens type expression
+			// anonymous type annotation
+			.beginScope(prefixScope)
+			// BUG: because ending with \n is necessary for some cases, multi-line type annotations are not properly supported.
+			// Examples where \n is required at the end:
+			// - abstract member definitions in classes: abstract Property : int * string
+			// - return type annotations: let f f' = f' () : returnTypeAnnotation
+			// - record fields definitions: { A : int \n B : string }
+			.end(Regex.lookahead(Regex.either("\\n", "=")))
+			.relevance(0)
+			// we need the known types, and we need the type constraint keywords and literals. e.g.: when 'a : null
+			.keywords(inheritMap(ALL_KEYWORDS, objectMap("type", KNOWN_TYPES)))
+			.contains(
+				COMMENT,
+				GENERIC_TYPE_SYMBOL,
+				hljs.inherit(QUOTED_IDENTIFIER, new Mode().set("scope", null)), // match to avoid strange patterns inside that may break the parsing
+				OPERATOR_WITHOUT_EQUAL);
 	}
 }

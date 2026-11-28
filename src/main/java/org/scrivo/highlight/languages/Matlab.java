@@ -77,9 +77,7 @@ public final class Matlab implements LanguageDefinition {
 					.className("string")
 					.begin("'")
 					.end("'")
-					.contains(
-						hljs.BACKSLASH_ESCAPE,
-						new Mode().begin("''")),
+					.contains(new Mode().begin("''")),
 				new Mode()
 					.begin("\\]|\\}|\\)")
 					.relevance(0)
@@ -88,9 +86,7 @@ public final class Matlab implements LanguageDefinition {
 					.className("string")
 					.begin("\"")
 					.end("\"")
-					.contains(
-						hljs.BACKSLASH_ESCAPE,
-						new Mode().begin("\"\""))
+					.contains(new Mode().begin("\"\""))
 					.starts(TRANSPOSE),
 				hljs.COMMENT("^\\s*%\\{\\s*$", "^\\s*%\\}\\s*$"),
 				hljs.COMMENT("%", "$"));

@@ -245,10 +245,13 @@ public final class Javascript implements LanguageDefinition {
 
 		Mode CLASS_REFERENCE = new Mode()
 			.relevance(0)
-			.match(Regex.either("\\bJSON", "\\b[A-Z][a-z]+([A-Z][a-z]+|\\d)*", "\\b[A-Z]{2,}([A-Z][a-z]+|\\d)+"))
+			.match(Regex.either("\\bJSON", "\\b[A-Z][a-z]+([A-Z][a-z]*|\\d)*", "\\b[A-Z]{2,}([A-Z][a-z]+|\\d)+([A-Z][a-z]*)*", "\\b[A-Z]{2,}[a-z]+([A-Z][a-z]+|\\d)*([A-Z][a-z]*)*"))
 			// Hard coded exceptions
-			// Float32Array
-			// CSSFactory
+			// Float32Array, OutT
+			// CSSFactory, CSSFactoryT
+			// FPs, FPsT
+			// P
+			// single letters are not highlighted
 			// BLAH
 			// this will be flagged as a UPPER_CASE_CONSTANT instead
 			.className("title.class")
@@ -330,7 +333,9 @@ public final class Javascript implements LanguageDefinition {
 				IDENT_RE,
 				"\\s*",
 				"=\\s*",
+				"(async\\s*)?", // async is optional
 				Regex.lookahead(FUNC_LEAD_IN_RE)))
+			.keywords("async")
 			.className(scopes(
 				1, "keyword",
 				3, "title.function"))

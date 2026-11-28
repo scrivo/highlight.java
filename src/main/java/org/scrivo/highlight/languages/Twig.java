@@ -4,9 +4,13 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Twig
@@ -22,32 +26,147 @@ public final class Twig implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode PARAMS = new Mode()
-			.className("params")
-			.begin("\\(")
-			.end("\\)");
+		List<String> FUNCTION_NAMES = list(
+			"attribute",
+			"block",
+			"constant",
+			"country_timezones",
+			"cycle",
+			"date",
+			"dump",
+			"html_classes",
+			"include",
+			"max",
+			"min",
+			"parent",
+			"random",
+			"range",
+			"source",
+			"template_from_string");
 
-		String FUNCTION_NAMES = "attribute block constant cycle date dump include "
-				+ "max min parent random range source template_from_string";
+		List<String> FILTERS = list(
+			"abs",
+			"batch",
+			"capitalize",
+			"column",
+			"convert_encoding",
+			"country_name",
+			"currency_name",
+			"currency_symbol",
+			"data_uri",
+			"date",
+			"date_modify",
+			"default",
+			"escape",
+			"filter",
+			"first",
+			"format",
+			"format_currency",
+			"format_date",
+			"format_datetime",
+			"format_number",
+			"format_time",
+			"html_to_markdown",
+			"inky_to_html",
+			"inline_css",
+			"join",
+			"json_encode",
+			"keys",
+			"language_name",
+			"last",
+			"length",
+			"locale_name",
+			"lower",
+			"map",
+			"markdown",
+			"markdown_to_html",
+			"merge",
+			"nl2br",
+			"number_format",
+			"raw",
+			"reduce",
+			"replace",
+			"reverse",
+			"round",
+			"slice",
+			"slug",
+			"sort",
+			"spaceless",
+			"split",
+			"striptags",
+			"timezone_name",
+			"title",
+			"trim",
+			"u|0",
+			"upper",
+			"url_encode");
+
+		List<String> TAG_NAMES = list(
+			"apply",
+			"autoescape",
+			"block",
+			"cache",
+			"deprecated",
+			"do",
+			"embed",
+			"extends",
+			"filter",
+			"flush",
+			"for",
+			"from",
+			"if",
+			"import",
+			"include",
+			"macro",
+			"sandbox",
+			"set",
+			"use",
+			"verbatim",
+			"with");
+
+		TAG_NAMES = Js.<String>concat(TAG_NAMES, map(TAG_NAMES, t -> "end" + t));
+
+		Mode STRING = new Mode()
+			.scope("string")
+			.variants(
+				new Mode()
+					.begin("'")
+					.end("'"),
+				new Mode()
+					.begin("\"")
+					.end("\""));
+
+		Mode NUMBER = new Mode()
+			.scope("number")
+			.match("\\d+");
+
+		Mode PARAMS = new Mode()
+			.begin("\\(")
+			.end("\\)")
+			.excludeBegin(true)
+			.excludeEnd(true)
+			.contains(
+				STRING,
+				NUMBER);
 
 		Mode FUNCTIONS = new Mode()
-			.beginKeywords(FUNCTION_NAMES)
-			.keywords(map("name", FUNCTION_NAMES))
+			.beginKeywords(join(FUNCTION_NAMES, " "))
+			.keywords(objectMap("name", FUNCTION_NAMES))
 			.relevance(0)
 			.contains(PARAMS);
 
 		Mode FILTER = new Mode()
-			.begin("\\|[A-Za-z_]+:?")
-			.keywords("abs batch capitalize column convert_encoding date date_modify default "
-					+ "escape filter first format inky_to_html inline_css join json_encode keys last "
-					+ "length lower map markdown merge nl2br number_format raw reduce replace "
-					+ "reverse round slice sort spaceless split striptags title trim upper url_encode")
-			.contains(FUNCTIONS);
+			.match("\\|(?=[A-Za-z_]+:?)")
+			.beginScope("punctuation")
+			.relevance(0)
+			.contains(
+				new Mode()
+					.match("[A-Za-z_]+:?")
+					.keywords(FILTERS));
 
-		String TAGS = "apply autoescape block deprecated do embed extends filter flush for from "
-				+ "if import include macro sandbox set use verbatim with";
-
-		TAGS = TAGS + " " + join(map(split(TAGS, " "), t -> "end" + t), " ");
+		String CUSTOM_TAG_RE = "[a-z_]+";
+		Mode TAG = tagNamed(TAG_NAMES, 2, FILTER, FUNCTIONS, STRING, NUMBER);
+		Mode CUSTOM_TAG = tagNamed(list(CUSTOM_TAG_RE), 1, FILTER, FUNCTIONS, STRING, NUMBER);
 
 		return new Mode()
 			.name("Twig")
@@ -56,23 +175,37 @@ public final class Twig implements LanguageDefinition {
 			.subLanguage("xml")
 			.contains(
 				hljs.COMMENT("\\{#", "#\\}"),
-				new Mode()
-					.className("template-tag")
-					.begin("\\{%")
-					.end("%\\}")
-					.contains(
-						new Mode()
-							.className("name")
-							.begin("\\w+")
-							.keywords(TAGS)
-							.starts(new Mode()
-								.endsWithParent(true)
-								.contains(FILTER, FUNCTIONS)
-								.relevance(0))),
+				TAG,
+				CUSTOM_TAG,
 				new Mode()
 					.className("template-variable")
 					.begin("\\{\\{")
 					.end("\\}\\}")
-					.contains(Mode.SELF, FILTER, FUNCTIONS));
+					.contains(
+						Mode.SELF,
+						FILTER,
+						FUNCTIONS,
+						STRING,
+						NUMBER));
+	}
+
+	private static Mode tagNamed(List<String> tagnames, Integer relevance, Mode FILTER, Mode FUNCTIONS, Mode STRING, Mode NUMBER) {
+		return new Mode()
+			.beginScope(scopes(
+				1, "template-tag",
+				3, "name"))
+			.relevance(or(relevance, 2))
+			.endScope("template-tag")
+			.begin(list(
+				"\\{%",
+				"\\s*",
+				Regex.either(tagnames.toArray(new String[0]))))
+			.end("%\\}")
+			.keywords("in")
+			.contains(
+				FILTER,
+				FUNCTIONS,
+				STRING,
+				NUMBER);
 	}
 }

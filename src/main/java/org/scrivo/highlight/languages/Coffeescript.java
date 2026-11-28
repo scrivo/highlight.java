@@ -141,6 +141,23 @@ public final class Coffeescript implements LanguageDefinition {
 					.keywords(KEYWORDS)
 					.contains(Js.<Mode>concat(list(Mode.SELF), EXPRESSIONS)));
 
+		Mode CLASS_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"class\\s+",
+						JS_IDENT_RE,
+						"\\s+extends\\s+",
+						JS_IDENT_RE)),
+				new Mode()
+					.match(list(
+						"class\\s+",
+						JS_IDENT_RE)))
+			.scope(scopes(
+				2, "title.class",
+				4, "title.class.inherited"))
+			.keywords(KEYWORDS);
+
 		return new Mode()
 			.name("CoffeeScript")
 			.aliases(
@@ -166,18 +183,7 @@ public final class Coffeescript implements LanguageDefinition {
 							.begin(POSSIBLE_PARAMS_RE)
 							.end("[-=]>")
 							.returnBegin(true)
-							.contains(PARAMS)), new Mode()
-					.className("class")
-					.beginKeywords("class")
-					.end("$")
-					.illegal("[:=\"\\[\\]]")
-					.contains(
-						new Mode()
-							.beginKeywords("extends")
-							.endsWithParent(true)
-							.illegal("[:=\"\\[\\]]")
-							.contains(TITLE),
-						TITLE), new Mode()
+							.contains(PARAMS)), CLASS_DEFINITION, new Mode()
 					.begin(JS_IDENT_RE + ":")
 					.end(":")
 					.returnBegin(true)

@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -27,39 +29,133 @@ public final class Monkey implements LanguageDefinition {
 				new Mode()
 					.begin("[$][a-fA-F0-9]+"),
 				hljs.NUMBER_MODE);
+		Mode FUNC_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"(function|method)",
+						"\\s+",
+						hljs.UNDERSCORE_IDENT_RE)))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.function"));
+		Mode CLASS_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"(class|interface|extends|implements)",
+						"\\s+",
+						hljs.UNDERSCORE_IDENT_RE)))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.class"));
+		List<String> BUILT_INS = list(
+			"DebugLog",
+			"DebugStop",
+			"Error",
+			"Print",
+			"ACos",
+			"ACosr",
+			"ASin",
+			"ASinr",
+			"ATan",
+			"ATan2",
+			"ATan2r",
+			"ATanr",
+			"Abs",
+			"Abs",
+			"Ceil",
+			"Clamp",
+			"Clamp",
+			"Cos",
+			"Cosr",
+			"Exp",
+			"Floor",
+			"Log",
+			"Max",
+			"Max",
+			"Min",
+			"Min",
+			"Pow",
+			"Sgn",
+			"Sgn",
+			"Sin",
+			"Sinr",
+			"Sqrt",
+			"Tan",
+			"Tanr",
+			"Seed",
+			"PI",
+			"HALFPI",
+			"TWOPI");
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"null");
+		List<String> KEYWORDS = list(
+			"public",
+			"private",
+			"property",
+			"continue",
+			"exit",
+			"extern",
+			"new",
+			"try",
+			"catch",
+			"eachin",
+			"not",
+			"abstract",
+			"final",
+			"select",
+			"case",
+			"default",
+			"const",
+			"local",
+			"global",
+			"field",
+			"end",
+			"if",
+			"then",
+			"else",
+			"elseif",
+			"endif",
+			"while",
+			"wend",
+			"repeat",
+			"until",
+			"forever",
+			"for",
+			"to",
+			"step",
+			"next",
+			"return",
+			"module",
+			"inline",
+			"throw",
+			"import",
+			// not positive, but these are not literals
+			"and",
+			"or",
+			"shl",
+			"shr",
+			"mod");
 
 		return new Mode()
 			.name("Monkey")
 			.case_insensitive(true)
-			.keywords(map(
-				"keyword", "public private property continue exit extern new try catch "
-						+ "eachin not abstract final select case default const local global field "
-						+ "end if then else elseif endif while wend repeat until forever for "
-						+ "to step next return module inline throw import",
-				"built_in", "DebugLog DebugStop Error Print ACos ACosr ASin ASinr ATan ATan2 ATan2r ATanr Abs Abs Ceil "
-						+ "Clamp Clamp Cos Cosr Exp Floor Log Max Max Min Min Pow Sgn Sgn Sin Sinr Sqrt Tan Tanr Seed PI HALFPI TWOPI",
-				"literal", "true false null and or shl shr mod"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"built_in", BUILT_INS,
+				"literal", LITERALS))
 			.illegal("\\/\\*")
 			.contains(
 				hljs.COMMENT("#rem", "#end"),
 				hljs.COMMENT("'", "$", new Mode()
 						.relevance(0)),
+				FUNC_DEFINITION,
+				CLASS_DEFINITION,
 				new Mode()
-					.className("function")
-					.beginKeywords("function method")
-					.end("[(=:]|$")
-					.illegal("\\n")
-					.contains(hljs.UNDERSCORE_TITLE_MODE),
-				new Mode()
-					.className("class")
-					.beginKeywords("class interface")
-					.end("$")
-					.contains(
-						new Mode()
-							.beginKeywords("extends implements"),
-						hljs.UNDERSCORE_TITLE_MODE),
-				new Mode()
-					.className("built_in")
+					.className("variable.language")
 					.begin("\\b(self|super)\\b"),
 				new Mode()
 					.className("meta")
@@ -67,8 +163,10 @@ public final class Monkey implements LanguageDefinition {
 					.end("$")
 					.keywords(map("keyword", "if else elseif endif end then")),
 				new Mode()
-					.className("meta")
-					.begin("^\\s*strict\\b"),
+					.match(list(
+						"^\\s*",
+						"strict\\b"))
+					.scope(scopes(2, "meta")),
 				new Mode()
 					.beginKeywords("alias")
 					.end("=")

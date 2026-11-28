@@ -163,6 +163,23 @@ public final class Livescript implements LanguageDefinition {
 		Mode SYMBOLS = new Mode()
 			.begin("(#=>|=>|\\|>>|-?->|!->)");
 
+		Mode CLASS_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"class\\s+",
+						JS_IDENT_RE,
+						"\\s+extends\\s+",
+						JS_IDENT_RE)),
+				new Mode()
+					.match(list(
+						"class\\s+",
+						JS_IDENT_RE)))
+			.scope(scopes(
+				2, "title.class",
+				4, "title.class.inherited"))
+			.keywords(KEYWORDS);
+
 		return new Mode()
 			.name("LiveScript")
 			.aliases("ls")
@@ -188,18 +205,7 @@ public final class Livescript implements LanguageDefinition {
 							new Mode()
 								.begin("(" + JS_IDENT_RE + "\\s*(?:=|:=)\\s*)?(\\(.*\\)\\s*)?\\B!?[-~]{1,2}>\\*?")
 								.end("!?[-~]{1,2}>\\*?")),
-					new Mode()
-						.className("class")
-						.beginKeywords("class")
-						.end("$")
-						.illegal("[:=\"\\[\\]]")
-						.contains(
-							new Mode()
-								.beginKeywords("extends")
-								.endsWithParent(true)
-								.illegal("[:=\"\\[\\]]")
-								.contains(TITLE),
-							TITLE),
+					CLASS_DEFINITION,
 					new Mode()
 						.begin(JS_IDENT_RE + ":")
 						.end(":")

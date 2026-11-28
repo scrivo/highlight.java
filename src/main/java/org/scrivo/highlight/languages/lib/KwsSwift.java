@@ -143,7 +143,7 @@ public final class KwsSwift {
 		"right"));
 
 	// Keywords that start with a number sign (#).
-	// #available is handled separately.
+	// #(un)available is handled separately.
 	public static final List<String> numberSignKeywords = List.copyOf(list(
 		"#colorLiteral",
 		"#column",
@@ -265,7 +265,7 @@ public final class KwsSwift {
 		"unknown",
 		"usableFromInline"));
 
-	// Contextual keywords used in @available and #available.
+	// Contextual keywords used in @available and #(un)available.
 	public static final List<String> availabilityKeywords = List.copyOf(list(
 		"iOS",
 		"iOSApplicationExtension",

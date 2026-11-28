@@ -41,7 +41,7 @@ public final class Capnproto implements LanguageDefinition {
 			"with",
 			"from",
 			"fixed");
-		List<String> BUILT_INS = list(
+		List<String> TYPES = list(
 			"Void",
 			"Bool",
 			"Int8",
@@ -63,12 +63,28 @@ public final class Capnproto implements LanguageDefinition {
 		List<String> LITERALS = list(
 			"true",
 			"false");
+		Mode CLASS_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"(struct|enum|interface)",
+						"\\s+",
+						hljs.IDENT_RE)),
+				new Mode()
+					.match(list(
+						"extends",
+						"\\s*\\(",
+						hljs.IDENT_RE,
+						"\\s*\\)")))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.class"));
 		return new Mode()
 			.name("Cap’n Proto")
 			.aliases("capnp")
 			.keywords(objectMap(
 				"keyword", KEYWORDS,
-				"built_in", BUILT_INS,
+				"type", TYPES,
 				"literal", LITERALS))
 			.contains(
 				hljs.QUOTE_STRING_MODE,
@@ -81,25 +97,6 @@ public final class Capnproto implements LanguageDefinition {
 				new Mode()
 					.className("symbol")
 					.begin("@\\d+\\b"),
-				new Mode()
-					.className("class")
-					.beginKeywords("struct enum")
-					.end("\\{")
-					.illegal("\\n")
-					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.starts(new Mode()
-									.endsWithParent(true)
-									.excludeEnd(true)))), // hack: eating everything after the first title
-				new Mode()
-					.className("class")
-					.beginKeywords("interface")
-					.end("\\{")
-					.illegal("\\n")
-					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.starts(new Mode()
-									.endsWithParent(true)
-									.excludeEnd(true))))); // hack: eating everything after the first title
+				CLASS_DEFINITION);
 	}
 }

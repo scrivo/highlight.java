@@ -77,8 +77,8 @@ class HighlightUtilitiesTest {
 		var split = HighlightUtilities.splitCodeIntoArray(this.hl.highlight("php", raw).getValue());
 
 		Assertions.assertEquals(List.of("<span class=\"hljs-comment\">// ✅ ...</span>",
-				"<span class=\"hljs-variable\">$user</span> = <span class=\"hljs-keyword\">new</span> \\<span class=\"hljs-built_in\">stdClass</span>();",
-				"<span class=\"hljs-variable\">$isUserPending</span> = <span class=\"hljs-variable\">$user</span>-&gt;isStatus(<span class=\"hljs-string\">&#x27;pending&#x27;</span>);"),
+				"<span class=\"hljs-variable\">$user</span> = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">\\stdClass</span>();",
+				"<span class=\"hljs-variable\">$isUserPending</span> = <span class=\"hljs-variable\">$user</span>-&gt;<span class=\"hljs-title function_ invoke__\">isStatus</span>(<span class=\"hljs-string\">&#x27;pending&#x27;</span>);"),
 				split);
 	}
 

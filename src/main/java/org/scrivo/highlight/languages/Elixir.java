@@ -218,9 +218,8 @@ public final class Elixir implements LanguageDefinition {
 			NUMBER,
 			new Mode()
 				.className("variable")
-				.begin("(\\$\\W)|((\\$|@@?)(\\w+))"),
-			new Mode()
-				.begin("->"));
+				.begin("(\\$\\W)|((\\$|@@?)(\\w+))"));
+			// -> has been removed, capnproto always uses this grammar construct
 		SUBST.contains = ELIXIR_DEFAULT_CONTAINS;
 
 		return new Mode()
