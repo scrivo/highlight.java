@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Transpiles highlight.js (v10) language definitions into Java classes.
+ * Transpiles highlight.js (v11) language definitions into Java classes.
  *
  * A highlight.js language is a function `function(hljs) { ...; return {...}; }`
  * written in a small subset of JavaScript. This tool translates that subset
@@ -57,14 +57,18 @@ const MODE_PROPS = {
     aliases: 'strings',
     case_insensitive: 'boolean',
     disableAutodetect: 'boolean',
-    className: 'string',
-    begin: 'string',
-    end: 'string',
+    // a scope name, or the scopes of the regexes of a begin or end of several regexes
+    className: 'scope',
+    scope: 'scope',
+    beginScope: 'scope',
+    endScope: 'scope',
+    // a regex, or a list of regexes that match one after the other
+    begin: 'regex',
+    end: 'regex',
+    beforeMatch: 'string',
     beginKeywords: 'string',
     endsWithParent: 'boolean',
     endsParent: 'boolean',
-    endSameAsBegin: 'boolean',
-    lexemes: 'string',
     keywords: 'keywords',
     illegal: 'illegal',
     excludeBegin: 'boolean',
@@ -81,14 +85,15 @@ const MODE_PROPS = {
     'on:end': 'callback',
     supersetOf: 'string',
     classNameAliases: 'map',
-    match: 'string',
+    match: 'regex',
     compilerExtensions: 'extensions',
 };
 
 /** Keys that only occur in modes. */
-const MODE_KEYS = ['begin', 'end', 'className', 'contains', 'variants', 'beginKeywords', 'keywords', 'starts',
-    'relevance', 'illegal', 'endsWithParent', 'returnBegin', 'excludeBegin', 'excludeEnd', 'returnEnd', 'subLanguage',
-    'endsParent', 'skip', 'lexemes', 'case_insensitive', 'aliases', 'name', 'match', 'on:begin', 'on:end'];
+const MODE_KEYS = ['begin', 'end', 'className', 'scope', 'beginScope', 'endScope', 'beforeMatch', 'contains', 'variants',
+    'beginKeywords', 'keywords', 'starts', 'relevance', 'illegal', 'endsWithParent', 'returnBegin', 'excludeBegin',
+    'excludeEnd', 'returnEnd', 'subLanguage', 'endsParent', 'skip', 'case_insensitive', 'aliases', 'name', 'match',
+    'on:begin', 'on:end'];
 
 const JAVA_TYPES = {
     string: 'String',
@@ -108,6 +113,8 @@ const JAVA_TYPES = {
     stringset: 'Set<String>',
     values: 'List<Object>',
     modemap: 'Map<String, Mode>',
+    // a regular expression with its flags, like the pattern of String.replace
+    regexp: 'Js.RegExp',
     extension: 'Mode.CompilerExtension',
     any: 'Object',
 };
@@ -122,6 +129,7 @@ const JSDOC_TYPES = {
     Mode: 'mode',
     'Mode[]': 'modes',
     'string[]': 'strings',
+    RegExp: 'regexp',
 };
 
 /** Setters of mode properties whose names are not Java identifiers. */
@@ -637,6 +645,8 @@ class Emitter {
 
     arrayLiteralType(node) {
         let sawString = false;
+        // spreads of values of an unknown type, like [...keywords.type, ...OTHERS.type] of object maps
+        let sawAny = false;
         // a list of strings and regex literals keeps the regexes as values (JavaScript code may tell them apart)
         const regexes = node.elements.some(function (el) { return el && el.type === 'Literal' && el.regex; });
         const plain = node.elements.some(function (el) { return el && el.type === 'Literal' && typeof el.value === 'string'; });
@@ -645,6 +655,7 @@ class Emitter {
             if (el && el.type === 'SpreadElement') {
                 const t = this.typeOf(el.argument);
                 if (t === 'modes' || t === 'strings' || t === 'values') return t;
+                if (t === 'any') sawAny = true;
                 continue;
             }
             if (el && el.type === 'Literal' && el.value === 'self') {
@@ -657,6 +668,8 @@ class Emitter {
             if (t === 'string') sawString = true;
         }
 
+        if (sawAny && !sawString) return 'values';
+
         return sawString ? 'strings' : (node.elements.length ? 'unknown' : 'empty');
     }
 
@@ -665,6 +678,8 @@ class Emitter {
         if (name === 'undefined') return 'null';
         if (this.imports_.has(name) && !this.lookup(name)) {
             const imp = this.imports_.get(name);
+
+            if (imp.kind === 'hljs') return /_RE$/.test(imp.exportName) ? 'string' : 'mode';
 
             return imp.kind === 'binding' ? imp.type : 'import';
         }
@@ -801,9 +816,11 @@ class Emitter {
         if (prop === 'length') return 'number';
         if (objType === 'mode') {
             const t = MODE_PROPS[prop];
-            if (t === 'keywords') return 'map';
+            // the keywords are strings or lists (since highlight.js 11)
+            if (t === 'keywords') return 'objmap';
             if (t === 'sublanguage') return 'unknown';
-            if (t === 'illegal') return 'any';
+            // a string, or a list or a map
+            if (t === 'illegal' || t === 'scope' || t === 'regex') return 'any';
             if (t) return t;
             // a property that is not known to the highlighter: from the object literal, if there is one
             const literal = this.literalOf(node.object);
@@ -1256,11 +1273,12 @@ class Emitter {
         const pad = INDENT.repeat(indent);
         if (expr.type === 'AssignmentExpression') {
             const left = expr.left;
-            if (left.type === 'MemberExpression' && !left.computed && this.typeOf(left.object) === 'map') {
+            const mapType = left.type === 'MemberExpression' && !left.computed ? this.typeOf(left.object) : null;
+            if (mapType === 'map' || mapType === 'objmap' && expr.operator === '=') {
                 // map.key = value, map.key += value
                 const target = this.emitValue(left.object, indent, null);
                 const key = javaString(left.property.name);
-                let value = this.emitValue(expr.right, indent, 'string');
+                let value = this.emitValue(expr.right, indent, mapType === 'map' ? 'string' : null);
                 if (expr.operator === '+=') {
                     // like JavaScript, a missing value is "undefined"
                     this.use('Js');
@@ -1540,6 +1558,10 @@ class Emitter {
                     if (node.regex.flags && node.regex.flags !== 'g') {
                         throw new TranspileError('Unsupported regex flags ' + node.regex.flags, node);
                     }
+                    if (expected === 'regexp') {
+                        // the flags matter, like the g of the pattern of String.replace
+                        return 'new Js.RegExp(' + javaString(node.regex.pattern) + ', ' + javaString(node.regex.flags) + ')';
+                    }
 
                     return javaString(node.regex.pattern);
                 }
@@ -1551,13 +1573,16 @@ class Emitter {
                 if (node.value === null) return 'null';
                 // `false` where a regex is expected (like `hljs.COMMENT(begin, false)`) means: no regex
                 if (node.value === false && expected === 'string') return 'null';
-                if (typeof node.value === 'number' && !Number.isInteger(node.value)) {
+                if (typeof node.value === 'number' && !Number.isInteger(node.value) && expected !== 'relevance') {
                     throw new TranspileError('Unsupported number ' + node.value, node);
                 }
 
                 return String(node.value);
             case 'Identifier':
                 if (node.name === 'undefined') return 'null';
+                if (!this.lookup(node.name) && this.imports_.has(node.name) && this.imports_.get(node.name).kind === 'hljs') {
+                    return 'hljs.' + this.imports_.get(node.name).exportName;
+                }
                 if (!this.lookup(node.name) && this.imports_.has(node.name) && this.imports_.get(node.name).kind === 'binding') {
                     const imp = this.imports_.get(node.name);
                     this.use(imp.className);
@@ -1696,7 +1721,19 @@ class Emitter {
      * The arguments of a regex helper (concat, either...), all regex sources:
      * spread lists are expanded, regex values are reduced to their source.
      */
-    emitRegexArgs(args, indent) {
+    emitRegexArgs(args, indent, method) {
+        // either(...args, { capture: true }) is Regex.either(true, ...args)
+        let options = [];
+        const last = args[args.length - 1];
+        if (method === 'either' && last && last.type === 'ObjectExpression') {
+            args = args.slice(0, -1);
+            const capture = last.properties.find(function (p) { return p.type === 'Property' && propKey(p) === 'capture'; });
+            if (last.properties.length !== (capture ? 1 : 0) || capture && !(capture.value.type === 'Literal' &&
+                typeof capture.value.value === 'boolean')) {
+                throw new TranspileError('Unsupported options of either', last);
+            }
+            options = capture && capture.value.value ? ['true'] : [];
+        }
         const spread = args.some(function (a) { return a.type === 'SpreadElement'; });
         const parts = args.map((a) => {
             if (a.type === 'SpreadElement') {
@@ -1720,11 +1757,11 @@ class Emitter {
 
             return this.emitValue(a, indent + 1, 'string');
         });
-        if (!spread) return parts;
+        if (!spread) return options.concat(parts);
         this.use('Js');
-        if (args.length === 1) return [parts[0] + '.toArray(new String[0])'];
+        if (args.length === 1) return options.concat([parts[0] + '.toArray(new String[0])']);
 
-        return [call('Js.<String>concat', ['Js.<String>list()'].concat(parts), indent) + '.toArray(new String[0])'];
+        return options.concat([call('Js.<String>concat', ['Js.<String>list()'].concat(parts), indent) + '.toArray(new String[0])']);
     }
 
     /** A template literal, as a string concatenation. */
@@ -1950,8 +1987,38 @@ class Emitter {
 
             return '.' + key + this.emitList(value, items, '(', ')', indent);
         }
+        if (type === 'scope') {
+            // a scope name, or the scopes of the regexes by their number: { 1: "keyword", 3: "title" }
+            if (value.type === 'ObjectExpression') {
+                this.use('Js');
+                const items = value.properties.map((p) => {
+                    this.checkProperty(p);
+                    const number = Number(propKey(p));
+                    if (!Number.isInteger(number)) throw new TranspileError('The keys of scopes are numbers', p);
+
+                    return { node: p, render: (ind) => number + ', ' + this.emitValue(p.value, ind, 'string') };
+                });
+
+                return '.' + key + this.emitList(value, items, '(scopes(', '))', indent);
+            }
+            if (valueType === 'string') return call('.' + key, [this.emitValue(value, indent, 'string')], indent);
+
+            return call('.set', [javaString(key), this.emitValue(value, indent, null)], indent);
+        }
+        if (type === 'regex') {
+            // a regex, or a list of regexes that match one after the other
+            if (value.type === 'ArrayExpression' || valueType === 'strings') {
+                return call('.' + key, [this.emitValue(value, indent, 'strings')], indent);
+            }
+            if (valueType === 'string') return call('.' + key, [this.emitValue(value, indent, 'string')], indent);
+
+            return call('.set', [javaString(key), this.emitValue(value, indent, null)], indent);
+        }
         if (type === 'number' && valueType !== 'number' && valueType !== 'unknown') {
             throw new TranspileError('Expected a number for ' + key, value);
+        }
+        if (key === 'relevance') {
+            return call('.relevance', [this.emitValue(value, indent, 'relevance')], indent);
         }
 
         return call('.' + key, [this.emitValue(value, indent, type)], indent);
@@ -1965,6 +2032,17 @@ class Emitter {
         }
         const elementType = type === 'modes' ? 'mode' : 'string';
         this.use('Js');
+        if (type === 'values' && node.elements.some((el) => el && el.type === 'SpreadElement')) {
+            // [...a, ...b] of lists of values
+            const parts = node.elements.map((el) => {
+                if (el === null) throw new TranspileError('Array holes are not supported', node);
+                if (el.type === 'SpreadElement') return this.emitValue(el.argument, indent + 1, 'values');
+
+                return this.emitValue(el, indent + 1, null);
+            });
+
+            return call('Js.<Object>concat', ['Js.<Object>list()'].concat(parts), indent);
+        }
         if (type === 'values') {
             // strings and regexes
             const items = node.elements.map((el) => {
@@ -2152,7 +2230,7 @@ class Emitter {
             if (MODE_PROPS[prop] === 'keywords' && !raw) {
                 this.use('Js');
 
-                return 'keywordMap(' + target + '.keywords)';
+                return 'keywordObjectMap(' + target + '.keywords)';
             }
 
             return target + '.' + prop;
@@ -2177,7 +2255,7 @@ class Emitter {
             if (imp && imp.kind === 'regexfn') {
                 this.use('Regex');
 
-                return call('Regex.' + imp.exportName, this.emitRegexArgs(args, indent), indent);
+                return call('Regex.' + imp.exportName, this.emitRegexArgs(args, indent, imp.exportName), indent);
             }
             if (this.lookup(callee.name) && this.identifierType(callee.name) === 'predicate') {
                 // a variable holding a function
@@ -2231,7 +2309,7 @@ class Emitter {
             }
             this.use('Regex');
 
-            return call('Regex.' + method, this.emitRegexArgs(args, indent), indent);
+            return call('Regex.' + method, this.emitRegexArgs(args, indent, method), indent);
         }
 
         if (obj.type === 'Literal' && obj.regex && method === 'test') {
@@ -2288,6 +2366,10 @@ class Emitter {
             }
             case 'join':
                 this.use('Js');
+                if (objType === 'any') {
+                    // a list of an object map
+                    return call('join', ['asList(' + self() + ')', this.emitValue(args[0], indent, 'string')], indent);
+                }
 
                 return call('join', [self(), this.emitValue(args[0], indent, 'string')], indent);
             case 'split': {
@@ -2384,8 +2466,15 @@ class Emitter {
                 return call(self() + '.contains', [this.emitValue(args[0], indent, objType === 'strings' ? 'string' : null)], indent);
             case 'replace': {
                 const pattern = args[0];
-                const replacement = this.emitValue(args[1], indent, 'string');
                 this.use('Js');
+                if (this.typeOf(pattern) === 'regexp') {
+                    // a regex with its flags, the replacement can be a function of the match
+                    const replacement = isFunction(args[1]) ? this.emitLambda(args[1], indent, 'string')
+                        : this.emitValue(args[1], indent, 'string');
+
+                    return call('replaceRegex', [self(), this.emitValue(pattern, indent, 'regexp'), replacement], indent);
+                }
+                const replacement = this.emitValue(args[1], indent, 'string');
                 if (pattern.type === 'Literal' && pattern.regex) {
                     if (pattern.regex.flags.replace('g', '')) {
                         throw new TranspileError('Unsupported regex flags ' + pattern.regex.flags, pattern);
@@ -2465,6 +2554,7 @@ function headerDocBlock(comment) {
  * Registers the imports of a module with the emitter.
  *
  * - `import * as regex from '../lib/regex.js'`: the regex helpers, org.scrivo.highlight.Regex;
+ * - `import { IDENT_RE } from '../lib/modes.js'`: the common regexes and modes, of the hljs object;
  * - `import * as X from './lib/name.js'`: a shared module of the languages, see transpileModule;
  * - `import name from './name.js'`: the definition of another language.
  */
@@ -2484,6 +2574,16 @@ function registerImports(ast, emitter, options, languageClass) {
             imp.specifiers.forEach(function (sp) {
                 if (!REGEX_FUNCTIONS.includes(sp.imported.name)) throw new TranspileError('Unknown regex function ' + sp.imported.name, sp);
                 emitter.imports_.set(sp.local.name, { kind: 'regexfn', exportName: sp.imported.name });
+            });
+
+            return;
+        }
+        if (/^(\.\.\/)+lib\/modes$/.test(from) && imp.specifiers.length && imp.specifiers.every(function (sp) {
+            return sp.type === 'ImportSpecifier';
+        })) {
+            // import { IDENT_RE } from '../lib/modes.js': the same as hljs.IDENT_RE
+            imp.specifiers.forEach(function (sp) {
+                emitter.imports_.set(sp.local.name, { kind: 'hljs', exportName: sp.imported.name });
             });
 
             return;

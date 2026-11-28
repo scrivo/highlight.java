@@ -86,7 +86,7 @@ public class Dump {
 				}
 			} else {
 				for (Map.Entry<?, ?> e : ((Map<?, ?>) value).entrySet()) {
-					props.put((String) e.getKey(), e.getValue());
+					props.put(String.valueOf(e.getKey()), e.getValue());
 				}
 			}
 			for (Map.Entry<String, Object> e : props.entrySet()) {
