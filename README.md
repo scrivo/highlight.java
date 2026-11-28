@@ -111,7 +111,7 @@ A language can rename the CSS classes of its modes and keywords with `classNameA
 ## Layout
 
 - `highlight/`: the library (Maven project `org.scrivo:highlight`), with its tests and tools
-- `demo/`: a demo web application, a separate Maven project
+- `highlight/src/main/java/org/scrivo/highlight/demo`: the demos
 
 ## How the port works
 
@@ -126,15 +126,18 @@ The bundled languages in `org.scrivo.highlight.languages` are generated from the
 
 ## Demo
 
-The `demo` directory holds a [Quarkus](https://quarkus.io) application that shows highlight.java at work on a web server: auto-detection of all languages, a comparison with highlight.js in the browser, line numbers and a minimal example. It is a separate Maven project that uses highlight.java from the Maven repository, as any application would, together with the `test-snippets` jar that holds a sample snippet of each language from the tests.
+The package `org.scrivo.highlight.demo` holds a small web application that shows highlight.java at work on a web server: auto-detection of all languages, a comparison with highlight.js in the browser, line numbers and a minimal example. It runs on the HTTP server of the JDK (`com.sun.net.httpserver`), without a framework. The sample snippets come from the auto-detection tests of highlight.js.
 
 ```bash
-(cd highlight && mvn install)    # highlight.java and its test snippets into ~/.m2
-cd demo
-mvn quarkus:dev                  # http://localhost:8080
+cd highlight
+mvn compile exec:java            # http://localhost:8080, another port: -Dexec.args=8081
 ```
 
-The demo is deliberately not below the directory of the library: Quarkus dev mode looks for Maven projects in the parent directories, and would use the library from `highlight/target` instead of the Maven repository.
+There's also a code browser, a separate demo that shows the files of a directory: a listing on the left and the highlighted file on the right. The port is 8080 by default and the directory the one it was started from; nothing above that directory can be reached. It only listens on localhost.
+
+```bash
+mvn compile exec:java -Dexec.mainClass=org.scrivo.highlight.demo.CodeServer -Dexec.args="[port] [directory]"
+```
 
 ## Tests
 

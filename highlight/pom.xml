@@ -42,6 +42,8 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
+		<!-- the demo that exec:java runs, override with -Dexec.mainClass -->
+		<exec.mainClass>org.scrivo.highlight.demo.DemoServer</exec.mainClass>
 	</properties>
 
 	<dependencies>
@@ -65,28 +67,12 @@
 			</plugin>
 			<plugin>
 				<!--
-					Also package the sample snippet of each language from the tests of highlight.js
-					(highlight-<version>-test-snippets.jar), for the demo. Only the snippets: test
-					classes on the class path of an application would be run as its tests.
+					Runs the demo: mvn compile exec:java (port 8080, another port: -Dexec.args=8081).
+					The code browser: mvn compile exec:java -Dexec.mainClass=org.scrivo.highlight.demo.CodeServer -Dexec.args="[port] [directory]"
 				-->
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.4.2</version>
-				<executions>
-					<execution>
-						<id>test-snippets</id>
-						<phase>package</phase>
-						<goals>
-							<goal>jar</goal>
-						</goals>
-						<configuration>
-							<classifier>test-snippets</classifier>
-							<classesDirectory>${project.build.testOutputDirectory}</classesDirectory>
-							<includes>
-								<include>org/scrivo/highlight/detect/**</include>
-							</includes>
-						</configuration>
-					</execution>
-				</executions>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>3.3.0</version>
 			</plugin>
 		</plugins>
 	</build>
@@ -125,6 +111,7 @@
 						<configuration>
 							<!-- the generated language classes have no comments on their members -->
 							<doclint>all,-missing</doclint>
+							<excludePackageNames>org.scrivo.highlight.demo</excludePackageNames>
 						</configuration>
 						<executions>
 							<execution>

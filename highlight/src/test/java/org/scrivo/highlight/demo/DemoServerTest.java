@@ -1,0 +1,111 @@
+package org.scrivo.highlight.demo;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.scrivo.highlight.Highlighter;
+import org.scrivo.highlight.languages.Registry;
+
+class DemoServerTest {
+
+	private static DemoServer server;
+	private static final HttpClient client = HttpClient.newHttpClient();
+
+	@BeforeAll
+	static void start() throws IOException {
+		server = new DemoServer(0);
+		server.start();
+	}
+
+	@AfterAll
+	static void stop() {
+		server.stop();
+	}
+
+	private static HttpResponse<String> get(String path) throws IOException, InterruptedException {
+		return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + path)).build(),
+				HttpResponse.BodyHandlers.ofString());
+	}
+
+	private static String getOk(String path, String contentType) throws IOException, InterruptedException {
+		var response = get(path);
+		assertEquals(200, response.statusCode(), path);
+		var actual = response.headers().firstValue("Content-Type").orElse("");
+		assertTrue(actual.startsWith(contentType), path + ": " + actual);
+		return response.body();
+	}
+
+	private static void assertContains(String body, String... expected) {
+		for (var s : expected) {
+			assertTrue(body.contains(s), () -> "missing: " + s);
+		}
+	}
+
+	@Test
+	void index() throws Exception {
+		assertContains(getOk("/", "text/html"), "highlight.java demo",
+				"supports " + Highlighter.listBundledLanguages().size() + " languages");
+	}
+
+	@Test
+	void detectListsAllLanguages() throws Exception {
+		assertContains(getOk("/detect", "text/html"), "<iframe src=\"/detect/java\"", "value=\"monokai\"");
+	}
+
+	@Test
+	void detection() throws Exception {
+		assertContains(getOk("/detect/java", "text/html"), "Result: Passed", "<span class=\"hljs-keyword\">");
+	}
+
+	@Test
+	void unknownLanguage() throws Exception {
+		assertEquals(404, get("/detect/no-such-language").statusCode());
+		assertEquals(404, get("/snippets/..%2F..%2Fapplication.properties").statusCode());
+		assertEquals(404, get("/nope").statusCode());
+	}
+
+	@Test
+	void compare() throws Exception {
+		assertContains(getOk("/compare", "text/html"), "<td class=\"signal\">xml</td>", "<span class=\"hljs-tag\">",
+				"highlight.js " + Registry.HIGHLIGHT_JS_VERSION + " in your browser");
+	}
+
+	@Test
+	void lineNumbers() throws Exception {
+		assertContains(getOk("/line-numbers", "text/html"), "data-line-number=\"1\"");
+	}
+
+	@Test
+	void exampleShowsItsOwnTemplate() throws Exception {
+		assertContains(getOk("/example", "text/html"), "<code class=\"hljs xml\">", "<span class=\"hljs-tag\">",
+				// the template source is shown, not rendered
+				"{code}");
+	}
+
+	@Test
+	void rawSnippet() throws Exception {
+		getOk("/snippets/java", "text/plain");
+	}
+
+	@Test
+	void stylesheetsAndTheirImages() throws Exception {
+		assertContains(getOk("/styles/default.css", "text/css"), ".hljs");
+		getOk("/styles/school-book.png", "image/png");
+		assertEquals(404, get("/styles/nope.css").statusCode());
+		assertEquals(404, get("/styles/themes.properties").statusCode());
+	}
+
+	@Test
+	void highlightJsForTheComparison() throws Exception {
+		assertContains(getOk("/highlight.pack.js", "text/javascript"), "versionString=\"" + Registry.HIGHLIGHT_JS_VERSION + "\"");
+	}
+}
