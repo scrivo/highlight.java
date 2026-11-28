@@ -79,6 +79,8 @@ public final class KwsSwift {
 		"internal",
 		"in",
 		"is", // operator
+		"isolated", // contextual
+		"nonisolated", // contextual
 		"lazy", // contextual
 		"let",
 		"mutating", // contextual
