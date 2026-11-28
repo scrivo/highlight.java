@@ -3,6 +3,7 @@ package org.scrivo.highlight;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
@@ -71,8 +72,8 @@ class HighlighterTest {
 	void getAliasesForLanguageWhenUsingMainLanguageName() {
 		var hl = new Highlighter();
 
-		Assertions.assertEquals(HighlighterTest.expectedAliases("php"),
-				HighlighterTest.sorted(hl.getAliasesForLanguage("php")));
+		Assertions.assertEquals(HighlighterTest.expectedAliases("javascript"),
+				HighlighterTest.sorted(hl.getAliasesForLanguage("javascript")));
 	}
 
 	@Test
@@ -86,8 +87,8 @@ class HighlighterTest {
 	void getAliasesForLanguageWhenUsingLanguageAlias() {
 		var hl = new Highlighter();
 
-		Assertions.assertEquals(HighlighterTest.expectedAliases("php"),
-				HighlighterTest.sorted(hl.getAliasesForLanguage("php3")));
+		Assertions.assertEquals(HighlighterTest.expectedAliases("javascript"),
+				HighlighterTest.sorted(hl.getAliasesForLanguage("js")));
 	}
 
 	@Test
@@ -312,5 +313,145 @@ class HighlighterTest {
 		} finally {
 			executor.shutdown();
 		}
+	}
+
+	/** A begin of several regexes, with a scope for some of them (test/api/multiClassMatch.js, highlight.js 11.0.0). */
+	private static void registerMultiClassLanguage() {
+		Highlighter.registerLanguage("test",
+				hljs -> new Mode().contains(
+						new Mode().begin(List.of("a", "b", "c")).className(Map.of(1, "a", 3, "c"))
+								.contains(new Mode().match("def").className("def")),
+						new Mode().className("carrot").begin("\\^\\^\\^").end("\\^\\^\\^")
+								.contains(new Mode().begin(List.of("a", "b", "c")).className(Map.of(1, "a", 3, "c"))),
+						new Mode().match(List.of("((func))", "\\(\\)", "{.*}"))
+								.className(Map.of(1, "keyword", 2, "params", 3, "body"))),
+				true);
+	}
+
+	@Test
+	void multiClassMatchSupportsBegin() {
+		HighlighterTest.registerMultiClassLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		var result = hl.highlight("test", "abcdef");
+		Assertions.assertEquals("<span class=\"hljs-a\">a</span>b<span class=\"hljs-c\">c</span>"
+				+ "<span class=\"hljs-def\">def</span>", result.getValue());
+		Assertions.assertEquals(2, result.getRelevance());
+	}
+
+	@Test
+	void multiClassMatchBasicFunctionality() {
+		HighlighterTest.registerMultiClassLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		var result = hl.highlight("test", "func(){ test }");
+		Assertions.assertEquals("<span class=\"hljs-keyword\">func</span><span class=\"hljs-params\">()</span>"
+				+ "<span class=\"hljs-body\">{ test }</span>", result.getValue());
+		Assertions.assertEquals(1, result.getRelevance());
+	}
+
+	@Test
+	void multiClassMatchWorksInsideAClassifiedParentMode() {
+		HighlighterTest.registerMultiClassLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-carrot\">^^^what "
+				+ "<span class=\"hljs-a\">a</span>b<span class=\"hljs-c\">c</span> now^^^</span>",
+				hl.highlight("test", "^^^what abc now^^^").getValue());
+	}
+
+	/** beginScope and endScope (test/parser/beginEndScope.js, highlight.js 11.0.0). */
+	private static void registerBeginEndScopeLanguage() {
+		Highlighter.registerLanguage("test", hljs -> new Mode().contains(
+				new Mode().begin("xyz").end("123").scope("string").beginScope("red").endScope("green"),
+				new Mode().begin("123").end(List.of("a", "((b))", "c", "d"))
+						.endScope(Map.of(1, "apple", 2, "boy", 4, "delta")),
+				new Mode().begin("dumb").end("luck").beginScope("red").endScope("green"),
+				new Mode().begin("abc").beginScope("letters").contains(new Mode().match("def").scope("more"))), true);
+	}
+
+	@Test
+	void endScopeSupportsMultiClass() {
+		HighlighterTest.registerBeginEndScopeLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("123 <span class=\"hljs-apple\">a</span><span class=\"hljs-boy\">b</span>c"
+				+ "<span class=\"hljs-delta\">d</span>", hl.highlight("test", "123 abcd").getValue());
+	}
+
+	@Test
+	void beginAndEndScopeWithAnOuterScope() {
+		HighlighterTest.registerBeginEndScopeLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-string\"><span class=\"hljs-red\">xyz</span> me "
+				+ "<span class=\"hljs-green\">123</span></span>", hl.highlight("test", "xyz me 123").getValue());
+	}
+
+	@Test
+	void textualBeginScopeAndEndScope() {
+		HighlighterTest.registerBeginEndScopeLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-red\">dumb</span> really <span class=\"hljs-green\">luck</span>",
+				hl.highlight("test", "dumb really luck").getValue());
+	}
+
+	@Test
+	void textualBeginScope() {
+		HighlighterTest.registerBeginEndScopeLanguage();
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-letters\">abc</span><span class=\"hljs-more\">def</span>",
+				hl.highlight("test", "abcdef").getValue());
+	}
+
+	/** A keyword counts for relevance 7 times, no more (test/parser/max_keyword_hits.js, highlight.js 11.0.0). */
+	@Test
+	void maxKeywordHits() {
+		Highlighter.registerLanguage("test-language", hljs -> new Mode().keywords("bob suzy|2"), true);
+		var hl = new Highlighter(false);
+
+		Assertions.assertEquals(7, hl.highlight("test-language", "bob bob bob bob bob bob bob bob bob bob bob bob bob")
+				.getRelevance());
+		Assertions.assertEquals(14, hl
+				.highlight("test-language", "suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy suzy")
+				.getRelevance());
+	}
+
+	/**
+	 * A scope with dots becomes several classes, the ones after the first with
+	 * underscores (html_renderer.js, highlight.js 11.0.0).
+	 */
+	@Test
+	void nestedScopes() {
+		Highlighter.registerLanguage("test", hljs -> new Mode().contains(
+				new Mode().match("class").scope("title.class.inherited"), new Mode().match("def").scope("title.function")),
+				true);
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-title class_ inherited__\">class</span> "
+				+ "<span class=\"hljs-title function_\">def</span>", hl.highlight("test", "class def").getValue());
+	}
+
+	/** The span of a sub-language has a language- class (highlight.js 11.0.0). */
+	@Test
+	void subLanguageSpan() {
+		Highlighter.registerLanguage("xml", Registry.LANGUAGES.get("xml").get());
+		Highlighter.registerLanguage("test",
+				hljs -> new Mode().contains(new Mode().begin("\\[").end("\\]").subLanguage("xml")), true);
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"language-xml\">[<span class=\"hljs-tag\">&lt;<span class=\"hljs-name\">a</span>"
+				+ "&gt;</span>]</span>", hl.highlight("test", "[<a>]").getValue());
 	}
 }

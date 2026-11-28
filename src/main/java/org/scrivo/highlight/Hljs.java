@@ -65,7 +65,6 @@ public final class Hljs {
 	public final Mode NUMBER_MODE;
 	public final Mode C_NUMBER_MODE;
 	public final Mode BINARY_NUMBER_MODE;
-	public final Mode CSS_NUMBER_MODE;
 	public final Mode REGEXP_MODE;
 	public final Mode TITLE_MODE;
 	public final Mode UNDERSCORE_TITLE_MODE;
@@ -80,22 +79,18 @@ public final class Hljs {
 		this.languageResolver = languageResolver == null ? name -> null : languageResolver;
 
 		this.BACKSLASH_ESCAPE = new Mode().begin("\\\\[\\s\\S]").relevance(0);
-		this.APOS_STRING_MODE = new Mode().className("string").begin("'").end("'").illegal("\\n")
+		this.APOS_STRING_MODE = new Mode().scope("string").begin("'").end("'").illegal("\\n")
 				.contains(this.BACKSLASH_ESCAPE);
-		this.QUOTE_STRING_MODE = new Mode().className("string").begin("\"").end("\"").illegal("\\n")
+		this.QUOTE_STRING_MODE = new Mode().scope("string").begin("\"").end("\"").illegal("\\n")
 				.contains(this.BACKSLASH_ESCAPE);
 		this.PHRASAL_WORDS_MODE = new Mode().begin(
 				"\\b(a|an|the|are|I'm|isn't|don't|doesn't|won't|but|just|should|pretty|simply|enough|gonna|going|wtf|so|such|will|you|your|they|like|more)\\b");
 		this.C_LINE_COMMENT_MODE = this.COMMENT("//", "$");
 		this.C_BLOCK_COMMENT_MODE = this.COMMENT("/\\*", "\\*/");
 		this.HASH_COMMENT_MODE = this.COMMENT("#", "$");
-		this.NUMBER_MODE = new Mode().className("number").begin(this.NUMBER_RE).relevance(0);
-		this.C_NUMBER_MODE = new Mode().className("number").begin(this.C_NUMBER_RE).relevance(0);
-		this.BINARY_NUMBER_MODE = new Mode().className("number").begin(this.BINARY_NUMBER_RE).relevance(0);
-		this.CSS_NUMBER_MODE = new Mode()
-				.className("number").begin(this.NUMBER_RE + "(" + "%|em|ex|ch|rem" + "|vw|vh|vmin|vmax"
-						+ "|cm|mm|in|pt|pc|px" + "|deg|grad|rad|turn" + "|s|ms" + "|Hz|kHz" + "|dpi|dpcm|dppx" + ")?")
-				.relevance(0);
+		this.NUMBER_MODE = new Mode().scope("number").begin(this.NUMBER_RE).relevance(0);
+		this.C_NUMBER_MODE = new Mode().scope("number").begin(this.C_NUMBER_RE).relevance(0);
+		this.BINARY_NUMBER_MODE = new Mode().scope("number").begin(this.BINARY_NUMBER_RE).relevance(0);
 		this.REGEXP_MODE = new Mode()
 				// this outer rule makes sure we actually have a WHOLE regex and not simply
 				// an expression such as:
@@ -104,11 +99,11 @@ public final class Hljs {
 				//
 				// (which will then blow up when regex's `illegal` sees the newline)
 				.begin("(?=\\/[^/\\n]*\\/)")
-				.contains(new Mode().className("regexp").begin("\\/").end("\\/[gimuy]*").illegal("\\n").contains(
+				.contains(new Mode().scope("regexp").begin("\\/").end("\\/[gimuy]*").illegal("\\n").contains(
 						this.BACKSLASH_ESCAPE,
 						new Mode().begin("\\[").end("\\]").relevance(0).contains(this.BACKSLASH_ESCAPE)));
-		this.TITLE_MODE = new Mode().className("title").begin(this.IDENT_RE).relevance(0);
-		this.UNDERSCORE_TITLE_MODE = new Mode().className("title").begin(this.UNDERSCORE_IDENT_RE).relevance(0);
+		this.TITLE_MODE = new Mode().scope("title").begin(this.IDENT_RE).relevance(0);
+		this.UNDERSCORE_TITLE_MODE = new Mode().scope("title").begin(this.UNDERSCORE_IDENT_RE).relevance(0);
 		this.METHOD_GUARD = new Mode()
 				// excludes method names from keyword processing
 				.begin("\\.\\s*" + this.UNDERSCORE_IDENT_RE).relevance(0);
@@ -145,10 +140,32 @@ public final class Hljs {
 	 * @param inherits properties that override the defaults, may be null
 	 */
 	public Mode COMMENT(String begin, String end, Mode inherits) {
-		var mode = Hljs.merge(new Mode().className("comment").begin(begin).end(end).contains(), inherits);
-		mode.contains.add(this.PHRASAL_WORDS_MODE);
-		mode.contains
-				.add(new Mode().className("doctag").begin("(?:TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):").relevance(0));
+		var mode = Hljs.merge(new Mode().scope("comment").begin(begin).end(end).contains(), inherits);
+		mode.contains.add(new Mode().scope("doctag")
+				// hack to avoid the space from being included. the space is necessary to
+				// match here to prevent the plain text rule below from gobbling up doctags
+				.begin("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)").end("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+				.excludeBegin(true).relevance(0));
+		var englishWord = Regex.either(
+				// list of common 1 and 2 letter words in English
+				"I", "a", "is", "so", "us", "to", "at", "if", "in", "it", "on",
+				// note: this is not an exhaustive list of contractions, just popular ones
+				"[A-Za-z]+['](d|ve|re|ll|t|s|n)", // contractions - can't we'd they're let's, etc
+				"[A-Za-z]+[-][a-z]+", // `no-way`, etc.
+				"[A-Za-z][a-z]{2,}"); // allow capitalized words at beginning of sentences
+		// looking like plain text, more likely to be a comment
+		mode.contains.add(new Mode()
+				// this tries to find sequences of 3 english words in a row (without any
+				// "programming" type syntax) this gives us a strong signal that we've
+				// TRULY found a comment - vs perhaps scanning with the wrong language.
+				// It's possible to find something that LOOKS like the start of the
+				// comment - but then if there is no readable text - good chance it is a
+				// false match and not a comment.
+				//
+				// for a visual example please see:
+				// https://github.com/highlightjs/highlight.js/issues/2827
+				.begin(Regex.concat("[ ]+", // necessary to prevent us gobbling up doctags like /* @author Bob Mcgill */
+						"(", englishWord, "[.]?[:]?([.][ ]|[ ])", "){3}"))); // look for 3 words in a row
 		return mode;
 	}
 
@@ -177,7 +194,7 @@ public final class Hljs {
 		if (binary != null) {
 			opts.begin(Regex.concat(beginShebang, ".*\\b", (String) binary, "\\b.*"));
 		}
-		return Hljs.merge(new Mode().className("meta").begin(beginShebang).end("$").relevance(0).onBegin((m, resp) -> {
+		return Hljs.merge(new Mode().scope("meta").begin(beginShebang).end("$").relevance(0).onBegin((m, resp) -> {
 			if (m.index() != 0) {
 				resp.ignoreMatch();
 			}
@@ -204,21 +221,6 @@ public final class Hljs {
 	 */
 	public Language getLanguage(String name) {
 		return this.languageResolver.apply(name == null ? "" : name.toLowerCase(Locale.ROOT));
-	}
-
-	/**
-	 * @param name a language name or alias
-	 * @throws IllegalStateException when the language is not available
-	 * @deprecated like in highlight.js 10.4.0: use {@link #getLanguage(String)} and
-	 *             handle a missing language
-	 */
-	@Deprecated
-	public Language requireLanguage(String name) {
-		var language = this.getLanguage(name);
-		if (language == null) {
-			throw new IllegalStateException("The '" + name + "' language is required, but not loaded.");
-		}
-		return language;
 	}
 
 }

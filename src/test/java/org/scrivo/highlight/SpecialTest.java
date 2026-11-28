@@ -14,15 +14,6 @@ class SpecialTest {
 	}
 
 	@Test
-	void tabReplace() {
-		var hl = new Highlighter();
-		hl.setTabReplace("    ");
-
-		Assertions.assertEquals(SpecialTest.expected("tabreplace"),
-				hl.highlight("python", SpecialTest.code("tabreplace")).getValue());
-	}
-
-	@Test
 	void languageAlias() {
 		var hl = new Highlighter();
 

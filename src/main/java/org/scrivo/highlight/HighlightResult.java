@@ -33,14 +33,14 @@ package org.scrivo.highlight;
 public final class HighlightResult {
 
 	private final String language;
-	private final int relevance;
+	private final double relevance;
 	private final String value;
 	private final boolean illegal;
 	private final Throwable errorRaised;
 	final Highlighter.Frame top;
 	private HighlightResult secondBest;
 
-	HighlightResult(String language, int relevance, String value, boolean illegal, Throwable errorRaised,
+	HighlightResult(String language, double relevance, String value, boolean illegal, Throwable errorRaised,
 			Highlighter.Frame top) {
 		this.language = language;
 		this.relevance = relevance;
@@ -55,8 +55,8 @@ public final class HighlightResult {
 		return this.language;
 	}
 
-	/** The relevance score. */
-	public int getRelevance() {
+	/** The relevance score, which can be a fraction. */
+	public double getRelevance() {
 		return this.relevance;
 	}
 

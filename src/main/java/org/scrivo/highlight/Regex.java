@@ -52,19 +52,33 @@ public final class Regex {
 		return Regex.concat("(?=", re, ")");
 	}
 
-	/** A group that matches any number of times: {@code (re)*}. */
+	/** A non-capturing group that matches any number of times: {@code (?:re)*}. */
 	public static String anyNumberOfTimes(String re) {
-		return Regex.concat("(", re, ")*");
+		return Regex.concat("(?:", re, ")*");
 	}
 
-	/** An optional group: {@code (re)?}. */
+	/** An optional non-capturing group: {@code (?:re)?}. */
 	public static String optional(String re) {
-		return Regex.concat("(", re, ")?");
+		return Regex.concat("(?:", re, ")?");
 	}
 
-	/** A group that matches any of the alternatives: {@code (a|b|c)}. */
+	/**
+	 * A non-capturing group that matches any of the alternatives:
+	 * {@code (?:a|b|c)}.
+	 */
 	public static String either(String... alternatives) {
-		var sb = new StringBuilder("(");
+		return Regex.either(false, alternatives);
+	}
+
+	/**
+	 * A group that matches any of the alternatives, {@code either(...args,
+	 * {capture})} in highlight.js.
+	 *
+	 * @param capture whether the group is a capturing group: {@code (a|b|c)}
+	 *                instead of {@code (?:a|b|c)}
+	 */
+	public static String either(boolean capture, String... alternatives) {
+		var sb = new StringBuilder(capture ? "(" : "(?:");
 		for (var i = 0; i < alternatives.length; i++) {
 			if (i > 0) {
 				sb.append('|');

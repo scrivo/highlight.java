@@ -33,7 +33,7 @@ class DetectionTest {
 			return DynamicTest.dynamicTest(root.relativize(test).toString(), () -> {
 				var actual = hl.highlightAuto(TestData.read(test));
 				var secondBest = actual.getSecondBest();
-				var message = String.format("Expected language: %s; [1. %s (%d%%); 2. %s (%d%%)]", language,
+				var message = String.format("Expected language: %s; [1. %s (%s); 2. %s (%s)]", language,
 						actual.getLanguage(), actual.getRelevance(), secondBest == null ? "" : secondBest.getLanguage(),
 						secondBest == null ? 0 : secondBest.getRelevance());
 

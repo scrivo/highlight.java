@@ -149,16 +149,6 @@ class LanguageDefinitionTest {
 				hl.highlight("keyword-pattern", "is-a is").getValue());
 	}
 
-	@Test
-	void keywordPatternAndLexemesAreNotAllowedTogether() {
-		Highlighter.registerLanguage("keyword-pattern-lexemes",
-				hljs -> new Mode().lexemes("\\w+").keywords(Js.map("$pattern", "\\w+", "keyword", "a")), true);
-		var hl = new Highlighter(false);
-		hl.disableSafeMode();
-
-		Assertions.assertThrows(IllegalStateException.class, () -> hl.highlight("keyword-pattern-lexemes", "a"));
-	}
-
 	/**
 	 * classNameAliases renames the CSS classes of modes and keywords (highlight.js
 	 * 10.4.0).
@@ -205,6 +195,15 @@ class LanguageDefinitionTest {
 			if (mode.get("word") != null) {
 				// match is already converted into begin when the extensions run
 				mode.begin("\\b" + mode.get("word") + "\\b");
+				mode.scope("keyword");
+				mode.remove("word");
+			}
+		}).contains(new Mode().set("word", "if")), true);
+		// className is turned into scope before the compiler extensions of the language
+		// run (highlight.js 11.0.0), so a className they set has no effect
+		Highlighter.registerLanguage("extensions-classname", hljs -> new Mode().compilerExtensions((mode, parent) -> {
+			if (mode.get("word") != null) {
+				mode.begin("\\b" + mode.get("word") + "\\b");
 				mode.className("keyword");
 				mode.remove("word");
 			}
@@ -214,6 +213,7 @@ class LanguageDefinitionTest {
 
 		Assertions.assertEquals("<span class=\"hljs-keyword\">if</span> iffy",
 				hl.highlight("extensions", "if iffy").getValue());
+		Assertions.assertEquals("if iffy", hl.highlight("extensions-classname", "if iffy").getValue());
 	}
 
 	/** Keywords can be lists, as a whole or per class (highlight.js 10.6.0). */
@@ -233,16 +233,19 @@ class LanguageDefinitionTest {
 	}
 
 	/**
-	 * Keyword relevance can be a fraction, the relevance of the result is rounded
-	 * down (highlight.js 10.6.0).
+	 * Keyword relevance can be a fraction (highlight.js 10.6.0), and so can the
+	 * relevance of a mode and of the result, which is not rounded down anymore
+	 * (highlight.js 11.0.0).
 	 */
 	@Test
 	void fractionalRelevance() {
-		Highlighter.registerLanguage("fractions", hljs -> new Mode().keywords("half|0.5"), true);
+		Highlighter.registerLanguage("fractions", hljs -> new Mode().keywords("half|0.5")
+				.contains(new Mode().className("string").begin("'").end("'").relevance(1.01)), true);
 		var hl = new Highlighter(false);
 
-		Assertions.assertEquals(1, hl.highlight("fractions", "half half half").getRelevance());
+		Assertions.assertEquals(1.5, hl.highlight("fractions", "half half half").getRelevance());
 		Assertions.assertEquals(2, hl.highlight("fractions", "half half half half").getRelevance());
+		Assertions.assertEquals(1.01, hl.highlight("fractions", "'x'").getRelevance());
 	}
 
 	/**
@@ -300,17 +303,22 @@ class LanguageDefinitionTest {
 	void regexHelpers() {
 		Assertions.assertEquals("ab", Regex.concat("a", null, "b"));
 		Assertions.assertEquals("(?=a)", Regex.lookahead("a"));
-		Assertions.assertEquals("(a)*", Regex.anyNumberOfTimes("a"));
-		Assertions.assertEquals("(a)?", Regex.optional("a"));
-		Assertions.assertEquals("(a|b)", Regex.either("a", "b"));
+		// non-capturing groups since highlight.js 11.0.0
+		Assertions.assertEquals("(?:a)*", Regex.anyNumberOfTimes("a"));
+		Assertions.assertEquals("(?:a)?", Regex.optional("a"));
+		Assertions.assertEquals("(?:a|b)", Regex.either("a", "b"));
+		// either(...args, { capture: true })
+		Assertions.assertEquals("(a|b)", Regex.either(true, "a", "b"));
 	}
 
 	@Test
 	void languageCanExtendAnotherLanguage() {
-		// cpp is built on c-like through `getLanguage('c-like').rawDefinition()`
+		// arduino is built on cpp, which it imports
 		var hl = new Highlighter();
 
-		Assertions.assertTrue(hl.highlight("cpp", "int main() {}").getValue().contains("hljs-keyword"));
+		Assertions.assertEquals("<span class=\"hljs-function\"><span class=\"hljs-type\">int</span> "
+				+ "<span class=\"hljs-title\">main</span><span class=\"hljs-params\">()</span> </span>{}",
+				hl.highlight("arduino", "int main() {}").getValue());
 	}
 
 	@Test
@@ -319,10 +327,12 @@ class LanguageDefinitionTest {
 		// VALUE_CONTAINER
 		var hl = new Highlighter();
 
-		Assertions.assertEquals(
-				"{<span class=\"hljs-attr\">&quot;a&quot;</span>: {<span class=\"hljs-attr\">&quot;b&quot;</span>: "
-						+ "[<span class=\"hljs-number\">1</span>]}}",
-				hl.highlight("json", "{\"a\": {\"b\": [1]}}").getValue());
+		Assertions.assertEquals("<span class=\"hljs-punctuation\">{</span><span class=\"hljs-attr\">&quot;a&quot;</span>"
+				+ "<span class=\"hljs-punctuation\">:</span> <span class=\"hljs-punctuation\">{</span>"
+				+ "<span class=\"hljs-attr\">&quot;b&quot;</span><span class=\"hljs-punctuation\">:</span> "
+				+ "<span class=\"hljs-punctuation\">[</span><span class=\"hljs-number\">1</span>"
+				+ "<span class=\"hljs-punctuation\">]</span><span class=\"hljs-punctuation\">}</span>"
+				+ "<span class=\"hljs-punctuation\">}</span>", hl.highlight("json", "{\"a\": {\"b\": [1]}}").getValue());
 	}
 
 	@Test

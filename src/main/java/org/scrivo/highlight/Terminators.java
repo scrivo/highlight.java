@@ -74,7 +74,7 @@ final class Terminators {
 	Terminators(Mode mode, boolean caseInsensitive) {
 		this.caseInsensitive = caseInsensitive;
 		for (Mode term : mode.contains) {
-			this.regexes.add(term.begin);
+			this.regexes.add(Js.source(term.begin));
 			this.rules.add(term);
 		}
 		this.count = this.regexes.size();

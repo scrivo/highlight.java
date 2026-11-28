@@ -46,12 +46,12 @@ import java.util.regex.Pattern;
  * fluent setters of the same names make it convenient to define modes:
  *
  * <pre>
- * new Mode().className("string").begin("'").end("'").contains(hljs.BACKSLASH_ESCAPE);
+ * new Mode().scope("string").begin("'").end("'").contains(hljs.BACKSLASH_ESCAPE);
  * </pre>
  *
- * Regular expressions ({@link #begin}, {@link #end}, {@link #illegal} and
- * {@link #lexemes}) use JavaScript syntax, they are translated when the
- * language is compiled.
+ * Regular expressions ({@link #begin}, {@link #end}, {@link #match},
+ * {@link #illegal} and {@link #beforeMatch}) use JavaScript syntax, they are
+ * translated when the language is compiled.
  * <p>
  * Like in JavaScript, a property can be present with a {@code null} value (e.g.
  * {@code hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().illegal(null))}
@@ -98,21 +98,62 @@ public class Mode {
 
 	// ---- mode properties
 
-	public String className;
+	/**
+	 * The old name of {@link #scope}, which it is turned into when the language is
+	 * compiled.
+	 */
+	public Object className;
+
+	/**
+	 * The scope (CSS class) of the mode: a name like {@code "string"} or
+	 * {@code "title.class"} (several classes, {@code hljs-title class_}), or, for a
+	 * {@link #begin} or {@link #match} of several regexes, a {@code Map} of the
+	 * numbers of the regexes (from 1) to the scopes of what they match (a shorthand
+	 * for {@link #beginScope}).
+	 */
+	public Object scope;
+
+	/**
+	 * The scope of the text matched by {@link #begin}: a name, or a {@code Map} of
+	 * the numbers of the regexes of a begin of several regexes to scopes.
+	 */
+	public Object beginScope;
+
+	/**
+	 * The scope of the text matched by {@link #end}: a name, or a {@code Map} of the
+	 * numbers of the regexes of an end of several regexes to scopes.
+	 */
+	public Object endScope;
 
 	/**
 	 * A regex that matches the mode as a whole, a shorthand for a mode with only a
-	 * {@link #begin}.
+	 * {@link #begin}; a {@code String}, or a {@code List<String>} of regexes that
+	 * match one after the other.
 	 */
-	public String match;
+	public Object match;
 
-	public String begin;
-	public String end;
+	/**
+	 * The regex where the mode begins: a {@code String}, or a {@code List<String>}
+	 * of regexes that match one after the other (each can have its own scope, see
+	 * {@link #beginScope}).
+	 */
+	public Object begin;
+
+	/**
+	 * The regex where the mode ends: a {@code String}, or a {@code List<String>} of
+	 * regexes that match one after the other (each can have its own scope, see
+	 * {@link #endScope}).
+	 */
+	public Object end;
+
+	/**
+	 * A regex that must match before {@link #begin} for the mode to begin, without
+	 * being part of the mode.
+	 */
+	public String beforeMatch;
 	public String beginKeywords;
 	public Boolean endsWithParent;
 	public Boolean endsParent;
-	public Boolean endSameAsBegin;
-	public String lexemes;
 
 	/**
 	 * The keywords: a string of keywords, a {@code List<String>} of keywords, or a
@@ -132,7 +173,8 @@ public class Mode {
 	public List<Mode> contains;
 	public Mode starts;
 	public List<Mode> variants;
-	public Integer relevance;
+	/** The relevance, which can be a fraction (like {@code 1.01}). */
+	public Number relevance;
 
 	/**
 	 * The sub-language: a language name, or a {@code List<String>} of languages to
@@ -188,8 +230,26 @@ public class Mode {
 	Terminators terminators;
 	List<Mode> cachedVariants;
 
-	/** A compiled keyword: its class name and relevance. */
+	/** A compiled keyword: its scope and relevance. */
 	record Keyword(String className, double relevance) {
+	}
+
+	/**
+	 * A compiled {@link #beginScope} or {@link #endScope}, which replaces it when
+	 * the language is compiled, like in highlight.js: a scope for the whole match
+	 * ({@code _wrap}), or the scopes of the groups of the joined regexes
+	 * ({@code _multi}), with the groups that are the regexes themselves
+	 * ({@code _emit}).
+	 */
+	record Scopes(String wrap, Map<Integer, String> names, Set<Integer> emit) {
+		boolean multi() {
+			return this.names != null;
+		}
+	}
+
+	/** The scope when it is a name, null otherwise. */
+	String scopeName() {
+		return this.scope instanceof String s && !s.isEmpty() ? s : null;
 	}
 
 	/** A compiler extension, see {@link #compilerExtensions}. */
@@ -248,13 +308,66 @@ public class Mode {
 		return this;
 	}
 
+	/** Sets the scope by its old name, see {@link #scope(String)}. */
 	public Mode className(String value) {
 		this.className = this.record("className", value);
 		return this;
 	}
 
+	/** Sets the scopes by their old name, see {@link #scope(Map)}. */
+	public Mode className(Map<Integer, String> value) {
+		this.className = this.record("className", value);
+		return this;
+	}
+
+	/** @param value a scope like {@code "string"} or {@code "title.function"} */
+	public Mode scope(String value) {
+		this.scope = this.record("scope", value);
+		return this;
+	}
+
+	/**
+	 * @param value the numbers of the regexes of a {@link #begin} or {@link #match}
+	 *              of several regexes (from 1) mapped to their scopes
+	 */
+	public Mode scope(Map<Integer, String> value) {
+		this.scope = this.record("scope", value);
+		return this;
+	}
+
+	public Mode beginScope(String value) {
+		this.beginScope = this.record("beginScope", value);
+		return this;
+	}
+
+	public Mode beginScope(Map<Integer, String> value) {
+		this.beginScope = this.record("beginScope", value);
+		return this;
+	}
+
+	public Mode endScope(String value) {
+		this.endScope = this.record("endScope", value);
+		return this;
+	}
+
+	public Mode endScope(Map<Integer, String> value) {
+		this.endScope = this.record("endScope", value);
+		return this;
+	}
+
 	public Mode match(String value) {
 		this.match = this.record("match", value);
+		return this;
+	}
+
+	/** @param values regexes that match one after the other */
+	public Mode match(List<String> values) {
+		this.match = this.record("match", values);
+		return this;
+	}
+
+	public Mode beforeMatch(String value) {
+		this.beforeMatch = this.record("beforeMatch", value);
 		return this;
 	}
 
@@ -272,8 +385,20 @@ public class Mode {
 		return this;
 	}
 
+	/** @param values regexes that match one after the other */
+	public Mode begin(List<String> values) {
+		this.begin = this.record("begin", values);
+		return this;
+	}
+
 	public Mode end(String value) {
 		this.end = this.record("end", value);
+		return this;
+	}
+
+	/** @param values regexes that match one after the other */
+	public Mode end(List<String> values) {
+		this.end = this.record("end", values);
 		return this;
 	}
 
@@ -289,16 +414,6 @@ public class Mode {
 
 	public Mode endsParent(Boolean value) {
 		this.endsParent = this.record("endsParent", value);
-		return this;
-	}
-
-	public Mode endSameAsBegin(Boolean value) {
-		this.endSameAsBegin = this.record("endSameAsBegin", value);
-		return this;
-	}
-
-	public Mode lexemes(String value) {
-		this.lexemes = this.record("lexemes", value);
 		return this;
 	}
 
@@ -382,7 +497,8 @@ public class Mode {
 		return this;
 	}
 
-	public Mode relevance(Integer value) {
+	/** @param value the relevance, can be a fraction (like {@code 1.01}) */
+	public Mode relevance(Number value) {
 		this.relevance = this.record("relevance", value);
 		return this;
 	}
@@ -430,16 +546,18 @@ public class Mode {
 		case "disableAutodetect" -> this.disableAutodetect((Boolean) value);
 		case "supersetOf" -> this.supersetOf((String) value);
 		case "classNameAliases" -> this.classNameAliases((Map<String, String>) value);
-		case "className" -> this.className((String) value);
-		case "match" -> this.match((String) value);
+		case "className" -> this.className = this.record(key, Mode.checkScope(key, value));
+		case "scope" -> this.scope = this.record(key, Mode.checkScope(key, value));
+		case "beginScope" -> this.beginScope = this.record(key, Mode.checkScope(key, value));
+		case "endScope" -> this.endScope = this.record(key, Mode.checkScope(key, value));
+		case "match" -> this.match = this.record(key, Mode.checkRegex(key, value));
+		case "beforeMatch" -> this.beforeMatch((String) value);
 		case "compilerExtensions" -> this.compilerExtensions((List<CompilerExtension>) value);
-		case "begin" -> this.begin((String) value);
-		case "end" -> this.end((String) value);
+		case "begin" -> this.begin = this.record(key, Mode.checkRegex(key, value));
+		case "end" -> this.end = this.record(key, Mode.checkRegex(key, value));
 		case "beginKeywords" -> this.beginKeywords((String) value);
 		case "endsWithParent" -> this.endsWithParent((Boolean) value);
 		case "endsParent" -> this.endsParent((Boolean) value);
-		case "endSameAsBegin" -> this.endSameAsBegin((Boolean) value);
-		case "lexemes" -> this.lexemes((String) value);
 		case "keywords" -> this.keywords = this.record(key, Mode.checkKeywords(value));
 		case "illegal" -> this.illegal = this.record(key, Mode.checkIllegal(value));
 		case "excludeBegin" -> this.excludeBegin((Boolean) value);
@@ -449,7 +567,7 @@ public class Mode {
 		case "contains" -> this.contains((List<Mode>) value);
 		case "starts" -> this.starts((Mode) value);
 		case "variants" -> this.variants((List<Mode>) value);
-		case "relevance" -> this.relevance((Integer) value);
+		case "relevance" -> this.relevance((Number) value);
 		case "subLanguage" -> this.subLanguage = this.record(key, Mode.checkSubLanguage(value));
 		case "skip" -> this.skip((Boolean) value);
 		case "on:begin" -> this.onBegin((Callback) value);
@@ -478,15 +596,17 @@ public class Mode {
 		case "supersetOf" -> this.supersetOf;
 		case "classNameAliases" -> this.classNameAliases;
 		case "className" -> this.className;
+		case "scope" -> this.scope;
+		case "beginScope" -> this.beginScope;
+		case "endScope" -> this.endScope;
 		case "match" -> this.match;
+		case "beforeMatch" -> this.beforeMatch;
 		case "compilerExtensions" -> this.compilerExtensions;
 		case "begin" -> this.begin;
 		case "end" -> this.end;
 		case "beginKeywords" -> this.beginKeywords;
 		case "endsWithParent" -> this.endsWithParent;
 		case "endsParent" -> this.endsParent;
-		case "endSameAsBegin" -> this.endSameAsBegin;
-		case "lexemes" -> this.lexemes;
 		case "keywords" -> this.keywords;
 		case "illegal" -> this.illegal;
 		case "excludeBegin" -> this.excludeBegin;
@@ -531,10 +651,10 @@ public class Mode {
 	}
 
 	private static final List<String> PROPERTIES = List.of("name", "aliases", "case_insensitive", "disableAutodetect",
-			"supersetOf", "classNameAliases", "compilerExtensions", "className", "match", "begin", "end",
-			"beginKeywords", "endsWithParent", "endsParent", "endSameAsBegin", "lexemes", "keywords", "illegal",
-			"excludeBegin", "excludeEnd", "returnBegin", "returnEnd", "contains", "starts", "variants", "relevance",
-			"subLanguage", "skip", "on:begin", "on:end");
+			"supersetOf", "classNameAliases", "compilerExtensions", "className", "scope", "beginScope", "endScope",
+			"match", "beforeMatch", "begin", "end", "beginKeywords", "endsWithParent", "endsParent", "keywords",
+			"illegal", "excludeBegin", "excludeEnd", "returnBegin", "returnEnd", "contains", "starts", "variants",
+			"relevance", "subLanguage", "skip", "on:begin", "on:end");
 
 	/**
 	 * Removes a property, like {@code delete mode[key]} in JavaScript: unlike
@@ -569,6 +689,20 @@ public class Mode {
 			this.nulls.remove(key);
 		}
 		return value;
+	}
+
+	private static Object checkScope(String key, Object value) {
+		if (value == null || value instanceof String || value instanceof Map || value instanceof Scopes) {
+			return value;
+		}
+		throw new ClassCastException(key + " must be a String or a Map, got " + value.getClass().getName());
+	}
+
+	private static Object checkRegex(String key, Object value) {
+		if (value == null || value instanceof String || value instanceof List) {
+			return value;
+		}
+		throw new ClassCastException(key + " must be a String or a List, got " + value.getClass().getName());
 	}
 
 	private static Object checkKeywords(Object value) {

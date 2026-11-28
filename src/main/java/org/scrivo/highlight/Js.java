@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -74,6 +75,19 @@ public final class Js {
 		Map<String, Mode> map = new LinkedHashMap<>();
 		for (var i = 0; i + 1 < keysAndValues.length; i += 2) {
 			map.put((String) keysAndValues[i], (Mode) keysAndValues[i + 1]);
+		}
+		return map;
+	}
+
+	/**
+	 * The scopes of the regexes of a begin or end of several regexes, like
+	 * {@code { 1: "keyword", 3: "title" }}: a new mutable map, ordered by number
+	 * like the integer keys of a JavaScript object.
+	 */
+	public static Map<Integer, String> scopes(Object... numbersAndScopes) {
+		Map<Integer, String> map = new TreeMap<>();
+		for (var i = 0; i + 1 < numbersAndScopes.length; i += 2) {
+			map.put((Integer) numbersAndScopes[i], (String) numbersAndScopes[i + 1]);
 		}
 		return map;
 	}
@@ -398,6 +412,33 @@ public final class Js {
 		var m = Pattern.compile(JsRegex.translate(regex)).matcher(s);
 		var quoted = Matcher.quoteReplacement(replacement);
 		return global ? m.replaceAll(quoted) : m.replaceFirst(quoted);
+	}
+
+	/**
+	 * {@code string.replace(regex, replacement)}, with a regular expression of
+	 * which the {@code g} flag tells whether all matches are replaced.
+	 */
+	public static String replaceRegex(String s, RegExp regex, String replacement) {
+		return Js.replaceRegex(s, regex.source(), replacement, regex.flags().contains("g"));
+	}
+
+	/**
+	 * {@code string.replace(regex, fn)}: each match is replaced by the result of
+	 * the function for the matched text; all matches when the regular expression
+	 * has the {@code g} flag, otherwise the first.
+	 */
+	public static String replaceRegex(String s, RegExp regex, Function<String, String> replacement) {
+		var m = Pattern.compile(JsRegex.translate(regex.source())).matcher(s);
+		var sb = new StringBuilder();
+		var global = regex.flags().contains("g");
+		while (m.find()) {
+			m.appendReplacement(sb, Matcher.quoteReplacement(replacement.apply(m.group())));
+			if (!global) {
+				break;
+			}
+		}
+		m.appendTail(sb);
+		return sb.toString();
 	}
 
 	/** {@code a || b}: the first value when it is truthy, the second otherwise. */

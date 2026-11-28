@@ -29,9 +29,12 @@ package org.scrivo.highlight;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
@@ -182,9 +185,12 @@ public final class Language {
 				return;
 			}
 
+			Compiler.scopeClassName(mode);
 			// do this early so compiler extensions generally don't have to worry about
 			// the distinction between match/begin
 			Compiler.compileMatch(mode);
+			Compiler.multiClass(mode);
+			Compiler.beforeMatch(mode);
 
 			for (Mode.CompilerExtension extension : this.extensions) {
 				extension.apply(mode, parent);
@@ -204,49 +210,39 @@ public final class Language {
 
 			mode.compiled = true;
 
-			var keywords = mode.keywords;
-
-			String kwPattern = null;
-			if (keywords instanceof Map<?, ?> map) {
-				// like highlight.js, this removes the pattern from the (possibly shared)
-				// keywords
-				Object pattern = map.remove("$pattern");
-				kwPattern = pattern == null ? null : String.valueOf(pattern);
+			String keywordPattern = null;
+			if (mode.keywords instanceof Map<?, ?> map && Compiler.truthy(map.get("$pattern"))) {
+				// we need a copy because keywords might be compiled multiple times
+				// so we can't go deleting $pattern from the original on the first
+				// pass
+				Map<Object, Object> copy = new LinkedHashMap<>(map);
+				keywordPattern = Js.source(copy.remove("$pattern"));
+				mode.keywords = copy;
+			}
+			if (keywordPattern == null || keywordPattern.isEmpty()) {
+				keywordPattern = "\\w+";
 			}
 
-			if (keywords != null && !"".equals(keywords)) {
-				mode.compiledKeywords = this.compileKeywords(keywords);
+			if (Compiler.truthy(mode.keywords)) {
+				mode.compiledKeywords = this.compileKeywords(mode.keywords);
 			}
 
-			var hasLexemes = mode.lexemes != null && !mode.lexemes.isEmpty();
-			// both are not allowed
-			if (hasLexemes && kwPattern != null && !kwPattern.isEmpty()) {
-				throw new IllegalStateException(
-						"Prefer `keywords.$pattern` to `mode.lexemes`, BOTH are not allowed. (see mode reference)");
-			}
-
-			// `mode.lexemes` was the old standard before we added and now recommend
-			// using `keywords.$pattern` to pass the keyword pattern
-			mode.keywordPatternRe = this
-					.langRe(hasLexemes ? mode.lexemes : kwPattern != null && !kwPattern.isEmpty() ? kwPattern : "\\w+");
+			mode.keywordPatternRe = this.langRe(keywordPattern);
 
 			if (parent != null) {
-				if (mode.begin == null || mode.begin.isEmpty()) {
+				if (!Compiler.truthy(mode.begin)) {
 					mode.begin = "\\B|\\b";
 				}
-				mode.beginRe = this.langRe(mode.begin);
-				if (Mode.is(mode.endSameAsBegin)) {
-					mode.end = mode.begin;
-				}
-				if ((mode.end == null || mode.end.isEmpty()) && !Mode.is(mode.endsWithParent)) {
+				mode.beginRe = this.langRe(Compiler.regex(mode.begin));
+				if (!Compiler.truthy(mode.end) && !Mode.is(mode.endsWithParent)) {
 					mode.end = "\\B|\\b";
 				}
-				if (mode.end != null && !mode.end.isEmpty()) {
-					mode.endRe = this.langRe(mode.end);
+				if (Compiler.truthy(mode.end)) {
+					mode.endRe = this.langRe(Compiler.regex(mode.end));
 				}
-				mode.terminatorEnd = mode.end == null ? "" : mode.end;
+				mode.terminatorEnd = mode.end == null ? "" : Compiler.regex(mode.end);
 				if (Mode.is(mode.endsWithParent) && parent.terminatorEnd != null && !parent.terminatorEnd.isEmpty()) {
-					mode.terminatorEnd += (mode.end != null && !mode.end.isEmpty() ? "|" : "") + parent.terminatorEnd;
+					mode.terminatorEnd += (Compiler.truthy(mode.end) ? "|" : "") + parent.terminatorEnd;
 				}
 			}
 			if (mode.illegal != null && !"".equals(mode.illegal)) {
@@ -270,19 +266,145 @@ public final class Language {
 			mode.terminators = new Terminators(mode, this.caseInsensitive);
 		}
 
+		/** Whether a value is truthy in JavaScript: not null, false or an empty string. */
+		private static boolean truthy(Object value) {
+			return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+		}
+
+		/** A regex of a compiled mode, which is a single regex by now. */
+		private static String regex(Object value) {
+			if (value instanceof List) {
+				throw new IllegalStateException("A list of regexes needs a scope for them (beginScope or endScope)");
+			}
+			return Js.source(value);
+		}
+
+		/** `className` is the old name of `scope` (compiler_extensions.js). */
+		private static void scopeClassName(Mode mode) {
+			if (mode.has("className")) {
+				mode.set("scope", mode.className);
+				mode.remove("className");
+			}
+		}
+
 		/**
 		 * `match` to match a single expression for readability
 		 * (compiler_extensions.js).
 		 */
 		private static void compileMatch(Mode mode) {
-			if (mode.match == null || mode.match.isEmpty()) {
+			if (!Compiler.truthy(mode.match)) {
 				return;
 			}
-			if (mode.begin != null && !mode.begin.isEmpty() || mode.end != null && !mode.end.isEmpty()) {
+			if (Compiler.truthy(mode.begin) || Compiler.truthy(mode.end)) {
 				throw new IllegalStateException("begin & end are not supported with match");
 			}
 			mode.begin = mode.match;
 			mode.remove("match");
+		}
+
+		/**
+		 * Scopes for the parts of a begin or end of several regexes, and for the
+		 * whole match of the begin and end (ext/multi_class.js).
+		 */
+		private static void multiClass(Mode mode) {
+			// this exists only to allow `scope: {}` to be used beside `match:`,
+			// otherwise `beginScope` would be necessary and that would look weird
+			if (mode.scope instanceof Map) {
+				mode.beginScope = mode.scope;
+				mode.remove("scope");
+			}
+
+			if (mode.beginScope instanceof String s) {
+				mode.beginScope = new Mode.Scopes(s, null, null);
+			}
+			if (mode.endScope instanceof String s) {
+				mode.endScope = new Mode.Scopes(s, null, null);
+			}
+
+			if (mode.begin instanceof List<?> regexes) {
+				if (Mode.is(mode.skip) || Mode.is(mode.excludeBegin) || Mode.is(mode.returnBegin)) {
+					throw new IllegalStateException("skip, excludeBegin, returnBegin not compatible with beginScope: {}");
+				}
+				if (mode.beginScope == null) {
+					throw new IllegalStateException("beginScope must be object");
+				}
+				mode.beginScope = Compiler.remapScopeNames(mode.beginScope, regexes);
+				mode.begin = Compiler.joinRegexes(regexes);
+			}
+			if (mode.end instanceof List<?> regexes) {
+				if (Mode.is(mode.skip) || Mode.is(mode.excludeEnd) || Mode.is(mode.returnEnd)) {
+					throw new IllegalStateException("skip, excludeEnd, returnEnd not compatible with endScope: {}");
+				}
+				if (mode.endScope == null) {
+					throw new IllegalStateException("endScope must be object");
+				}
+				mode.endScope = Compiler.remapScopeNames(mode.endScope, regexes);
+				mode.end = Compiler.joinRegexes(regexes);
+			}
+		}
+
+		/**
+		 * Renumbers the scopes of the regexes to the groups of the joined regex: like
+		 * {@code (a)(((b)))(c)}, where the regexes are the groups 1, 2 and 5. Only
+		 * these groups are output.
+		 */
+		private static Mode.Scopes remapScopeNames(Object scopes, List<?> regexes) {
+			Map<Integer, String> positions = new HashMap<>();
+			Set<Integer> emit = new HashSet<>();
+			var offset = 0;
+			for (var i = 1; i <= regexes.size(); i++) {
+				positions.put(i + offset, scopes instanceof Map<?, ?> map ? Compiler.scopeOf(map, i) : null);
+				emit.add(i + offset);
+				offset += JsRegex.countMatchGroups(Js.source(regexes.get(i - 1)));
+			}
+			return new Mode.Scopes(null, positions, emit);
+		}
+
+		/** The scope of a regex by its number, the key can be a number or a string. */
+		private static String scopeOf(Map<?, ?> scopes, int i) {
+			for (Map.Entry<?, ?> e : scopes.entrySet()) {
+				if (String.valueOf(e.getKey()).equals(String.valueOf(i))) {
+					return e.getValue() == null ? null : String.valueOf(e.getValue());
+				}
+			}
+			return null;
+		}
+
+		/** The regexes joined, each in a group, with their backreferences renumbered. */
+		private static String joinRegexes(List<?> regexes) {
+			List<String> sources = new ArrayList<>();
+			for (Object regex : regexes) {
+				sources.add(Js.source(regex));
+			}
+			return Terminators.joinRe(sources, "");
+		}
+
+		/**
+		 * `beforeMatch` acts as a "qualifier" for the match: the full match begin must
+		 * be [beforeMatch][begin] (exts/before_match.js).
+		 */
+		private static void beforeMatch(Mode mode) {
+			if (mode.beforeMatch == null || mode.beforeMatch.isEmpty()) {
+				return;
+			}
+			// starts conflicts with endsParent which we need to make sure the child
+			// rule is not matched multiple times
+			if (mode.starts != null) {
+				throw new IllegalStateException("beforeMatch cannot be used with starts");
+			}
+
+			var originalMode = new Mode();
+			originalMode.assign(mode);
+			for (String key : mode.keys()) {
+				mode.remove(key);
+			}
+
+			mode.keywords = originalMode.keywords;
+			mode.begin = Regex.concat(originalMode.beforeMatch, Regex.lookahead(Compiler.regex(originalMode.begin)));
+			mode.starts = new Mode().relevance(0).contains(originalMode.endsParent(true));
+			mode.relevance = 0;
+
+			originalMode.remove("beforeMatch");
 		}
 
 		/**

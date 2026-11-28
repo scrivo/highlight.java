@@ -71,7 +71,6 @@ public class Highlighter {
 
 	private boolean safeMode = true;
 	private String classPrefix = "hljs-";
-	private String tabReplace;
 	private List<String> autodetectLanguages;
 
 	/**
@@ -278,19 +277,6 @@ public class Highlighter {
 		return this.autodetectLanguages;
 	}
 
-	/** The tab replacement string, null means that tabs are not replaced. */
-	public String getTabReplace() {
-		return this.tabReplace;
-	}
-
-	/**
-	 * Sets the tab replacement string. This defaults to null: no tabs will be
-	 * replaced.
-	 */
-	public void setTabReplace(String tabReplace) {
-		this.tabReplace = tabReplace;
-	}
-
 	/** The prefix of the CSS class names, {@code "hljs-"} by default. */
 	public String getClassPrefix() {
 		return this.classPrefix;
@@ -410,14 +396,13 @@ public class Highlighter {
 	 */
 	private static int compareAutoResults(HighlightResult a, HighlightResult b) {
 		if (a.getRelevance() != b.getRelevance()) {
-			return Integer.compare(b.getRelevance(), a.getRelevance());
+			return Double.compare(b.getRelevance(), a.getRelevance());
 		}
 
 		// always award the tie to the base language
 		// ie if C++ and Arduino are tied, it's more likely to be C++
-		// (highlight.js results for illegal code have no language)
-		var aLanguage = a.isIllegal() ? "" : a.getLanguage();
-		var bLanguage = b.isIllegal() ? "" : b.getLanguage();
+		var aLanguage = a.getLanguage();
+		var bLanguage = b.getLanguage();
 		if (!aLanguage.isEmpty() && !bLanguage.isEmpty()) {
 			var aLang = Highlighter.getLanguage(aLanguage);
 			var bLang = Highlighter.getLanguage(bLanguage);
@@ -456,22 +441,19 @@ public class Highlighter {
 		return sb == null ? value : sb.toString();
 	}
 
-	/**
-	 * An entry of the mode stack: a mode, the mode it is nested in and the end
-	 * pattern for this occurrence of the mode (which differs from the end pattern
-	 * of the mode when it ends with the same text as it began with).
-	 */
+	/** An entry of the mode stack: a mode and the mode it is nested in. */
 	static final class Frame {
 		final Mode mode;
 		final Frame parent;
-		final Pattern endRe;
 
-		Frame(Mode mode, Frame parent, Pattern endRe) {
+		Frame(Mode mode, Frame parent) {
 			this.mode = mode;
 			this.parent = parent;
-			this.endRe = endRe;
 		}
 	}
+
+	/** A keyword counts for relevance this many times, no more. */
+	private static final int MAX_KEYWORD_HITS = 7;
 
 	private static final class IllegalLexemeException extends RuntimeException {
 		private static final long serialVersionUID = 1L;
@@ -490,11 +472,10 @@ public class Highlighter {
 		private final StringBuilder modeBuffer = new StringBuilder();
 		private final Map<String, Frame> continuations = new HashMap<>();
 		private Frame top;
-		/**
-		 * The relevance, which may be a fraction (keyword scores like "1.5"); rounded
-		 * down in the result.
-		 */
+		/** The relevance, which may be a fraction (like keyword scores of "1.5"). */
 		private double relevance;
+		/** How often each keyword was found, it only counts for relevance so often. */
+		private final Map<String, Integer> keywordHits = new HashMap<>();
 		private Match lastMatch;
 		/** The number of matches processed, to detect infinite loops. */
 		private int iterations;
@@ -515,17 +496,17 @@ public class Highlighter {
 		}
 
 		HighlightResult highlight(Frame continuation) {
-			this.top = continuation != null ? continuation : new Frame(this.language.getMode(), null, null);
+			this.top = continuation != null ? continuation : new Frame(this.language.getMode(), null);
 
 			// reopen the spans of the continued modes
-			List<String> classNames = new ArrayList<>();
+			List<String> scopes = new ArrayList<>();
 			for (var current = this.top; current.parent != null; current = current.parent) {
-				if (current.mode.className != null && !current.mode.className.isEmpty()) {
-					classNames.add(0, current.mode.className);
+				if (current.mode.scopeName() != null) {
+					scopes.add(0, current.mode.scopeName());
 				}
 			}
-			for (String className : classNames) {
-				this.result.append(this.buildSpan(className, "", true, false));
+			for (String scope : scopes) {
+				this.result.append(this.openSpan(scope));
 			}
 
 			try {
@@ -577,13 +558,13 @@ public class Highlighter {
 						null);
 
 				for (var current = this.top; current.parent != null; current = current.parent) {
-					if (current.mode.className != null && !current.mode.className.isEmpty()) {
+					if (current.mode.scopeName() != null) {
 						this.result.append(Highlighter.SPAN_END_TAG);
 					}
 				}
 
-				return new HighlightResult(this.language.getId(), (int) Math.floor(this.relevance),
-						this.replaceTabs(this.result.toString()), false, null, this.top);
+				return new HighlightResult(this.language.getId(), this.relevance, this.result.toString(), false, null,
+						this.top);
 			} catch (IllegalLexemeException e) {
 				return new HighlightResult(this.language.getId(), 0, Highlighter.escape(this.codeToHighlight), true,
 						null, null);
@@ -594,10 +575,6 @@ public class Highlighter {
 				}
 				throw e;
 			}
-		}
-
-		private String replaceTabs(String code) {
-			return Highlighter.this.tabReplace != null ? code.replace("\t", Highlighter.this.tabReplace) : code;
 		}
 
 		/**
@@ -619,7 +596,7 @@ public class Highlighter {
 		}
 
 		private Frame endOfMode(Frame frame, Match match) {
-			var matched = this.testRe(frame.endRe != null ? frame.endRe : frame.mode.endRe, match.index());
+			var matched = this.testRe(frame.mode.endRe, match.index());
 
 			if (matched) {
 				if (frame.mode.onEnd != null) {
@@ -661,15 +638,35 @@ public class Highlighter {
 			}
 		}
 
-		private String buildSpan(String className, String insideSpan, boolean leaveOpen, boolean noPrefix) {
-			if (!leaveOpen && insideSpan.isEmpty()) {
-				return "";
+		/**
+		 * The CSS classes of a scope: a scope with dots, like {@code title.class},
+		 * becomes several classes, the ones after the first with underscores:
+		 * {@code hljs-title class_} (expandScopeName in highlight.js).
+		 */
+		private String classes(String scope) {
+			var prefix = Highlighter.this.classPrefix;
+			if (scope.indexOf('.') < 0) {
+				return prefix + scope;
 			}
-			if (className == null || className.isEmpty()) {
-				return insideSpan;
+			var pieces = scope.split("\\.", -1);
+			var sb = new StringBuilder(prefix).append(pieces[0]);
+			for (var i = 1; i < pieces.length; i++) {
+				sb.append(' ').append(pieces[i]).append("_".repeat(i));
 			}
-			return "<span class=\"" + (noPrefix ? "" : Highlighter.this.classPrefix) + className + "\">" + insideSpan
-					+ (leaveOpen ? "" : Highlighter.SPAN_END_TAG);
+			return sb.toString();
+		}
+
+		/** The start of the span of a scope. */
+		private String openSpan(String scope) {
+			return "<span class=\"" + this.classes(scope) + "\">";
+		}
+
+		/** Escaped text in the span of a scope, nothing for empty text (addKeyword in highlight.js). */
+		private void addKeyword(String text, String scope) {
+			if (text.isEmpty()) {
+				return;
+			}
+			this.result.append(this.openSpan(scope)).append(Highlighter.escape(text)).append(Highlighter.SPAN_END_TAG);
 		}
 
 		private void processKeywords() {
@@ -688,14 +685,16 @@ public class Highlighter {
 				var lexeme = m.group();
 				var keyword = mode.compiledKeywords.get(caseInsensitive ? lexeme.toLowerCase(Locale.ROOT) : lexeme);
 				if (keyword != null) {
-					this.relevance += keyword.relevance();
+					var word = caseInsensitive ? lexeme.toLowerCase(Locale.ROOT) : lexeme;
+					if (this.keywordHits.merge(word, 1, Integer::sum) <= Highlighter.MAX_KEYWORD_HITS) {
+						this.relevance += keyword.relevance();
+					}
 					if (keyword.className().startsWith("_")) {
 						// _ implied for relevance only, do not highlight
 						// by applying a class name
 						this.result.append(Highlighter.escape(lexeme));
 					} else {
-						this.result.append(this.buildSpan(this.language.classNameAlias(keyword.className()),
-								Highlighter.escape(lexeme), false, false));
+						this.addKeyword(lexeme, this.language.classNameAlias(keyword.className()));
 					}
 				} else {
 					this.result.append(Highlighter.escape(lexeme));
@@ -737,11 +736,17 @@ public class Highlighter {
 			// allows XML everywhere and makes every XML snippet to have a much larger
 			// Markdown
 			// score.
-			if (mode.relevance != null && mode.relevance > 0) {
+			if (mode.relevance != null && mode.relevance.doubleValue() > 0) {
 				this.relevance += res.getRelevance();
 			}
 
-			this.result.append(this.buildSpan(res.getLanguage(), res.getValue(), false, true));
+			// the span of a sub-language has the class language-<name>
+			if (res.getLanguage().isEmpty()) {
+				this.result.append(res.getValue());
+			} else if (!res.getValue().isEmpty()) {
+				this.result.append("<span class=\"language-").append(res.getLanguage()).append("\">")
+						.append(res.getValue()).append(Highlighter.SPAN_END_TAG);
+			}
 		}
 
 		private void processBuffer() {
@@ -753,11 +758,45 @@ public class Highlighter {
 			this.modeBuffer.setLength(0);
 		}
 
-		private void startNewMode(Mode mode, Pattern endRe) {
-			if (mode.className != null && !mode.className.isEmpty()) {
-				this.result.append(this.buildSpan(this.language.classNameAlias(mode.className), "", true, false));
+		/**
+		 * Outputs the groups of a match of several regexes in their scopes; the groups
+		 * without a scope are highlighted with the keywords of the current mode.
+		 */
+		private void emitMultiClass(Mode.Scopes scopes, Match match) {
+			for (var i = 1; match.group(i) != null; i++) {
+				if (!scopes.emit().contains(i)) {
+					continue;
+				}
+				var scope = this.language.classNameAlias(scopes.names().get(i));
+				var text = match.group(i);
+				if (scope != null && !scope.isEmpty()) {
+					this.addKeyword(text, scope);
+				} else {
+					this.modeBuffer.setLength(0);
+					this.modeBuffer.append(text);
+					this.processKeywords();
+					this.modeBuffer.setLength(0);
+				}
 			}
-			this.top = new Frame(mode, this.top, endRe);
+		}
+
+		private void startNewMode(Mode mode, Match match) {
+			var scope = mode.scopeName();
+			if (scope != null) {
+				this.result.append(this.openSpan(this.language.classNameAlias(scope)));
+			}
+			if (mode.beginScope instanceof Mode.Scopes beginScope) {
+				if (beginScope.wrap() != null && !beginScope.wrap().isEmpty()) {
+					// beginScope just wraps the begin match itself in a scope
+					this.addKeyword(this.modeBuffer.toString(), this.language.classNameAlias(beginScope.wrap()));
+					this.modeBuffer.setLength(0);
+				} else if (beginScope.multi()) {
+					// at this point modeBuffer should just be the match
+					this.emitMultiClass(beginScope, match);
+					this.modeBuffer.setLength(0);
+				}
+			}
+			this.top = new Frame(mode, this.top);
 		}
 
 		private int doBeginMatch(Match match) {
@@ -776,11 +815,6 @@ public class Highlighter {
 				}
 			}
 
-			Pattern endRe = null;
-			if (Mode.is(newMode.endSameAsBegin)) {
-				endRe = Pattern.compile(Pattern.quote(lexeme));
-			}
-
 			if (Mode.is(newMode.skip)) {
 				this.modeBuffer.append(lexeme);
 			} else {
@@ -793,7 +827,7 @@ public class Highlighter {
 					this.modeBuffer.append(lexeme);
 				}
 			}
-			this.startNewMode(newMode, endRe);
+			this.startNewMode(newMode, match);
 
 			return Mode.is(newMode.returnBegin) ? 0 : lexeme.length();
 		}
@@ -806,7 +840,14 @@ public class Highlighter {
 			}
 
 			var origin = this.top.mode;
-			if (Mode.is(origin.skip)) {
+			var endScope = origin.endScope instanceof Mode.Scopes scopes ? scopes : null;
+			if (endScope != null && endScope.wrap() != null && !endScope.wrap().isEmpty()) {
+				this.processBuffer();
+				this.addKeyword(lexeme, endScope.wrap());
+			} else if (endScope != null && endScope.multi()) {
+				this.processBuffer();
+				this.emitMultiClass(endScope, match);
+			} else if (Mode.is(origin.skip)) {
 				this.modeBuffer.append(lexeme);
 			} else {
 				if (!Mode.is(origin.returnEnd) && !Mode.is(origin.excludeEnd)) {
@@ -819,17 +860,17 @@ public class Highlighter {
 			}
 
 			do {
-				if (this.top.mode.className != null && !this.top.mode.className.isEmpty()) {
+				if (this.top.mode.scopeName() != null) {
 					this.result.append(Highlighter.SPAN_END_TAG);
 				}
 				if (!Mode.is(this.top.mode.skip) && this.top.mode.subLanguage == null) {
-					this.relevance += this.top.mode.relevance;
+					this.relevance += this.top.mode.relevance.doubleValue();
 				}
 				this.top = this.top.parent;
 			} while (this.top != endMode.parent);
 
 			if (endMode.mode.starts != null) {
-				this.startNewMode(endMode.mode.starts, Mode.is(endMode.mode.endSameAsBegin) ? endMode.endRe : null);
+				this.startNewMode(endMode.mode.starts, match);
 			}
 
 			return Mode.is(origin.returnEnd) ? 0 : lexeme.length();
@@ -866,8 +907,8 @@ public class Highlighter {
 				return this.doBeginMatch(match);
 			} else if (Terminators.ILLEGAL.equals(match.type) && !this.ignoreIllegals) {
 				// illegal match, we do not continue processing
-				var className = this.top.mode.className != null ? this.top.mode.className : "<unnamed>";
-				throw new IllegalLexemeException("Illegal lexeme \"" + lexeme + "\" for mode \"" + className + "\"");
+				var scope = this.top.mode.scope != null ? String.valueOf(this.top.mode.scope) : "<unnamed>";
+				throw new IllegalLexemeException("Illegal lexeme \"" + lexeme + "\" for mode \"" + scope + "\"");
 			} else if (Terminators.END.equals(match.type)) {
 				var processed = this.doEndMatch(match);
 				if (processed != null) {
@@ -891,18 +932,9 @@ public class Highlighter {
 				throw new IllegalStateException("potential infinite loop, way more iterations than matches");
 			}
 
-			// Why might be find ourselves here? Only one occasion now. An end match that
-			// was
-			// triggered but could not be completed. When might this happen? When an
-			// `endSameasBegin`
-			// rule sets the end rule to a specific match. Since the overall mode
-			// termination rule that's
-			// being used to scan the text isn't recompiled that means that any match that
-			// LOOKS like
-			// the end (but is not, because it is not an exact match to the beginning) will
-			// end up here. A definite end match, but when `doEndMatch` tries to "reapply"
-			// the end rule and fails to match, we wind up here, and just silently ignore
-			// the end.
+			// Why might be find ourselves here? A potential end match that was
+			// triggered but could not be completed. IE, `doEndMatch` returned NO_MATCH.
+			// (this could be because a callback requests the match be ignored, etc)
 			//
 			// This causes no real harm other than stopping a few times too many.
 
