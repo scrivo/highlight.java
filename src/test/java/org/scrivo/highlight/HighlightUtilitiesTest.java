@@ -17,9 +17,11 @@ class HighlightUtilitiesTest {
 
 		Assertions.assertFalse(results.isEmpty());
 		Assertions.assertTrue(results.contains("default"));
+		// the themes in a folder are named after their path, like in highlight.js (11.0.0)
+		Assertions.assertTrue(results.contains("base16/monokai"));
 		for (String result : results) {
-			Assertions.assertFalse(result.contains("/"));
-			Assertions.assertFalse(result.contains(".css"));
+			Assertions.assertTrue(result.matches("(base16/)?[\\w.-]+"), result);
+			Assertions.assertFalse(result.endsWith(".css"));
 			HighlightUtilities.getStyleSheetUrl(result);
 		}
 	}
@@ -85,8 +87,8 @@ class HighlightUtilitiesTest {
 		var split = HighlightUtilities.splitCodeIntoArray(this.hl.highlight("java", raw).getValue());
 
 		Assertions.assertEquals(List.of(
-				"<span class=\"hljs-function\"><span class=\"hljs-keyword\">public</span> <span class=\"hljs-title\">QuoteEntity</span><span class=\"hljs-params\">(</span></span>",
-				"<span class=\"hljs-function\"><span class=\"hljs-params\">)</span></span>"), split);
+				"<span class=\"hljs-keyword\">public</span> <span class=\"hljs-title function_\">QuoteEntity</span><span class=\"hljs-params\">(</span>",
+				"<span class=\"hljs-params\">)</span>"), split);
 	}
 
 	@Test
