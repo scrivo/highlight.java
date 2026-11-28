@@ -46,7 +46,7 @@ const RESERVED_NAMES = new Set(['Mode', 'Hljs', 'LanguageDefinition', 'Language'
     'String', 'Object', 'Integer', 'Boolean', 'define', 'Regex', 'Predicate']);
 
 /** The functions of highlight.js' lib/regex.js, provided by org.scrivo.highlight.Regex. */
-const REGEX_FUNCTIONS = ['concat', 'lookahead', 'anyNumberOfTimes', 'optional', 'either'];
+const REGEX_FUNCTIONS = ['concat', 'lookahead', 'anyNumberOfTimes', 'optional', 'either', 'escape'];
 
 /** The functions of the hljs object that create modes. */
 const HLJS_MODE_FUNCTIONS = ['COMMENT', 'inherit', 'SHEBANG', 'END_SAME_AS_BEGIN'];
@@ -760,8 +760,9 @@ class Emitter {
     objectVarType(name, init, scope) {
         const info = scope.info;
         if (this.isModeMap(init)) return 'modemap';
-        let isMode = info.modeUse.has(name);
-        if (!isMode && !info.keywordUse.has(name)) {
+        // keywords may be inherited too, like `hljs.inherit(KEYWORDS, {...})` (fsharp since 11.4.0)
+        let isMode = info.modeUse.has(name) && !info.keywordUse.has(name);
+        if (!isMode) {
             // objects that look like modes are modes even when only read from
             const keys = init.properties.map(propKey);
             isMode = keys.length === 0 || keys.some(function (k) { return MODE_KEYS.includes(k); });
@@ -865,6 +866,12 @@ class Emitter {
 
                 return { name: imp.className + '.' + node.property.name, returnType: fnInfo };
             }
+            if (imp.kind === 'regex' && REGEX_FUNCTIONS.includes(node.property.name)) {
+                // like `list.map(regex.escape)` (fsharp since 11.4.0)
+                this.use('Regex');
+
+                return { name: 'Regex.' + node.property.name, returnType: 'string' };
+            }
         }
 
         return null;
@@ -898,6 +905,9 @@ class Emitter {
             const method = callee.property.name;
             const objType = this.typeOf(callee.object);
             if (objType === 'hljs') {
+                if (method === 'inherit' && node.arguments.length && ['map', 'objmap'].includes(this.typeOf(node.arguments[0]))) {
+                    return 'objmap';
+                }
                 if (HLJS_MODE_FUNCTIONS.includes(method)) return 'mode';
                 if (method === 'getLanguage' || method === 'requireLanguage') return 'lang';
             }
@@ -913,6 +923,7 @@ class Emitter {
                 return this.typeOf(node.arguments[0]);
             }
             if (callee.object.type === 'Identifier' && callee.object.name === 'Object' && method === 'keys') return 'strings';
+            if (callee.object.type === 'Identifier' && callee.object.name === 'Array' && method === 'from') return 'strings';
             if (method === 'filter') return objType;
             if (method === 'includes') return 'boolean';
             if (method === 'rawDefinition') return 'mode';
@@ -945,7 +956,7 @@ class Emitter {
             if (method === 'has' && objType === 'stringset') return 'boolean';
             if (method === 'slice') return objType === 'string' ? 'string' : objType;
             if (method === 'reverse') return objType;
-            if (['join', 'trim', 'replace', 'toString', 'substr'].includes(method)) return 'string';
+            if (['join', 'trim', 'replace', 'toString', 'substr', 'toLowerCase', 'toUpperCase'].includes(method)) return 'string';
         }
         if (callee.type === 'Identifier') {
             const imp = !this.lookup(callee.name) && this.imports_.get(callee.name);
@@ -2290,6 +2301,12 @@ class Emitter {
         const objType = this.typeOf(obj);
 
         if (objType === 'hljs') {
+            if (method === 'inherit' && ['map', 'objmap'].includes(this.typeOf(args[0]))) {
+                // inherited keywords: a copy of the map with the properties of the others
+                this.use('Js');
+
+                return call('inheritMap', args.map((a) => this.emitValue(a, indent + 1, 'objmap')), indent);
+            }
             if (method === 'inherit') {
                 return call('hljs.inherit', args.map((a) => this.emitValue(a, indent + 1, 'mode')), indent);
             }
@@ -2333,6 +2350,14 @@ class Emitter {
             this.use('Js');
 
             return call('Js.test', [javaString(obj.regex.pattern), this.emitValue(args[0], indent, null)], indent);
+        }
+        if (obj.type === 'Identifier' && obj.name === 'Array' && method === 'from') {
+            if (args.length !== 1 || this.typeOf(args[0]) !== 'string') {
+                throw new TranspileError('Array.from is only supported on strings', node);
+            }
+            this.use('Js');
+
+            return call('arrayFrom', [this.emitValue(args[0], indent, 'string')], indent);
         }
         if (obj.type === 'Identifier' && obj.name === 'Object' && method === 'keys') {
             if (this.typeOf(args[0]) !== 'mode') throw new TranspileError('Object.keys is only supported on modes', node);
@@ -2400,6 +2425,12 @@ class Emitter {
             }
             case 'trim':
                 return self() + '.trim()';
+            case 'toLowerCase':
+            case 'toUpperCase':
+                if (objType !== 'string') throw new TranspileError('Unsupported ' + method, node);
+                this.use('Js');
+
+                return call(method, [self()], indent);
             case 'toString':
                 if (objType !== 'string') throw new TranspileError('Unsupported toString', node);
 
