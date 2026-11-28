@@ -147,7 +147,7 @@ public final class Routeros implements LanguageDefinition {
 					.returnBegin(true)
 					.contains(
 						new Mode()
-							.className("builtin-name") // 'function',
+							.className("built_in") // 'function',
 							.begin("\\w+")),
 				new Mode()
 					.className("built_in")

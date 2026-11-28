@@ -33,7 +33,7 @@ public final class Scheme implements LanguageDefinition {
 		String SCHEME_COMPLEX_NUMBER_RE = SCHEME_SIMPLE_NUMBER_RE + "[+\\-]" + SCHEME_SIMPLE_NUMBER_RE + "i";
 		Map<String, String> KEYWORDS = map(
 			"$pattern", SCHEME_IDENT_RE,
-			"builtin-name", "case-lambda call/cc class define-class exit-handler field import "
+			"built_in", "case-lambda call/cc class define-class exit-handler field import "
 					+ "inherit init-field interface let*-values let-values let/ec mixin "
 					+ "opt-lambda override protect provide public rename require "
 					+ "require-for-syntax syntax syntax-case syntax-error unit/sig unless "

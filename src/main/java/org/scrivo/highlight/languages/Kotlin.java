@@ -93,7 +93,7 @@ public final class Kotlin implements LanguageDefinition {
 					.end("\\)")
 					.contains(
 						hljs.inherit(STRING, new Mode()
-								.className("meta-string"))));
+								.className("string"))));
 
 		// https://kotlinlang.org/docs/reference/whatsnew11.html#underscores-in-numeric-literals
 		// According to the doc above, the number mode of kotlin is the same as java 8,

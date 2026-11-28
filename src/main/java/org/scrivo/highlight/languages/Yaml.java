@@ -38,22 +38,38 @@ public final class Yaml implements LanguageDefinition {
 		Mode KEY = new Mode()
 			.className("attr")
 			.variants(
-				new Mode().begin("\\w[\\w :\\/.-]*:(?=[ \t]|$)"),
-				new Mode().begin("\"\\w[\\w :\\/.-]*\":(?=[ \t]|$)"), // double quoted keys
-				new Mode().begin("'\\w[\\w :\\/.-]*':(?=[ \t]|$)")); // single quoted keys
+				new Mode()
+					.begin("\\w[\\w :\\/.-]*:(?=[ \t]|$)"),
+				new Mode()
+					// double quoted keys
+					.begin("\"\\w[\\w :\\/.-]*\":(?=[ \t]|$)"),
+				new Mode()
+					// single quoted keys
+					.begin("'\\w[\\w :\\/.-]*':(?=[ \t]|$)"));
 
 		Mode TEMPLATE_VARIABLES = new Mode()
 			.className("template-variable")
 			.variants(
-				new Mode().begin("\\{\\{").end("\\}\\}"), // jinja templates Ansible
-				new Mode().begin("%\\{").end("\\}")); // Ruby i18n
+				new Mode()
+					// jinja templates Ansible
+					.begin("\\{\\{")
+					.end("\\}\\}"),
+				new Mode()
+					// Ruby i18n
+					.begin("%\\{")
+					.end("\\}"));
 		Mode STRING = new Mode()
 			.className("string")
 			.relevance(0)
 			.variants(
-				new Mode().begin("'").end("'"),
-				new Mode().begin("\"").end("\""),
-				new Mode().begin("\\S+"))
+				new Mode()
+					.begin("'")
+					.end("'"),
+				new Mode()
+					.begin("\"")
+					.end("\""),
+				new Mode()
+					.begin("\\S+"))
 			.contains(
 				hljs.BACKSLASH_ESCAPE,
 				TEMPLATE_VARIABLES);
@@ -62,9 +78,14 @@ public final class Yaml implements LanguageDefinition {
 		// brackets, or commas
 		Mode CONTAINER_STRING = hljs.inherit(STRING, new Mode()
 				.variants(
-					new Mode().begin("'").end("'"),
-					new Mode().begin("\"").end("\""),
-					new Mode().begin("[^\\s,{}[\\]]+")));
+					new Mode()
+						.begin("'")
+						.end("'"),
+					new Mode()
+						.begin("\"")
+						.end("\""),
+					new Mode()
+						.begin("[^\\s,{}[\\]]+")));
 
 		String DATE_RE = "[0-9]{4}(-[0-9][0-9]){0,2}";
 		String TIME_RE = "([Tt \\t][0-9][0-9]?(:[0-9][0-9]){2})?";

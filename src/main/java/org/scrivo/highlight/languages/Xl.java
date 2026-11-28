@@ -4,9 +4,11 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
 import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
@@ -22,24 +24,139 @@ public final class Xl implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String BUILTIN_MODULES = "ObjectLoader Animate MovieCredits Slides Filters Shading Materials LensFlare Mapping VLCAudioVideo "
-				+ "StereoDecoder PointCloud NetworkAccess RemoteControl RegExp ChromaKey Snowfall NodeJS Speech Charts";
-
-		Map<String, String> XL_KEYWORDS = map(
+		List<String> KWS = list(
+			"if",
+			"then",
+			"else",
+			"do",
+			"while",
+			"until",
+			"for",
+			"loop",
+			"import",
+			"with",
+			"is",
+			"as",
+			"where",
+			"when",
+			"by",
+			"data",
+			"constant",
+			"integer",
+			"real",
+			"text",
+			"name",
+			"boolean",
+			"symbol",
+			"infix",
+			"prefix",
+			"postfix",
+			"block",
+			"tree");
+		List<String> BUILT_INS = list(
+			"in",
+			"mod",
+			"rem",
+			"and",
+			"or",
+			"xor",
+			"not",
+			"abs",
+			"sign",
+			"floor",
+			"ceil",
+			"sqrt",
+			"sin",
+			"cos",
+			"tan",
+			"asin",
+			"acos",
+			"atan",
+			"exp",
+			"expm1",
+			"log",
+			"log2",
+			"log10",
+			"log1p",
+			"pi",
+			"at",
+			"text_length",
+			"text_range",
+			"text_find",
+			"text_replace",
+			"contains",
+			"page",
+			"slide",
+			"basic_slide",
+			"title_slide",
+			"title",
+			"subtitle",
+			"fade_in",
+			"fade_out",
+			"fade_at",
+			"clear_color",
+			"color",
+			"line_color",
+			"line_width",
+			"texture_wrap",
+			"texture_transform",
+			"texture",
+			"scale_?x",
+			"scale_?y",
+			"scale_?z?",
+			"translate_?x",
+			"translate_?y",
+			"translate_?z?",
+			"rotate_?x",
+			"rotate_?y",
+			"rotate_?z?",
+			"rectangle",
+			"circle",
+			"ellipse",
+			"sphere",
+			"path",
+			"line_to",
+			"move_to",
+			"quad_to",
+			"curve_to",
+			"theme",
+			"background",
+			"contents",
+			"locally",
+			"time",
+			"mouse_?x",
+			"mouse_?y",
+			"mouse_buttons");
+		List<String> BUILTIN_MODULES = list(
+			"ObjectLoader",
+			"Animate",
+			"MovieCredits",
+			"Slides",
+			"Filters",
+			"Shading",
+			"Materials",
+			"LensFlare",
+			"Mapping",
+			"VLCAudioVideo",
+			"StereoDecoder",
+			"PointCloud",
+			"NetworkAccess",
+			"RemoteControl",
+			"RegExp",
+			"ChromaKey",
+			"Snowfall",
+			"NodeJS",
+			"Speech",
+			"Charts");
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"nil");
+		Map<String, Object> KEYWORDS = objectMap(
 			"$pattern", "[a-zA-Z][a-zA-Z0-9_?]*",
-			"keyword", "if then else do while until for loop import with is as where when by data constant "
-					+ "integer real text name boolean symbol infix prefix postfix block tree",
-			"literal", "true false nil",
-			"built_in", "in mod rem and or xor not abs sign floor ceil sqrt sin cos tan asin "
-					+ "acos atan exp expm1 log log2 log10 log1p pi at text_length text_range "
-					+ "text_find text_replace contains page slide basic_slide title_slide "
-					+ "title subtitle fade_in fade_out fade_at clear_color color line_color "
-					+ "line_width texture_wrap texture_transform texture scale_?x scale_?y "
-					+ "scale_?z? translate_?x translate_?y translate_?z? rotate_?x rotate_?y "
-					+ "rotate_?z? rectangle circle ellipse sphere path line_to move_to "
-					+ "quad_to curve_to theme background contents locally time mouse_?x "
-					+ "mouse_?y mouse_buttons "
-					+ BUILTIN_MODULES);
+			"keyword", KWS,
+			"literal", LITERALS,
+			"built_in", Js.<String>concat(BUILT_INS, BUILTIN_MODULES));
 
 		Mode DOUBLE_QUOTE_TEXT = new Mode()
 			.className("string")
@@ -61,7 +178,7 @@ public final class Xl implements LanguageDefinition {
 		Mode IMPORT = new Mode()
 			.beginKeywords("import")
 			.end("$")
-			.keywords(XL_KEYWORDS)
+			.keywords(KEYWORDS)
 			.contains(DOUBLE_QUOTE_TEXT);
 		Mode FUNCTION_DEFINITION = new Mode()
 			.className("function")
@@ -72,11 +189,11 @@ public final class Xl implements LanguageDefinition {
 				hljs.inherit(hljs.TITLE_MODE, new Mode()
 						.starts(new Mode()
 							.endsWithParent(true)
-							.keywords(XL_KEYWORDS))));
+							.keywords(KEYWORDS))));
 		return new Mode()
 			.name("XL")
 			.aliases("tao")
-			.keywords(XL_KEYWORDS)
+			.keywords(KEYWORDS)
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,

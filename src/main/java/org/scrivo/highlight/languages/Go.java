@@ -4,6 +4,7 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
 import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
@@ -24,17 +25,80 @@ public final class Go implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Map<String, String> GO_KEYWORDS = map(
-			"keyword", "break default func interface select case map struct chan else goto package switch "
-					+ "const fallthrough if range type continue for import return var go defer "
-					+ "bool byte complex64 complex128 float32 float64 int8 int16 int32 int64 string uint8 "
-					+ "uint16 uint32 uint64 int uint uintptr rune",
-			"literal", "true false iota nil",
-			"built_in", "append cap close complex copy imag len make new panic print println real recover delete");
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"iota",
+			"nil");
+		List<String> BUILT_INS = list(
+			"append",
+			"cap",
+			"close",
+			"complex",
+			"copy",
+			"imag",
+			"len",
+			"make",
+			"new",
+			"panic",
+			"print",
+			"println",
+			"real",
+			"recover",
+			"delete");
+		List<String> KWS = list(
+			"break",
+			"default",
+			"func",
+			"interface",
+			"select",
+			"case",
+			"map",
+			"struct",
+			"chan",
+			"else",
+			"goto",
+			"package",
+			"switch",
+			"const",
+			"fallthrough",
+			"if",
+			"range",
+			"type",
+			"continue",
+			"for",
+			"import",
+			"return",
+			"var",
+			"go",
+			"defer",
+			"bool",
+			"byte",
+			"complex64",
+			"complex128",
+			"float32",
+			"float64",
+			"int8",
+			"int16",
+			"int32",
+			"int64",
+			"string",
+			"uint8",
+			"uint16",
+			"uint32",
+			"uint64",
+			"int",
+			"uint",
+			"uintptr",
+			"rune");
+		Map<String, Object> KEYWORDS = objectMap(
+			"keyword", KWS,
+			"literal", LITERALS,
+			"built_in", BUILT_INS);
 		return new Mode()
 			.name("Go")
 			.aliases("golang")
-			.keywords(GO_KEYWORDS)
+			.keywords(KEYWORDS)
 			.illegal("</")
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
@@ -67,7 +131,7 @@ public final class Go implements LanguageDefinition {
 							.className("params")
 							.begin("\\(")
 							.end("\\)")
-							.keywords(GO_KEYWORDS)
+							.keywords(KEYWORDS)
 							.illegal("[\"']")));
 	}
 }

@@ -98,13 +98,32 @@ public final class Bash implements LanguageDefinition {
 			.contains(hljs.inherit(hljs.TITLE_MODE, new Mode().begin("\\w[\\w\\d_]*")))
 			.relevance(0);
 
+		List<String> KEYWORDS = list(
+			"if",
+			"then",
+			"else",
+			"elif",
+			"fi",
+			"for",
+			"while",
+			"in",
+			"do",
+			"done",
+			"case",
+			"esac",
+			"function");
+
+		List<String> LITERALS = list(
+			"true",
+			"false");
+
 		return new Mode()
 			.name("Bash")
-			.aliases("sh", "zsh")
-			.keywords(map(
+			.aliases("sh")
+			.keywords(objectMap(
 				"$pattern", "\\b[a-z._-]+\\b",
-				"keyword", "if then else elif fi for while in do done case esac function",
-				"literal", "true false",
+				"keyword", KEYWORDS,
+				"literal", LITERALS,
 				"built_in", "break cd continue eval exec exit export getopts hash pwd readonly return shift test times "
 						+ "trap umask unset "
 						+ "alias bind builtin caller command declare echo enable help let local logout mapfile printf "

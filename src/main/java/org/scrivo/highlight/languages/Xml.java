@@ -12,7 +12,7 @@ import org.scrivo.highlight.Regex;
 /**
  * Language: HTML, XML
  * Website: https://www.w3.org/XML/
- * Category: common
+ * Category: common, web
  * Audit: 2020
  */
 public final class Xml implements LanguageDefinition {
@@ -31,16 +31,16 @@ public final class Xml implements LanguageDefinition {
 			.begin("\\s")
 			.contains(
 				new Mode()
-					.className("meta-keyword")
+					.className("keyword")
 					.begin("#?[a-z_][a-z1-9_-]+")
 					.illegal("\\n"));
 		Mode XML_META_PAR_KEYWORDS = hljs.inherit(XML_META_KEYWORDS, new Mode()
 				.begin("\\(")
 				.end("\\)"));
 		Mode APOS_META_STRING_MODE = hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-				.className("meta-string"));
+				.className("string"));
 		Mode QUOTE_META_STRING_MODE = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.className("meta-string"));
+				.className("string"));
 		Mode TAG_INTERNALS = new Mode()
 			.endsWithParent(true)
 			.illegal("<")
@@ -123,8 +123,7 @@ public final class Xml implements LanguageDefinition {
 					/*
 					 The lookahead pattern (?=...) ensures that 'begin' only matches
 					 '<style' as a single word, followed by a whitespace or an
-					 ending braket. The '$' is needed for the lexeme to be recognized
-					 by hljs.subMode() that tests lexemes outside the stream.
+					 ending bracket.
 					 */
 					.begin("<style(?=\\s|>)")
 					.end(">")

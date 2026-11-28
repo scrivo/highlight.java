@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -21,14 +23,53 @@ public final class Capnproto implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> KEYWORDS = list(
+			"struct",
+			"enum",
+			"interface",
+			"union",
+			"group",
+			"import",
+			"using",
+			"const",
+			"annotation",
+			"extends",
+			"in",
+			"of",
+			"on",
+			"as",
+			"with",
+			"from",
+			"fixed");
+		List<String> BUILT_INS = list(
+			"Void",
+			"Bool",
+			"Int8",
+			"Int16",
+			"Int32",
+			"Int64",
+			"UInt8",
+			"UInt16",
+			"UInt32",
+			"UInt64",
+			"Float32",
+			"Float64",
+			"Text",
+			"Data",
+			"AnyPointer",
+			"AnyStruct",
+			"Capability",
+			"List");
+		List<String> LITERALS = list(
+			"true",
+			"false");
 		return new Mode()
 			.name("Cap’n Proto")
 			.aliases("capnp")
-			.keywords(map(
-				"keyword", "struct enum interface union group import using const annotation extends in of on as with from fixed",
-				"built_in", "Void Bool Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 Float32 Float64 "
-						+ "Text Data AnyPointer AnyStruct Capability List",
-				"literal", "true false"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"built_in", BUILT_INS,
+				"literal", LITERALS))
 			.contains(
 				hljs.QUOTE_STRING_MODE,
 				hljs.NUMBER_MODE,

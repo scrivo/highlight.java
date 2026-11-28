@@ -18,7 +18,7 @@ import org.scrivo.highlight.languages.lib.CssShared;
  * Description: It's CSS, with just a little more.
  * Author:   Max Mikhailov &lt;seven.phases.max&#64;gmail.com&gt;
  * Website: http://lesscss.org
- * Category: common, css
+ * Category: common, css, web
  */
 public final class Less implements LanguageDefinition {
 
@@ -55,7 +55,7 @@ public final class Less implements LanguageDefinition {
 		VALUE_MODES.add(hljs.C_BLOCK_COMMENT_MODE);
 		VALUE_MODES.add(STRING_MODE("'"));
 		VALUE_MODES.add(STRING_MODE("\""));
-		VALUE_MODES.add(hljs.CSS_NUMBER_MODE);
+		VALUE_MODES.add(modes.get("CSS_NUMBER_MODE"));
 		VALUE_MODES.add(new Mode()
 				.begin("(url|data-uri)\\(")
 				.starts(new Mode()
@@ -175,6 +175,7 @@ public final class Less implements LanguageDefinition {
 				new Mode()
 					.begin("\\(")
 					.end("\\)")
+					.relevance(0)
 					.contains(VALUE_WITH_RULESETS), // argument list of parametric mixins
 				new Mode()
 					.begin("!important")); // eat !important after mixin call or it will be colored as tag

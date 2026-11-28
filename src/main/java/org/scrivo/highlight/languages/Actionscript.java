@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -22,6 +24,7 @@ public final class Actionscript implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		String IDENT_RE = "[a-zA-Z_$][a-zA-Z0-9_$]*";
+		String PKG_NAME_RE = Regex.concat(IDENT_RE, Regex.concat("(\\.", IDENT_RE, ")*"));
 		String IDENT_FUNC_RETURN_TYPE_RE = "([*]|[a-zA-Z_$][a-zA-Z0-9_$]*)";
 
 		Mode AS3_REST_ARG_MODE = new Mode()
@@ -30,16 +33,69 @@ public final class Actionscript implements LanguageDefinition {
 			.end(IDENT_RE)
 			.relevance(10);
 
+		List<String> KEYWORDS = list(
+			"as",
+			"break",
+			"case",
+			"catch",
+			"class",
+			"const",
+			"continue",
+			"default",
+			"delete",
+			"do",
+			"dynamic",
+			"each",
+			"else",
+			"extends",
+			"final",
+			"finally",
+			"for",
+			"function",
+			"get",
+			"if",
+			"implements",
+			"import",
+			"in",
+			"include",
+			"instanceof",
+			"interface",
+			"internal",
+			"is",
+			"namespace",
+			"native",
+			"new",
+			"override",
+			"package",
+			"private",
+			"protected",
+			"public",
+			"return",
+			"set",
+			"static",
+			"super",
+			"switch",
+			"this",
+			"throw",
+			"try",
+			"typeof",
+			"use",
+			"var",
+			"void",
+			"while",
+			"with");
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"null",
+			"undefined");
+
 		return new Mode()
 			.name("ActionScript")
 			.aliases("as")
-			.keywords(map(
-				"keyword", "as break case catch class const continue default delete do dynamic each "
-						+ "else extends final finally for function get if implements import in include "
-						+ "instanceof interface internal is namespace native new override package private "
-						+ "protected public return set static super switch this throw try typeof use var void "
-						+ "while with",
-				"literal", "true false null undefined"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"literal", LITERALS))
 			.contains(
 				hljs.APOS_STRING_MODE,
 				hljs.QUOTE_STRING_MODE,
@@ -47,31 +103,33 @@ public final class Actionscript implements LanguageDefinition {
 				hljs.C_BLOCK_COMMENT_MODE,
 				hljs.C_NUMBER_MODE,
 				new Mode()
-					.className("class")
-					.beginKeywords("package")
-					.end("\\{")
-					.contains(hljs.TITLE_MODE),
+					.match(list(
+						"\\bpackage",
+						"\\s+",
+						PKG_NAME_RE))
+					.className(scopes(
+						1, "keyword",
+						3, "title.class")),
 				new Mode()
-					.className("class")
-					.beginKeywords("class interface")
-					.end("\\{")
-					.excludeEnd(true)
-					.contains(
-						new Mode().beginKeywords("extends implements"),
-						hljs.TITLE_MODE),
+					.match(list(
+						"\\b(?:class|interface|extends|implements)",
+						"\\s+",
+						IDENT_RE))
+					.className(scopes(
+						1, "keyword",
+						3, "title.class")),
 				new Mode()
 					.className("meta")
 					.beginKeywords("import include")
 					.end(";")
-					.keywords(map("meta-keyword", "import include")),
+					.keywords(map("keyword", "import include")),
 				new Mode()
-					.className("function")
 					.beginKeywords("function")
 					.end("[{;]")
 					.excludeEnd(true)
 					.illegal("\\S")
 					.contains(
-						hljs.TITLE_MODE,
+						hljs.inherit(hljs.TITLE_MODE, new Mode().className("title.function")),
 						new Mode()
 							.className("params")
 							.begin("\\(")

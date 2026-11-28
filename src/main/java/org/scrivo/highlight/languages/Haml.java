@@ -28,13 +28,13 @@ public final class Haml implements LanguageDefinition {
 					.begin("^!!!( (5|1\\.1|Strict|Frameset|Basic|Mobile|RDFa|XML\\b.*))?$")
 					.relevance(10),
 				// FIXME these comments should be allowed to span indented lines
-				hljs.COMMENT("^\\s*(!=#|=#|-#|/).*$", null, new Mode()
-						.relevance(0)),
+				hljs.COMMENT("^\\s*(!=#|=#|-#|/).*$", null, new Mode().relevance(0)),
 				new Mode()
 					.begin("^\\s*(-|=|!=)(?!#)")
-					.starts(new Mode()
-						.end("\\n")
-						.subLanguage("ruby")),
+					.end("$")
+					.subLanguage("ruby")
+					.excludeBegin(true)
+					.excludeEnd(true),
 				new Mode()
 					.className("tag")
 					.begin("^\\s*%")
@@ -90,8 +90,9 @@ public final class Haml implements LanguageDefinition {
 					.begin("^\\s*[=~]\\s*"),
 				new Mode()
 					.begin("#\\{")
-					.starts(new Mode()
-						.end("\\}")
-						.subLanguage("ruby")));
+					.end("\\}")
+					.subLanguage("ruby")
+					.excludeBegin(true)
+					.excludeEnd(true));
 	}
 }

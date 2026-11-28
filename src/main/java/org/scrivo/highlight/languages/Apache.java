@@ -14,7 +14,7 @@ import org.scrivo.highlight.Mode;
  * Contributors: Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
  * Website: https://httpd.apache.org
  * Description: language definition for Apache configuration files (httpd.conf &amp; .htaccess)
- * Category: common, config
+ * Category: config, web
  * Audit: 2020
  */
 public final class Apache implements LanguageDefinition {
@@ -28,7 +28,7 @@ public final class Apache implements LanguageDefinition {
 			.begin("[$%]\\d+");
 		Mode NUMBER = new Mode()
 			.className("number")
-			.begin("\\d+");
+			.begin("\\b\\d+");
 		Mode IP_ADDRESS = new Mode()
 			.className("number")
 			.begin("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(:\\d{1,5})?");
@@ -57,10 +57,24 @@ public final class Apache implements LanguageDefinition {
 					.relevance(0)
 					// keywords aren’t needed for highlighting per se, they only boost relevance
 					// for a very generally defined mode (starts with a word, ends with line-end
-					.keywords(map(
-						"nomarkup", "order deny allow setenv rewriterule rewriteengine rewritecond documentroot "
-								+ "sethandler errordocument loadmodule options header listen serverroot "
-								+ "servername"))
+					.keywords(objectMap(
+						"_", list(
+							"order",
+							"deny",
+							"allow",
+							"setenv",
+							"rewriterule",
+							"rewriteengine",
+							"rewritecond",
+							"documentroot",
+							"sethandler",
+							"errordocument",
+							"loadmodule",
+							"options",
+							"header",
+							"listen",
+							"serverroot",
+							"servername")))
 					.starts(new Mode()
 						.end("$")
 						.relevance(0)

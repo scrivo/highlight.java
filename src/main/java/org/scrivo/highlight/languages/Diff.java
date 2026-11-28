@@ -5,6 +5,7 @@ package org.scrivo.highlight.languages;
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Diff
@@ -26,39 +27,15 @@ public final class Diff implements LanguageDefinition {
 				new Mode()
 					.className("meta")
 					.relevance(10)
-					.variants(
-						new Mode()
-							.begin("^@@ +-\\d+,\\d+ +\\+\\d+,\\d+ +@@"),
-						new Mode()
-							.begin("^\\*\\*\\* +\\d+,\\d+ +\\*\\*\\*\\*$"),
-						new Mode()
-							.begin("^--- +\\d+,\\d+ +----$")),
+					.match(Regex.either("^@@ +-\\d+,\\d+ +\\+\\d+,\\d+ +@@", "^\\*\\*\\* +\\d+,\\d+ +\\*\\*\\*\\*$", "^--- +\\d+,\\d+ +----$")),
 				new Mode()
 					.className("comment")
 					.variants(
 						new Mode()
-							.begin("Index: ")
+							.begin(Regex.either("Index: ", "^index", "={3,}", "^-{3}", "^\\*{3} ", "^\\+{3}", "^diff --git"))
 							.end("$"),
 						new Mode()
-							.begin("^index")
-							.end("$"),
-						new Mode()
-							.begin("={3,}")
-							.end("$"),
-						new Mode()
-							.begin("^-{3}")
-							.end("$"),
-						new Mode()
-							.begin("^\\*{3} ")
-							.end("$"),
-						new Mode()
-							.begin("^\\+{3}")
-							.end("$"),
-						new Mode()
-							.begin("^\\*{15}$"),
-						new Mode()
-							.begin("^diff --git")
-							.end("$")),
+							.match("^\\*{15}$")),
 				new Mode()
 					.className("addition")
 					.begin("^\\+")

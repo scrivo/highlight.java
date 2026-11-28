@@ -34,13 +34,14 @@ public final class Cpp implements LanguageDefinition {
 		String DECLTYPE_AUTO_RE = "decltype\\(auto\\)";
 		String NAMESPACE_RE = "[a-zA-Z_]\\w*::";
 		String TEMPLATE_ARGUMENT_RE = "<[^<>]+>";
-		String FUNCTION_TYPE_RE = "("
+		String FUNCTION_TYPE_RE = "(?!struct)("
 				+ DECLTYPE_AUTO_RE + "|"
 				+ Regex.optional(NAMESPACE_RE)
 				+ "[a-zA-Z_]\\w*" + Regex.optional(TEMPLATE_ARGUMENT_RE)
 				+ ")";
+
 		Mode CPP_PRIMITIVE_TYPES = new Mode()
-			.className("keyword")
+			.className("type")
 			.begin("\\b[a-z\\d_]*_t\\b");
 
 		// https://en.cppreference.com/w/cpp/language/escape
@@ -78,16 +79,16 @@ public final class Cpp implements LanguageDefinition {
 			.begin("#\\s*[a-z]+\\b")
 			.end("$")
 			.keywords(map(
-				"meta-keyword", "if else elif endif define undef warning error line "
+				"keyword", "if else elif endif define undef warning error line "
 						+ "pragma _Pragma ifdef ifndef include"))
 			.contains(
 				new Mode()
 					.begin("\\\\\\n")
 					.relevance(0),
 				hljs.inherit(STRINGS, new Mode()
-						.className("meta-string")),
+						.className("string")),
 				new Mode()
-					.className("meta-string")
+					.className("string")
 					.begin("<.*?>"),
 				C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE);
@@ -99,38 +100,205 @@ public final class Cpp implements LanguageDefinition {
 
 		String FUNCTION_TITLE = Regex.optional(NAMESPACE_RE) + hljs.IDENT_RE + "\\s*\\(";
 
-		List<String> COMMON_CPP_HINTS = list(
+		// https://en.cppreference.com/w/cpp/keyword
+		List<String> RESERVED_KEYWORDS = list(
+			"alignas",
+			"alignof",
+			"and",
+			"and_eq",
+			"asm",
+			"atomic_cancel",
+			"atomic_commit",
+			"atomic_noexcept",
+			"auto",
+			"bitand",
+			"bitor",
+			"break",
+			"case",
+			"catch",
+			"class",
+			"co_await",
+			"co_return",
+			"co_yield",
+			"compl",
+			"concept",
+			"const",
+			"const_cast|10",
+			"consteval",
+			"constexpr",
+			"constinit",
+			"continue",
+			"decltype",
+			"default",
+			"delete",
+			"do",
+			"dynamic_cast|10",
+			"else",
+			"enum",
+			"explicit",
+			"export",
+			"extern",
+			"false",
+			"final",
+			"for",
+			"friend",
+			"goto",
+			"if",
+			"import",
+			"inline",
+			"module",
+			"mutable",
+			"namespace",
+			"new",
+			"noexcept",
+			"not",
+			"not_eq",
+			"nullptr",
+			"operator",
+			"or",
+			"or_eq",
+			"override",
+			"private",
+			"protected",
+			"public",
+			"reflexpr",
+			"register",
+			"reinterpret_cast|10",
+			"requires",
+			"return",
+			"signed",
+			"sizeof",
+			"static",
+			"static_assert",
+			"static_cast|10",
+			"struct",
+			"switch",
+			"synchronized",
+			"template",
+			"this",
+			"thread_local",
+			"throw",
+			"transaction_safe",
+			"transaction_safe_dynamic",
+			"true",
+			"try",
+			"typedef",
+			"typeid",
+			"typename",
+			"union",
+			"unsigned",
+			"using",
+			"virtual",
+			"volatile",
+			"while",
+			"xor",
+			"xor_eq,");
+
+		// https://en.cppreference.com/w/cpp/keyword
+		List<String> RESERVED_TYPES = list(
+			"bool",
+			"char",
+			"char16_t",
+			"char32_t",
+			"char8_t",
+			"double",
+			"float",
+			"int",
+			"long",
+			"short",
+			"void",
+			"wchar_t");
+
+		List<String> TYPE_HINTS = list(
+			"any",
+			"auto_ptr",
+			"barrier",
+			"binary_semaphore",
+			"bitset",
+			"complex",
+			"condition_variable",
+			"condition_variable_any",
+			"counting_semaphore",
+			"deque",
+			"false_type",
+			"future",
+			"imaginary",
+			"initializer_list",
+			"istringstream",
+			"jthread",
+			"latch",
+			"lock_guard",
+			"multimap",
+			"multiset",
+			"mutex",
+			"optional",
+			"ostringstream",
+			"packaged_task",
+			"pair",
+			"promise",
+			"priority_queue",
+			"queue",
+			"recursive_mutex",
+			"recursive_timed_mutex",
+			"scoped_lock",
+			"set",
+			"shared_future",
+			"shared_lock",
+			"shared_mutex",
+			"shared_timed_mutex",
+			"shared_ptr",
+			"stack",
+			"string_view",
+			"stringstream",
+			"timed_mutex",
+			"thread",
+			"true_type",
+			"tuple",
+			"unique_lock",
+			"unique_ptr",
+			"unordered_map",
+			"unordered_multimap",
+			"unordered_multiset",
+			"unordered_set",
+			"variant",
+			"vector",
+			"weak_ptr",
+			"wstring",
+			"wstring_view");
+
+		List<String> FUNCTION_HINTS = list(
+			"abort",
+			"abs",
+			"acos",
+			"apply",
+			"as_const",
 			"asin",
-			"atan2",
 			"atan",
+			"atan2",
 			"calloc",
 			"ceil",
-			"cosh",
+			"cerr",
+			"cin",
+			"clog",
 			"cos",
+			"cosh",
+			"cout",
+			"declval",
+			"endl",
+			"exchange",
 			"exit",
 			"exp",
 			"fabs",
 			"floor",
 			"fmod",
+			"forward",
 			"fprintf",
 			"fputs",
 			"free",
 			"frexp",
-			"auto_ptr",
-			"deque",
-			"list",
-			"queue",
-			"stack",
-			"vector",
-			"map",
-			"set",
-			"pair",
-			"bitset",
-			"multiset",
-			"multimap",
-			"unordered_set",
 			"fscanf",
 			"future",
+			"invoke",
 			"isalnum",
 			"isalpha",
 			"iscntrl",
@@ -142,30 +310,39 @@ public final class Cpp implements LanguageDefinition {
 			"isspace",
 			"isupper",
 			"isxdigit",
-			"tolower",
-			"toupper",
 			"labs",
+			"launder",
 			"ldexp",
-			"log10",
 			"log",
+			"log10",
+			"make_pair",
+			"make_shared",
+			"make_shared_for_overwrite",
+			"make_tuple",
+			"make_unique",
 			"malloc",
-			"realloc",
 			"memchr",
 			"memcmp",
 			"memcpy",
 			"memset",
 			"modf",
+			"move",
 			"pow",
 			"printf",
 			"putchar",
 			"puts",
+			"realloc",
 			"scanf",
-			"sinh",
 			"sin",
+			"sinh",
 			"snprintf",
 			"sprintf",
 			"sqrt",
 			"sscanf",
+			"std",
+			"stderr",
+			"stdin",
+			"stdout",
 			"strcat",
 			"strchr",
 			"strcmp",
@@ -179,63 +356,42 @@ public final class Cpp implements LanguageDefinition {
 			"strrchr",
 			"strspn",
 			"strstr",
-			"tanh",
+			"swap",
 			"tan",
-			"unordered_map",
-			"unordered_multiset",
-			"unordered_multimap",
-			"priority_queue",
-			"make_pair",
-			"array",
-			"shared_ptr",
-			"abort",
+			"tanh",
 			"terminate",
-			"abs",
-			"acos",
+			"to_underlying",
+			"tolower",
+			"toupper",
 			"vfprintf",
+			"visit",
 			"vprintf",
-			"vsprintf",
-			"endl",
-			"initializer_list",
-			"unique_ptr",
-			"complex",
-			"imaginary",
-			"std",
-			"string",
-			"wstring",
-			"cin",
-			"cout",
-			"cerr",
-			"clog",
-			"stdin",
-			"stdout",
-			"stderr",
-			"stringstream",
-			"istringstream",
-			"ostringstream");
+			"vsprintf");
+
+		List<String> LITERALS = list(
+			"NULL",
+			"false",
+			"nullopt",
+			"nullptr",
+			"true");
+
+		// https://en.cppreference.com/w/cpp/keyword
+		List<String> BUILT_IN = list("_Pragma");
 
 		Map<String, Object> CPP_KEYWORDS = objectMap(
-			"keyword", "int float while private char char8_t char16_t char32_t catch import module export virtual operator sizeof "
-					+ "dynamic_cast|10 typedef const_cast|10 const for static_cast|10 union namespace "
-					+ "unsigned long volatile static protected bool template mutable if public friend "
-					+ "do goto auto void enum else break extern using asm case typeid wchar_t "
-					+ "short reinterpret_cast|10 default double register explicit signed typename try this "
-					+ "switch continue inline delete alignas alignof constexpr consteval constinit decltype "
-					+ "concept co_await co_return co_yield requires "
-					+ "noexcept static_assert thread_local restrict final override "
-					+ "atomic_bool atomic_char atomic_schar "
-					+ "atomic_uchar atomic_short atomic_ushort atomic_int atomic_uint atomic_long atomic_ulong atomic_llong "
-					+ "atomic_ullong new throw return "
-					+ "and and_eq bitand bitor compl not not_eq or or_eq xor xor_eq",
-			"built_in", "_Bool _Complex _Imaginary",
-			"_relevance_hints", COMMON_CPP_HINTS,
-			"literal", "true false nullptr NULL");
+			"type", RESERVED_TYPES,
+			"keyword", RESERVED_KEYWORDS,
+			"literal", LITERALS,
+			"built_in", BUILT_IN,
+			"_type_hints", TYPE_HINTS);
 
 		Mode FUNCTION_DISPATCH = new Mode()
 			.className("function.dispatch")
 			.relevance(0)
-			.keywords(CPP_KEYWORDS)
-			.begin(Regex.concat("\\b", "(?!decltype)", "(?!if)", "(?!for)", "(?!while)", hljs.IDENT_RE, Regex.lookahead("\\s*\\(")));
+			.keywords(objectMap(
+				// Only for relevance, not highlighting.
+				"_hint", FUNCTION_HINTS))
+			.begin(Regex.concat("\\b", "(?!decltype)", "(?!if)", "(?!for)", "(?!while)", hljs.IDENT_RE, Regex.lookahead("(<[^<>]+>|)\\s*\\(")));
 
 		List<Mode> EXPRESSION_CONTAINS = list(
 			FUNCTION_DISPATCH,
@@ -301,6 +457,11 @@ public final class Cpp implements LanguageDefinition {
 					.contains(
 						STRINGS,
 						NUMBERS),
+				// allow for multiple declarations, e.g.:
+				// extern void f(int), g(char);
+				new Mode()
+					.relevance(0)
+					.match(","),
 				new Mode()
 					.className("params")
 					.begin("\\(")
@@ -348,7 +509,7 @@ public final class Cpp implements LanguageDefinition {
 					PREPROCESSOR,
 					new Mode()
 						// containers: ie, `vector <int> rooms (9);`
-						.begin("\\b(deque|list|queue|priority_queue|pair|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array)\\s*<")
+						.begin("\\b(deque|list|queue|priority_queue|pair|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array|tuple|optional|variant|function)\\s*<")
 						.end(">")
 						.keywords(CPP_KEYWORDS)
 						.contains(
@@ -358,16 +519,13 @@ public final class Cpp implements LanguageDefinition {
 						.begin(hljs.IDENT_RE + "::")
 						.keywords(CPP_KEYWORDS),
 					new Mode()
-						.className("class")
-						.beginKeywords("enum class struct union")
-						.end("[{;:<>=]")
-						.contains(
-							new Mode()
-								.beginKeywords("final class struct"),
-							hljs.TITLE_MODE))))
-			.set("exports", objectMap(
-				"preprocessor", PREPROCESSOR,
-				"strings", STRINGS,
-				"keywords", CPP_KEYWORDS));
+						.match(list(
+							// extra complexity to deal with `enum class` and `enum struct`
+							"\\b(?:enum(?:\\s+(?:class|struct))?|class|struct|union)",
+							"\\s+",
+							"\\w+"))
+						.className(scopes(
+							1, "keyword",
+							3, "title.class")))));
 	}
 }

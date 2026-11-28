@@ -59,6 +59,36 @@ public final class Haskell implements LanguageDefinition {
 			.end("\\}")
 			.contains(LIST.contains);
 
+		/* See:
+
+		 - https://www.haskell.org/onlinereport/lexemes.html
+		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/binary_literals.html
+		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/numeric_underscores.html
+		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/hex_float_literals.html
+
+		 */
+		String decimalDigits = "([0-9]_*)+";
+		String hexDigits = "([0-9a-fA-F]_*)+";
+		String binaryDigits = "([01]_*)+";
+		String octalDigits = "([0-7]_*)+";
+
+		Mode NUMBER = new Mode()
+			.className("number")
+			.relevance(0)
+			.variants(
+				// decimal floating-point-literal (subsumes decimal-literal)
+				new Mode()
+					.match("\\b(" + decimalDigits + ")(\\.(" + decimalDigits + "))?" + "([eE][+-]?(" + decimalDigits + "))?\\b"),
+				// hexadecimal floating-point-literal (subsumes hexadecimal-literal)
+				new Mode()
+					.match("\\b0[xX]_*(" + hexDigits + ")(\\.(" + hexDigits + "))?" + "([pP][+-]?(" + decimalDigits + "))?\\b"),
+				// octal-literal
+				new Mode()
+					.match("\\b0[oO](" + octalDigits + ")\\b"),
+				// binary-literal
+				new Mode()
+					.match("\\b0[bB](" + binaryDigits + ")\\b"));
+
 		return new Mode()
 			.name("Haskell")
 			.aliases("hs")
@@ -136,7 +166,7 @@ public final class Haskell implements LanguageDefinition {
 				// Literals and names.
 				// TODO: characters.
 				hljs.QUOTE_STRING_MODE,
-				hljs.C_NUMBER_MODE,
+				NUMBER,
 				CONSTRUCTOR,
 				hljs.inherit(hljs.TITLE_MODE, new Mode()
 						.begin("^[_a-z][\\w']*")),

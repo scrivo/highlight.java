@@ -28,7 +28,7 @@ public final class Hy implements LanguageDefinition {
 		String SYMBOL_RE = "[" + SYMBOLSTART + "][" + SYMBOLSTART + "0-9/;:]*";
 		Map<String, String> keywords = map(
 			"$pattern", SYMBOL_RE,
-			"builtin-name", "!= % %= & &= * ** **= *= *map "
+			"built_in", "!= % %= & &= * ** **= *= *map "
 					+ "+ += , --build-class-- --import-- -= . / // //= "
 					+ "/= < << <<= <= = > >= >> >>= "
 					+ "@ @= ^ ^= abs accumulate all and any ap-compose "
@@ -68,7 +68,8 @@ public final class Hy implements LanguageDefinition {
 			.className("number")
 			.begin(SIMPLE_NUMBER_RE)
 			.relevance(0);
-		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
+		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
+				.set("illegal", null));
 		Mode COMMENT = hljs.COMMENT(";", "$", new Mode()
 				.relevance(0));
 		Mode LITERAL = new Mode()
@@ -76,7 +77,8 @@ public final class Hy implements LanguageDefinition {
 			.begin("\\b([Tt]rue|[Ff]alse|nil|None)\\b");
 		Mode COLLECTION = new Mode()
 			.begin("[\\[\\{]")
-			.end("[\\]\\}]");
+			.end("[\\]\\}]")
+			.relevance(0);
 		Mode HINT = new Mode()
 			.className("comment")
 			.begin("\\^" + SYMBOL_RE);
@@ -96,9 +98,22 @@ public final class Hy implements LanguageDefinition {
 			.keywords(keywords)
 			.begin(SYMBOL_RE)
 			.starts(BODY);
-		List<Mode> DEFAULT_CONTAINS = list(LIST, STRING, HINT, HINT_COL, COMMENT, KEY, COLLECTION, NUMBER, LITERAL, SYMBOL);
+		List<Mode> DEFAULT_CONTAINS = list(
+			LIST,
+			STRING,
+			HINT,
+			HINT_COL,
+			COMMENT,
+			KEY,
+			COLLECTION,
+			NUMBER,
+			LITERAL,
+			SYMBOL);
 
-		LIST.contains = list(hljs.COMMENT("comment", ""), NAME, BODY);
+		LIST.contains = list(
+			hljs.COMMENT("comment", ""),
+			NAME,
+			BODY);
 		BODY.contains = DEFAULT_CONTAINS;
 		COLLECTION.contains = DEFAULT_CONTAINS;
 
@@ -106,6 +121,16 @@ public final class Hy implements LanguageDefinition {
 			.name("Hy")
 			.aliases("hylang")
 			.illegal("\\S")
-			.contains(hljs.SHEBANG(), LIST, STRING, HINT, HINT_COL, COMMENT, KEY, COLLECTION, NUMBER, LITERAL);
+			.contains(
+				hljs.SHEBANG(),
+				LIST,
+				STRING,
+				HINT,
+				HINT_COL,
+				COMMENT,
+				KEY,
+				COLLECTION,
+				NUMBER,
+				LITERAL);
 	}
 }

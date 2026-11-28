@@ -2,7 +2,14 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
@@ -18,15 +25,76 @@ public final class Java implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode NUMERIC = org.scrivo.highlight.languages.lib.Java.NUMERIC();
+		Mode NUMBER = org.scrivo.highlight.languages.lib.Java.NUMERIC();
 
 		String JAVA_IDENT_RE = "[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*";
-		String GENERIC_IDENT_RE = JAVA_IDENT_RE + "(<" + JAVA_IDENT_RE + "(\\s*,\\s*" + JAVA_IDENT_RE + ")*>)?";
-		String KEYWORDS = "false synchronized int abstract float private char boolean var static null if const "
-				+ "for true while long strictfp finally protected import native final void "
-				+ "enum else break transient catch instanceof byte super volatile case assert short "
-				+ "package default double public try this switch continue throws protected public private "
-				+ "module requires exports do";
+		String GENERIC_IDENT_RE = JAVA_IDENT_RE
+				+ recurRegex("(?:<" + JAVA_IDENT_RE + "~~~(?:\\s*,\\s*" + JAVA_IDENT_RE + "~~~)*>)?", new Js.RegExp("~~~", "g"), 2);
+		List<String> MAIN_KEYWORDS = list(
+			"synchronized",
+			"abstract",
+			"private",
+			"var",
+			"static",
+			"if",
+			"const ",
+			"for",
+			"while",
+			"strictfp",
+			"finally",
+			"protected",
+			"import",
+			"native",
+			"final",
+			"void",
+			"enum",
+			"else",
+			"break",
+			"transient",
+			"catch",
+			"instanceof",
+			"volatile",
+			"case",
+			"assert",
+			"package",
+			"default",
+			"public",
+			"try",
+			"switch",
+			"continue",
+			"throws",
+			"protected",
+			"public",
+			"private",
+			"module",
+			"requires",
+			"exports",
+			"do");
+
+		List<String> BUILT_INS = list(
+			"super",
+			"this");
+
+		List<String> LITERALS = list(
+			"false",
+			"true",
+			"null");
+
+		List<String> TYPES = list(
+			"char",
+			"boolean",
+			"long",
+			"float",
+			"int",
+			"byte",
+			"short",
+			"double");
+
+		Map<String, Object> KEYWORDS = objectMap(
+			"keyword", MAIN_KEYWORDS,
+			"literal", LITERALS,
+			"type", TYPES,
+			"built_in", BUILT_INS);
 
 		Mode ANNOTATION = new Mode()
 			.className("meta")
@@ -36,7 +104,14 @@ public final class Java implements LanguageDefinition {
 					.begin("\\(")
 					.end("\\)")
 					.contains(Mode.SELF)); // allow nested () inside our annotation
-		Mode NUMBER = NUMERIC;
+		Mode PARAMS = new Mode()
+			.className("params")
+			.begin("\\(")
+			.end("\\)")
+			.keywords(KEYWORDS)
+			.relevance(0)
+			.contains(hljs.C_BLOCK_COMMENT_MODE)
+			.endsParent(true);
 
 		return new Mode()
 			.name("Java")
@@ -64,61 +139,49 @@ public final class Java implements LanguageDefinition {
 				hljs.APOS_STRING_MODE,
 				hljs.QUOTE_STRING_MODE,
 				new Mode()
-					.className("class")
-					.beginKeywords("class interface enum")
-					.end("[{;=]")
-					.excludeEnd(true)
-					// TODO: can this be removed somehow?
-					// an extra boost because Java is more popular than other languages with
-					// this same syntax feature (this is just to preserve our tests passing
-					// for now)
-					.relevance(1)
-					.keywords("class interface enum")
-					.illegal("[:\"\\[\\]]")
+					.match(list(
+						"\\b(?:class|interface|enum|extends|implements|new)",
+						"\\s+",
+						JAVA_IDENT_RE))
+					.className(scopes(
+						1, "keyword",
+						3, "title.class")),
+				new Mode()
+					.begin(list(
+						JAVA_IDENT_RE,
+						"\\s+",
+						JAVA_IDENT_RE,
+						"\\s+",
+						"="))
+					.className(scopes(
+						1, "type",
+						3, "variable",
+						5, "operator")),
+				new Mode()
+					.begin(list(
+						"record",
+						"\\s+",
+						JAVA_IDENT_RE))
+					.className(scopes(
+						1, "keyword",
+						3, "title.class"))
 					.contains(
-						new Mode().beginKeywords("extends implements"),
-						hljs.UNDERSCORE_TITLE_MODE),
+						PARAMS,
+						hljs.C_LINE_COMMENT_MODE,
+						hljs.C_BLOCK_COMMENT_MODE),
 				new Mode()
 					// Expression keywords prevent 'keyword Name(...)' from being
 					// recognized as a function definition
 					.beginKeywords("new throw return else")
 					.relevance(0),
 				new Mode()
-					.className("class")
-					.begin("record\\s+" + hljs.UNDERSCORE_IDENT_RE + "\\s*\\(")
-					.returnBegin(true)
-					.excludeEnd(true)
-					.end("[{;=]")
+					.begin(list(
+						"(?:" + GENERIC_IDENT_RE + "\\s+)",
+						hljs.UNDERSCORE_IDENT_RE,
+						"\\s*(?=\\()"))
+					.className(scopes(2, "title.function"))
 					.keywords(KEYWORDS)
 					.contains(
-						new Mode().beginKeywords("record"),
-						new Mode()
-							.begin(hljs.UNDERSCORE_IDENT_RE + "\\s*\\(")
-							.returnBegin(true)
-							.relevance(0)
-							.contains(hljs.UNDERSCORE_TITLE_MODE),
-						new Mode()
-							.className("params")
-							.begin("\\(")
-							.end("\\)")
-							.keywords(KEYWORDS)
-							.relevance(0)
-							.contains(hljs.C_BLOCK_COMMENT_MODE),
-						hljs.C_LINE_COMMENT_MODE,
-						hljs.C_BLOCK_COMMENT_MODE),
-				new Mode()
-					.className("function")
-					.begin("(" + GENERIC_IDENT_RE + "\\s+)+" + hljs.UNDERSCORE_IDENT_RE + "\\s*\\(")
-					.returnBegin(true)
-					.end("[{;=]")
-					.excludeEnd(true)
-					.keywords(KEYWORDS)
-					.contains(
-						new Mode()
-							.begin(hljs.UNDERSCORE_IDENT_RE + "\\s*\\(")
-							.returnBegin(true)
-							.relevance(0)
-							.contains(hljs.UNDERSCORE_TITLE_MODE),
 						new Mode()
 							.className("params")
 							.begin("\\(")
@@ -135,5 +198,13 @@ public final class Java implements LanguageDefinition {
 						hljs.C_BLOCK_COMMENT_MODE),
 				NUMBER,
 				ANNOTATION);
+	}
+
+	private static String recurRegex(String re, Js.RegExp substitution, Integer depth) {
+		if (Objects.equals(depth, -1)) {
+			return "";
+		}
+
+		return replaceRegex(re, substitution, __ -> recurRegex(re, substitution, depth - 1));
 	}
 }

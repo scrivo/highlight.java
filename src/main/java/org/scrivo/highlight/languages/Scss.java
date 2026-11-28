@@ -17,7 +17,7 @@ import org.scrivo.highlight.languages.lib.CssShared;
  * Description: Scss is an extension of the syntax of CSS.
  * Author: Kurt Emch &lt;kurt&#64;kurtemch.com&gt;
  * Website: https://sass-lang.com
- * Category: common, css
+ * Category: common, css, web
  */
 public final class Scss implements LanguageDefinition {
 
@@ -68,7 +68,7 @@ public final class Scss implements LanguageDefinition {
 					// pseudo-selector params
 					.begin("\\(")
 					.end("\\)")
-					.contains(hljs.CSS_NUMBER_MODE),
+					.contains(modes.get("CSS_NUMBER_MODE")),
 				new Mode()
 					.className("attribute")
 					.begin("\\b(" + join(CssShared.ATTRIBUTES, "|") + ")\\b"),
@@ -80,7 +80,7 @@ public final class Scss implements LanguageDefinition {
 					.contains(
 						VARIABLE,
 						modes.get("HEXCOLOR"),
-						hljs.CSS_NUMBER_MODE,
+						modes.get("CSS_NUMBER_MODE"),
 						hljs.QUOTE_STRING_MODE,
 						hljs.APOS_STRING_MODE,
 						modes.get("IMPORTANT")),
@@ -89,8 +89,9 @@ public final class Scss implements LanguageDefinition {
 				// which is what we want for page and font-face
 				new Mode()
 					.begin("@(page|font-face)")
-					.lexemes(AT_IDENTIFIER)
-					.keywords("@page @font-face"),
+					.keywords(map(
+						"$pattern", AT_IDENTIFIER,
+						"keyword", "@page @font-face")),
 				new Mode()
 					.begin("@")
 					.end("[{;]")
@@ -110,6 +111,6 @@ public final class Scss implements LanguageDefinition {
 						hljs.QUOTE_STRING_MODE,
 						hljs.APOS_STRING_MODE,
 						modes.get("HEXCOLOR"),
-						hljs.CSS_NUMBER_MODE));
+						modes.get("CSS_NUMBER_MODE")));
 	}
 }

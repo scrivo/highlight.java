@@ -2,7 +2,12 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 import org.scrivo.highlight.Regex;
@@ -20,15 +25,86 @@ public final class Aspectj implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String KEYWORDS = "false synchronized int abstract float private char boolean static null if const "
-				+ "for true while long throw strictfp finally protected import native final return void "
-				+ "enum else extends implements break transient new catch instanceof byte super volatile case "
-				+ "assert short package default double public try this switch continue throws privileged "
-				+ "aspectOf adviceexecution proceed cflowbelow cflow initialization preinitialization "
-				+ "staticinitialization withincode target within execution getWithinTypeName handler "
-				+ "thisJoinPoint thisJoinPointStaticPart thisEnclosingJoinPointStaticPart declare parents "
-				+ "warning error soft precedence thisAspectInstance";
-		String SHORTKEYS = "get set args call";
+		List<String> KEYWORDS = list(
+			"false",
+			"synchronized",
+			"int",
+			"abstract",
+			"float",
+			"private",
+			"char",
+			"boolean",
+			"static",
+			"null",
+			"if",
+			"const",
+			"for",
+			"true",
+			"while",
+			"long",
+			"throw",
+			"strictfp",
+			"finally",
+			"protected",
+			"import",
+			"native",
+			"final",
+			"return",
+			"void",
+			"enum",
+			"else",
+			"extends",
+			"implements",
+			"break",
+			"transient",
+			"new",
+			"catch",
+			"instanceof",
+			"byte",
+			"super",
+			"volatile",
+			"case",
+			"assert",
+			"short",
+			"package",
+			"default",
+			"double",
+			"public",
+			"try",
+			"this",
+			"switch",
+			"continue",
+			"throws",
+			"privileged",
+			"aspectOf",
+			"adviceexecution",
+			"proceed",
+			"cflowbelow",
+			"cflow",
+			"initialization",
+			"preinitialization",
+			"staticinitialization",
+			"withincode",
+			"target",
+			"within",
+			"execution",
+			"getWithinTypeName",
+			"handler",
+			"thisJoinPoint",
+			"thisJoinPointStaticPart",
+			"thisEnclosingJoinPointStaticPart",
+			"declare",
+			"parents",
+			"warning",
+			"error",
+			"soft",
+			"precedence",
+			"thisAspectInstance");
+		List<String> SHORTKEYS = list(
+			"get",
+			"set",
+			"args",
+			"call");
 
 		return new Mode()
 			.name("AspectJ")
@@ -62,7 +138,7 @@ public final class Aspectj implements LanguageDefinition {
 						new Mode()
 							.begin("\\([^\\)]*")
 							.end("[)]+")
-							.keywords(KEYWORDS + " " + SHORTKEYS)
+							.keywords(Js.<String>concat(KEYWORDS, SHORTKEYS))
 							.excludeEnd(false)),
 				new Mode()
 					.className("class")
@@ -98,7 +174,7 @@ public final class Aspectj implements LanguageDefinition {
 					.contains(
 						new Mode()
 							.begin(Regex.concat(hljs.UNDERSCORE_IDENT_RE, "\\s*\\("))
-							.keywords(KEYWORDS + " " + SHORTKEYS)
+							.keywords(Js.<String>concat(KEYWORDS, SHORTKEYS))
 							.relevance(0),
 						hljs.QUOTE_STRING_MODE),
 				new Mode()

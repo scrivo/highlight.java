@@ -5,7 +5,6 @@ package org.scrivo.highlight.languages;
 import static org.scrivo.highlight.Js.*;
 
 import org.scrivo.highlight.Hljs;
-import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 import org.scrivo.highlight.Regex;
@@ -31,12 +30,15 @@ public final class R implements LanguageDefinition {
 		// handled in a separate mode. See `test/markup/r/names.txt` for examples.
 		// FIXME: Support Unicode identifiers.
 		String IDENT_RE = "(?:(?:[a-zA-Z]|\\.[._a-zA-Z])[._a-zA-Z0-9]*)|\\.(?!\\d)";
-		String SIMPLE_IDENT = "[a-zA-Z][a-zA-Z_0-9]*";
+		String NUMBER_TYPES_RE = Regex.either("0[xX][0-9a-fA-F]+\\.[0-9a-fA-F]*[pP][+-]?\\d+i?", "0[xX][0-9a-fA-F]+(?:[pP][+-]?\\d+)?[Li]?", "(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?[Li]?");
+		// Special case: only hexadecimal binary powers can contain fractions
+		// Hexadecimal numbers without fraction and optional binary power
+		// Decimal numbers
+		String OPERATORS_RE = "[=!<>:]=|\\|\\||&&|:::?|<-|<<-|->>|->|\\|>|[-+*\\/?!$&|:<=>@^~]|\\*\\*";
+		String PUNCTUATION_RE = Regex.either("[()]", "[{}]", "\\[\\[", "[[\\]]", "\\\\", ",");
 
 		return new Mode()
 			.name("R")
-			// only in Haskell, not R
-			.illegal("->")
 			.keywords(map(
 				"$pattern", IDENT_RE,
 				"keyword", "function if in break next repeat else for while",
@@ -64,33 +66,6 @@ public final class R implements LanguageDefinition {
 				// Primitive functions
 				// These are all the functions in `base` that are implemented as a
 				// `.Primitive`, minus those functions that are also keywords.
-			.compilerExtensions(
-				// allow beforeMatch to act as a "qualifier" for the match
-				// the full match begin must be [beforeMatch][begin]
-				(mode, parent) -> {
-					if (!truthy(mode.get("beforeMatch"))) {
-						return;
-					}
-
-					// starts conflicts with endsParent which we need to make sure the child
-					// rule is not matched multiple times
-					if (truthy(mode.starts)) {
-						throw new IllegalStateException("beforeMatch cannot be used with starts");
-					}
-
-					Mode originalMode = Js.assign(new Mode(), mode);
-					for (String key : mode.keys()) {
-						mode.remove(key);
-					}
-
-					mode.begin = Regex.concat(source(originalMode.get("beforeMatch")), Regex.lookahead(originalMode.begin));
-					mode.starts = new Mode()
-						.relevance(0)
-						.contains(Js.assign(originalMode, new Mode().endsParent(true)));
-					mode.relevance = 0;
-
-					originalMode.remove("beforeMatch");
-				})
 			.contains(
 				// Roxygen comments
 				hljs.COMMENT("#'", "$", new Mode()
@@ -101,7 +76,7 @@ public final class R implements LanguageDefinition {
 								// preventing highlighting. This code is example R code, so nested
 								// doctags shouldn’t be treated as such. See
 								// `test/markup/r/roxygen.txt` for an example.
-								.className("doctag")
+								.scope("doctag")
 								.begin("@examples")
 								.starts(new Mode()
 									.contains(
@@ -116,25 +91,25 @@ public final class R implements LanguageDefinition {
 							new Mode()
 								// Handle `@param` to highlight the parameter name following
 								// after.
-								.className("doctag")
+								.scope("doctag")
 								.begin("@param")
 								.end("$")
 								.contains(
 									new Mode()
-										.className("variable")
+										.scope("variable")
 										.variants(
 											new Mode().begin(IDENT_RE),
 											new Mode().begin("`(?:\\\\.|[^`\\\\])+`"))
 										.endsParent(true)),
 							new Mode()
-								.className("doctag")
+								.scope("doctag")
 								.begin("@[a-zA-Z]+"),
 							new Mode()
-								.className("meta-keyword")
+								.scope("keyword")
 								.begin("\\\\[a-zA-Z]+"))),
 				hljs.HASH_COMMENT_MODE,
 				new Mode()
-					.className("string")
+					.scope("string")
 					.contains(hljs.BACKSLASH_ESCAPE)
 					.variants(
 						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]\"(-*)\\(").end("\\)(-*)\"")),
@@ -145,31 +120,65 @@ public final class R implements LanguageDefinition {
 						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]'(-*)\\[").end("\\](-*)'")),
 						new Mode().begin("\"").end("\"").relevance(0),
 						new Mode().begin("'").end("'").relevance(0)),
+				// Matching numbers immediately following punctuation and operators is
+				// tricky since we need to look at the character ahead of a number to
+				// ensure the number is not part of an identifier, and we cannot use
+				// negative look-behind assertions. So instead we explicitly handle all
+				// possible combinations of (operator|punctuation), number.
+				// TODO: replace with negative look-behind when available
+				// { begin: /(?<![a-zA-Z0-9._])0[xX][0-9a-fA-F]+\.[0-9a-fA-F]*[pP][+-]?\d+i?/ },
+				// { begin: /(?<![a-zA-Z0-9._])0[xX][0-9a-fA-F]+([pP][+-]?\d+)?[Li]?/ },
+				// { begin: /(?<![a-zA-Z0-9._])(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[Li]?/ }
 				new Mode()
-					.className("number")
 					.relevance(0)
-					.set("beforeMatch", "([^a-zA-Z0-9._])") // not part of an identifier
 					.variants(
-						// TODO: replace with negative look-behind when available
-						// { begin: /(?<![a-zA-Z0-9._])0[xX][0-9a-fA-F]+\.[0-9a-fA-F]*[pP][+-]?\d+i?/ },
-						// { begin: /(?<![a-zA-Z0-9._])0[xX][0-9a-fA-F]+([pP][+-]?\d+)?[Li]?/ },
-						// { begin: /(?<![a-zA-Z0-9._])(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[Li]?/ }
 						new Mode()
-							// Special case: only hexadecimal binary powers can contain fractions.
-							.match("0[xX][0-9a-fA-F]+\\.[0-9a-fA-F]*[pP][+-]?\\d+i?"),
+							.scope(scopes(
+								1, "operator",
+								2, "number"))
+							.match(list(
+								OPERATORS_RE,
+								NUMBER_TYPES_RE)),
 						new Mode()
-							.match("0[xX][0-9a-fA-F]+([pP][+-]?\\d+)?[Li]?"),
+							.scope(scopes(
+								1, "operator",
+								2, "number"))
+							.match(list(
+								"%[^%]*%",
+								NUMBER_TYPES_RE)),
 						new Mode()
-							.match("(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?[Li]?")),
+							.scope(scopes(
+								1, "punctuation",
+								2, "number"))
+							.match(list(
+								PUNCTUATION_RE,
+								NUMBER_TYPES_RE)),
+						new Mode()
+							.scope(scopes(2, "number"))
+							.match(list(
+								"[^a-zA-Z0-9._]|^", // not part of an identifier, or start of document
+								NUMBER_TYPES_RE))),
+				// Operators/punctuation when they're not directly followed by numbers
 				new Mode()
-					// infix operator
-					.begin("%")
-					.end("%"),
-				// relevance boost for assignment
+					// Relevance boost for the most common assignment form.
+					.scope(scopes(3, "operator"))
+					.match(list(
+						IDENT_RE,
+						"\\s+",
+						"<-",
+						"\\s+")),
 				new Mode()
-					.begin(Regex.concat(SIMPLE_IDENT, "\\s+<-\\s+")),
+					.scope("operator")
+					.relevance(0)
+					.variants(
+						new Mode().match(OPERATORS_RE),
+						new Mode().match("%[^%]*%")),
 				new Mode()
-					// escaped identifier
+					.scope("punctuation")
+					.relevance(0)
+					.match(PUNCTUATION_RE),
+				new Mode()
+					// Escaped identifier
 					.begin("`")
 					.end("`")
 					.contains(new Mode().begin("\\\\.")));

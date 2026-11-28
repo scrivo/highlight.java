@@ -2,6 +2,10 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -26,15 +30,75 @@ public final class Fsharp implements LanguageDefinition {
 				hljs.inherit(hljs.TITLE_MODE, new Mode()
 						.begin("'[a-zA-Z0-9_]+")));
 
+		List<String> KEYWORDS = list(
+			"abstract",
+			"and",
+			"as",
+			"assert",
+			"base",
+			"begin",
+			"class",
+			"default",
+			"delegate",
+			"do",
+			"done",
+			"downcast",
+			"downto",
+			"elif",
+			"else",
+			"end",
+			"exception",
+			"extern",
+			"false",
+			"finally",
+			"for",
+			"fun",
+			"function",
+			"global",
+			"if",
+			"in",
+			"inherit",
+			"inline",
+			"interface",
+			"internal",
+			"lazy",
+			"let",
+			"match",
+			"member",
+			"module",
+			"mutable",
+			"namespace",
+			"new",
+			"null",
+			"of",
+			"open",
+			"or",
+			"override",
+			"private",
+			"public",
+			"rec",
+			"return",
+			"sig",
+			"static",
+			"struct",
+			"then",
+			"to",
+			"true",
+			"try",
+			"type",
+			"upcast",
+			"use",
+			"val",
+			"void",
+			"when",
+			"while",
+			"with",
+			"yield");
+
 		return new Mode()
 			.name("F#")
 			.aliases("fs")
-			.keywords("abstract and as assert base begin class default delegate do done "
-					+ "downcast downto elif else end exception extern false finally for "
-					+ "fun function global if in inherit inline interface internal lazy let "
-					+ "match member module mutable namespace new null of open or "
-					+ "override private public rec return sig static struct then to "
-					+ "true try type upcast use val void when while with yield")
+			.keywords(KEYWORDS)
 			.illegal("\\/\\*")
 			.contains(
 				new Mode()

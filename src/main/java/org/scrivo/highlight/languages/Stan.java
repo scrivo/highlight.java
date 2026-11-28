@@ -479,6 +479,25 @@ public final class Stan implements LanguageDefinition {
 			"wiener",
 			"wishart");
 
+		Mode BLOCK_COMMENT = hljs.COMMENT("\\/\\*", "\\*\\/", new Mode()
+				.relevance(0)
+				.contains(
+					new Mode()
+						.className("doctag")
+						.match("@(return|param)")));
+
+		Mode INCLUDE = new Mode()
+			.className("meta")
+			.begin("^#include\\b")
+			.end("$")
+			.relevance(0) // relevance comes from keywords
+			.keywords("include")
+			.contains(
+				new Mode()
+					.match("[a-z][a-z-.]+")
+					.className("string"),
+				hljs.C_LINE_COMMENT_MODE);
+
 		return new Mode()
 			.name("Stan")
 			.aliases("stanfuncs")
@@ -489,16 +508,9 @@ public final class Stan implements LanguageDefinition {
 				"built_in", FUNCTIONS))
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
-				hljs.COMMENT("#", "$", new Mode()
-						.relevance(0)
-						.keywords(map("meta-keyword", "include"))),
-				hljs.COMMENT("\\/\\*", "\\*\\/", new Mode()
-						.relevance(0)
-						// highlight doc strings mentioned in Stan reference
-						.contains(
-							new Mode()
-								.className("doctag")
-								.begin("@(return|param)"))),
+				INCLUDE,
+				hljs.HASH_COMMENT_MODE,
+				BLOCK_COMMENT,
 				new Mode()
 					// hack: in range constraints, lower must follow "<"
 					.begin("<\\s*lower\\s*=")
@@ -510,8 +522,7 @@ public final class Stan implements LanguageDefinition {
 					.keywords("upper"),
 				new Mode()
 					.className("keyword")
-					.begin("\\btarget\\s*\\+=")
-					.relevance(10),
+					.begin("\\btarget\\s*\\+="),
 				new Mode()
 					.begin("~\\s*(" + hljs.IDENT_RE + ")\\s*\\(")
 					.keywords(DISTRIBUTIONS),

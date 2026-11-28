@@ -293,7 +293,7 @@ public final class Csharp implements LanguageDefinition {
 					.begin("#")
 					.end("$")
 					.keywords(map(
-						"meta-keyword", "if else elif endif define undef warning error line region endregion pragma checksum")),
+						"keyword", "if else elif endif define undef warning error line region endregion pragma checksum")),
 				STRING,
 				NUMBERS,
 				new Mode()
@@ -330,13 +330,13 @@ public final class Csharp implements LanguageDefinition {
 				new Mode()
 					// [Attributes("")]
 					.className("meta")
-					.begin("^\\s*\\[")
+					.begin("^\\s*\\[(?=[\\w])")
 					.excludeBegin(true)
 					.end("\\]")
 					.excludeEnd(true)
 					.contains(
 						new Mode()
-							.className("meta-string")
+							.className("string")
 							.begin("\"")
 							.end("\"")),
 				new Mode()

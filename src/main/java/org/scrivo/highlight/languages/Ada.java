@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -72,18 +74,87 @@ public final class Ada implements LanguageDefinition {
 					.endsParent(true)
 					.relevance(0));
 
+		List<String> KEYWORDS = list(
+			"abort",
+			"else",
+			"new",
+			"return",
+			"abs",
+			"elsif",
+			"not",
+			"reverse",
+			"abstract",
+			"end",
+			"accept",
+			"entry",
+			"select",
+			"access",
+			"exception",
+			"of",
+			"separate",
+			"aliased",
+			"exit",
+			"or",
+			"some",
+			"all",
+			"others",
+			"subtype",
+			"and",
+			"for",
+			"out",
+			"synchronized",
+			"array",
+			"function",
+			"overriding",
+			"at",
+			"tagged",
+			"generic",
+			"package",
+			"task",
+			"begin",
+			"goto",
+			"pragma",
+			"terminate",
+			"body",
+			"private",
+			"then",
+			"if",
+			"procedure",
+			"type",
+			"case",
+			"in",
+			"protected",
+			"constant",
+			"interface",
+			"is",
+			"raise",
+			"use",
+			"declare",
+			"range",
+			"delay",
+			"limited",
+			"record",
+			"when",
+			"delta",
+			"loop",
+			"rem",
+			"while",
+			"digits",
+			"renames",
+			"with",
+			"do",
+			"mod",
+			"requeue",
+			"xor");
+
 		return new Mode()
 			.name("Ada")
 			.case_insensitive(true)
-			.keywords(map(
-				"keyword", "abort else new return abs elsif not reverse abstract end "
-						+ "accept entry select access exception of separate aliased exit or some "
-						+ "all others subtype and for out synchronized array function overriding "
-						+ "at tagged generic package task begin goto pragma terminate "
-						+ "body private then if procedure type case in protected constant interface "
-						+ "is raise use declare range delay limited record when delta loop rem while "
-						+ "digits renames with do mod requeue xor",
-				"literal", "True False"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"literal", list(
+					"True",
+					"False")))
 			.contains(
 				COMMENTS,
 				// strings "foobar"

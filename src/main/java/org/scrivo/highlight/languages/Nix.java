@@ -23,16 +23,40 @@ public final class Nix implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Map<String, String> NIX_KEYWORDS = map(
-			"keyword", "rec with let in inherit assert if else then",
-			"literal", "true false or and null",
-			"built_in", "import abort baseNameOf dirOf isNull builtins map removeAttrs throw "
-					+ "toString derivation");
+		Map<String, Object> KEYWORDS = objectMap(
+			"keyword", list(
+				"rec",
+				"with",
+				"let",
+				"in",
+				"inherit",
+				"assert",
+				"if",
+				"else",
+				"then"),
+			"literal", list(
+				"true",
+				"false",
+				"or",
+				"and",
+				"null"),
+			"built_in", list(
+				"import",
+				"abort",
+				"baseNameOf",
+				"dirOf",
+				"isNull",
+				"builtins",
+				"map",
+				"removeAttrs",
+				"throw",
+				"toString",
+				"derivation"));
 		Mode ANTIQUOTE = new Mode()
 			.className("subst")
 			.begin("\\$\\{")
 			.end("\\}")
-			.keywords(NIX_KEYWORDS);
+			.keywords(KEYWORDS);
 		Mode ATTRS = new Mode()
 			.begin("[a-zA-Z0-9-_]+(\\s*=)")
 			.returnBegin(true)
@@ -61,7 +85,7 @@ public final class Nix implements LanguageDefinition {
 		return new Mode()
 			.name("Nix")
 			.aliases("nixos")
-			.keywords(NIX_KEYWORDS)
+			.keywords(KEYWORDS)
 			.contains(EXPRESSIONS);
 	}
 }

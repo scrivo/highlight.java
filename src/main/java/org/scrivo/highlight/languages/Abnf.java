@@ -5,7 +5,6 @@ package org.scrivo.highlight.languages;
 import static org.scrivo.highlight.Js.*;
 
 import java.util.List;
-import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
@@ -24,11 +23,9 @@ public final class Abnf implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Map<String, String> regexes = map(
-			"ruleDeclaration", "^[a-zA-Z][a-zA-Z0-9-]*",
-			"unexpectedChars", "[!@#$^&',?+~`|:]");
+		String IDENT = "^[a-zA-Z][a-zA-Z0-9-]*";
 
-		List<String> keywords = list(
+		List<String> KEYWORDS = list(
 			"ALPHA",
 			"BIT",
 			"CHAR",
@@ -46,39 +43,44 @@ public final class Abnf implements LanguageDefinition {
 			"VCHAR",
 			"WSP");
 
-		Mode commentMode = hljs.COMMENT(";", "$");
+		Mode COMMENT = hljs.COMMENT(";", "$");
 
-		Mode terminalBinaryMode = new Mode()
-			.className("symbol")
-			.begin("%b[0-1]+(-[0-1]+|(\\.[0-1]+)+){0,1}");
+		Mode TERMINAL_BINARY = new Mode()
+			.scope("symbol")
+			.match("%b[0-1]+(-[0-1]+|(\\.[0-1]+)+)?");
 
-		Mode terminalDecimalMode = new Mode()
-			.className("symbol")
-			.begin("%d[0-9]+(-[0-9]+|(\\.[0-9]+)+){0,1}");
+		Mode TERMINAL_DECIMAL = new Mode()
+			.scope("symbol")
+			.match("%d[0-9]+(-[0-9]+|(\\.[0-9]+)+)?");
 
-		Mode terminalHexadecimalMode = new Mode()
-			.className("symbol")
-			.begin("%x[0-9A-F]+(-[0-9A-F]+|(\\.[0-9A-F]+)+){0,1}");
+		Mode TERMINAL_HEXADECIMAL = new Mode()
+			.scope("symbol")
+			.match("%x[0-9A-F]+(-[0-9A-F]+|(\\.[0-9A-F]+)+)?");
 
-		Mode caseSensitivityIndicatorMode = new Mode()
-			.className("symbol")
-			.begin("%[si]");
+		Mode CASE_SENSITIVITY = new Mode()
+			.scope("symbol")
+			.match("%[si](?=\".*\")");
 
-		Mode ruleDeclarationMode = new Mode()
-			.className("attribute")
-			.begin(Regex.concat(regexes.get("ruleDeclaration"), "(?=\\s*=)"));
+		Mode RULE_DECLARATION = new Mode()
+			.scope("attribute")
+			.match(Regex.concat(IDENT, "(?=\\s*=)"));
+
+		Mode ASSIGNMENT = new Mode()
+			.scope("operator")
+			.match("=\\/?");
 
 		return new Mode()
 			.name("Augmented Backus-Naur Form")
-			.illegal(regexes.get("unexpectedChars"))
-			.keywords(keywords)
+			.illegal("[!@#$^&',?+~`|:]")
+			.keywords(KEYWORDS)
 			.contains(
-				ruleDeclarationMode,
-				commentMode,
-				terminalBinaryMode,
-				terminalDecimalMode,
-				terminalHexadecimalMode,
-				caseSensitivityIndicatorMode,
+				ASSIGNMENT,
+				RULE_DECLARATION,
+				COMMENT,
+				TERMINAL_BINARY,
+				TERMINAL_DECIMAL,
+				TERMINAL_HEXADECIMAL,
+				CASE_SENSITIVITY,
 				hljs.QUOTE_STRING_MODE,
 				hljs.NUMBER_MODE);
 	}

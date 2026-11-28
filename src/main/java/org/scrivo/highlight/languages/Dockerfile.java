@@ -2,6 +2,10 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -20,11 +24,20 @@ public final class Dockerfile implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> KEYWORDS = list(
+			"from",
+			"maintainer",
+			"expose",
+			"env",
+			"arg",
+			"user",
+			"onbuild",
+			"stopsignal");
 		return new Mode()
 			.name("Dockerfile")
 			.aliases("docker")
 			.case_insensitive(true)
-			.keywords("from maintainer expose env arg user onbuild stopsignal")
+			.keywords(KEYWORDS)
 			.contains(
 				hljs.HASH_COMMENT_MODE,
 				hljs.APOS_STRING_MODE,

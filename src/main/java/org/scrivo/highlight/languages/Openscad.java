@@ -35,7 +35,7 @@ public final class Openscad implements LanguageDefinition {
 				.set("illegal", null));
 		Mode PREPRO = new Mode()
 			.className("meta")
-			.keywords(map("meta-keyword", "include use"))
+			.keywords(map("keyword", "include use"))
 			.begin("include|use <")
 			.end(">");
 		Mode PARAMS = new Mode()

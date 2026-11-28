@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -20,16 +22,44 @@ public final class Clean implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> KEYWORDS = list(
+			"if",
+			"let",
+			"in",
+			"with",
+			"where",
+			"case",
+			"of",
+			"class",
+			"instance",
+			"otherwise",
+			"implementation",
+			"definition",
+			"system",
+			"module",
+			"from",
+			"import",
+			"qualified",
+			"as",
+			"special",
+			"code",
+			"inline",
+			"foreign",
+			"export",
+			"ccall",
+			"stdcall",
+			"generic",
+			"derive",
+			"infix",
+			"infixl",
+			"infixr");
 		return new Mode()
 			.name("Clean")
 			.aliases(
 				"icl",
 				"dcl")
-			.keywords(map(
-				"keyword", "if let in with where case of class instance otherwise "
-						+ "implementation definition system module from import qualified as "
-						+ "special code inline foreign export ccall stdcall generic derive "
-						+ "infix infixl infixr",
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
 				"built_in", "Int Real Char Bool",
 				"literal", "True False"))
 			.contains(

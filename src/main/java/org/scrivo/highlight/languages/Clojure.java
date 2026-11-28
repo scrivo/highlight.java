@@ -30,7 +30,7 @@ public final class Clojure implements LanguageDefinition {
 		String globals = "def defonce defprotocol defstruct defmulti defmethod defn- defn defmacro deftype defrecord";
 		Map<String, String> keywords = map(
 			"$pattern", SYMBOL_RE,
-			"builtin-name", globals + " "
+			"built_in", globals + " "
 					+ "cond apply if-not if-let if not not= =|0 <|0 >|0 <=|0 >=|0 ==|0 +|0 /|0 *|0 -|0 rem "
 					+ "quot neg? pos? delay? symbol? keyword? true? false? integer? empty? coll? list? "
 					+ "set? ifn? fn? associative? sequential? sorted? counted? reversible? number? decimal? "
@@ -78,7 +78,8 @@ public final class Clojure implements LanguageDefinition {
 			.begin("\\b(true|false|nil)\\b");
 		Mode COLLECTION = new Mode()
 			.begin("[\\[\\{]")
-			.end("[\\]\\}]");
+			.end("[\\]\\}]")
+			.relevance(0);
 		Mode HINT = new Mode()
 			.className("comment")
 			.begin("\\^" + SYMBOL_RE);
@@ -112,7 +113,9 @@ public final class Clojure implements LanguageDefinition {
 
 		Mode GLOBAL = new Mode()
 			.beginKeywords(globals)
-			.lexemes(SYMBOL_RE)
+			.keywords(map(
+				"$pattern", SYMBOL_RE,
+				"keyword", globals))
 			.end("(\\[|#|\\d|\"|:|\\{|\\)|\\(|$)")
 			.contains(Js.<Mode>concat(list(
 					new Mode()

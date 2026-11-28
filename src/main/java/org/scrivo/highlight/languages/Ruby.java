@@ -106,13 +106,12 @@ public final class Ruby implements LanguageDefinition {
 					.begin("\\B\\?\\\\(c|C-)[\\x20-\\x7e]"),
 				new Mode()
 					.begin("\\B\\?\\\\?\\S"),
+				// heredocs
 				new Mode()
-					// heredocs
-					.begin("<<[-~]?'?(\\w+)\\n(?:[^\\n]*\\n)*?\\s*\\1\\b")
-					.returnBegin(true)
+					// this guard makes sure that we have an entire heredoc and not a false
+					// positive (auto-detect, etc.)
+					.begin(Regex.concat("<<[-~]?'?", Regex.lookahead("(\\w+)(?=\\W)[^\\n]*\\n(?:[^\\n]*\\n)*?\\s*\\1\\b")))
 					.contains(
-						new Mode()
-							.begin("<<[-~]?'?"),
 						hljs.END_SAME_AS_BEGIN(new Mode()
 								.begin("(\\w+)")
 								.end("(\\w+)")

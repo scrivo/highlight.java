@@ -10,7 +10,7 @@ import org.scrivo.highlight.Mode;
  * Language: .properties
  * Contributors: Valentin Aitken &lt;valentin&#64;nalisbg.com&gt;, Egor Rogov &lt;e.rogov&#64;postgrespro.ru&gt;
  * Website: https://en.wikipedia.org/wiki/.properties
- * Category: common, config
+ * Category: config
  */
 public final class Properties implements LanguageDefinition {
 
@@ -26,8 +26,7 @@ public final class Properties implements LanguageDefinition {
 		String EQUAL_DELIM = WS0 + "[:=]" + WS0;
 		String WS_DELIM = WS1;
 		String DELIM = "(" + EQUAL_DELIM + "|" + WS_DELIM + ")";
-		String KEY_ALPHANUM = "([^\\\\\\W:= \\t\\f\\n]|\\\\.)+";
-		String KEY_OTHER = "([^\\\\:= \\t\\f\\n]|\\\\.)+";
+		String KEY = "([^\\\\:= \\t\\f\\n]|\\\\.)+";
 
 		Mode DELIM_AND_VALUE = new Mode()
 			// skip DELIM
@@ -39,45 +38,36 @@ public final class Properties implements LanguageDefinition {
 				.end("$")
 				.relevance(0)
 				.contains(
-					new Mode().begin("\\\\\\\\"),
-					new Mode().begin("\\\\\\n")));
+					new Mode()
+						.begin("\\\\\\\\"),
+					new Mode()
+						.begin("\\\\\\n")));
 
 		return new Mode()
 			.name(".properties")
+			.disableAutodetect(true)
 			.case_insensitive(true)
 			.illegal("\\S")
 			.contains(
 				hljs.COMMENT("^\\s*[!#]", "$"),
 				// key: everything until whitespace or = or : (taking into account backslashes)
-				// case of a "normal" key
+				// case of a key-value pair
 				new Mode()
 					.returnBegin(true)
 					.variants(
-						new Mode().begin(KEY_ALPHANUM + EQUAL_DELIM).relevance(1),
-						new Mode().begin(KEY_ALPHANUM + WS_DELIM).relevance(0))
+						new Mode()
+							.begin(KEY + EQUAL_DELIM),
+						new Mode()
+							.begin(KEY + WS_DELIM))
 					.contains(
 						new Mode()
 							.className("attr")
-							.begin(KEY_ALPHANUM)
-							.endsParent(true)
-							.relevance(0))
-					.starts(DELIM_AND_VALUE),
-				// case of key containing non-alphanumeric chars => relevance = 0
-				new Mode()
-					.begin(KEY_OTHER + DELIM)
-					.returnBegin(true)
-					.relevance(0)
-					.contains(
-						new Mode()
-							.className("meta")
-							.begin(KEY_OTHER)
-							.endsParent(true)
-							.relevance(0))
+							.begin(KEY)
+							.endsParent(true))
 					.starts(DELIM_AND_VALUE),
 				// case of an empty key
 				new Mode()
 					.className("attr")
-					.relevance(0)
-					.begin(KEY_OTHER + WS0 + "$"));
+					.begin(KEY + WS0 + "$"));
 	}
 }

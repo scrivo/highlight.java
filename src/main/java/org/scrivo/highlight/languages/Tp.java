@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -45,16 +47,92 @@ public final class Tp implements LanguageDefinition {
 				hljs.QUOTE_STRING_MODE, /* for pos section at bottom */
 				TPLABEL);
 
+		List<String> KEYWORDS = list(
+			"ABORT",
+			"ACC",
+			"ADJUST",
+			"AND",
+			"AP_LD",
+			"BREAK",
+			"CALL",
+			"CNT",
+			"COL",
+			"CONDITION",
+			"CONFIG",
+			"DA",
+			"DB",
+			"DIV",
+			"DETECT",
+			"ELSE",
+			"END",
+			"ENDFOR",
+			"ERR_NUM",
+			"ERROR_PROG",
+			"FINE",
+			"FOR",
+			"GP",
+			"GUARD",
+			"INC",
+			"IF",
+			"JMP",
+			"LINEAR_MAX_SPEED",
+			"LOCK",
+			"MOD",
+			"MONITOR",
+			"OFFSET",
+			"Offset",
+			"OR",
+			"OVERRIDE",
+			"PAUSE",
+			"PREG",
+			"PTH",
+			"RT_LD",
+			"RUN",
+			"SELECT",
+			"SKIP",
+			"Skip",
+			"TA",
+			"TB",
+			"TO",
+			"TOOL_OFFSET",
+			"Tool_Offset",
+			"UF",
+			"UT",
+			"UFRAME_NUM",
+			"UTOOL_NUM",
+			"UNLOCK",
+			"WAIT",
+			"X",
+			"Y",
+			"Z",
+			"W",
+			"P",
+			"R",
+			"STRLEN",
+			"SUBSTR",
+			"FINDSTR",
+			"VOFFSET",
+			"PROG",
+			"ATTR",
+			"MN",
+			"POS");
+		List<String> LITERALS = list(
+			"ON",
+			"OFF",
+			"max_speed",
+			"LPOS",
+			"JPOS",
+			"ENABLE",
+			"DISABLE",
+			"START",
+			"STOP",
+			"RESET");
+
 		return new Mode()
 			.name("TP")
-			.keywords(map(
-				"keyword", "ABORT ACC ADJUST AND AP_LD BREAK CALL CNT COL CONDITION CONFIG DA DB "
-						+ "DIV DETECT ELSE END ENDFOR ERR_NUM ERROR_PROG FINE FOR GP GUARD INC "
-						+ "IF JMP LINEAR_MAX_SPEED LOCK MOD MONITOR OFFSET Offset OR OVERRIDE "
-						+ "PAUSE PREG PTH RT_LD RUN SELECT SKIP Skip TA TB TO TOOL_OFFSET "
-						+ "Tool_Offset UF UT UFRAME_NUM UTOOL_NUM UNLOCK WAIT X Y Z W P R STRLEN "
-						+ "SUBSTR FINDSTR VOFFSET PROG ATTR MN POS",
-				"literal", "ON OFF max_speed LPOS JPOS ENABLE DISABLE START STOP RESET"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"literal", LITERALS))
 			.contains(
 				TPDATA,
 				TPIO,

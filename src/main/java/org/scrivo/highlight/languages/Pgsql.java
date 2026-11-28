@@ -292,6 +292,7 @@ public final class Pgsql implements LanguageDefinition {
 			.aliases(
 				"postgres",
 				"postgresql")
+			.supersetOf("sql")
 			.case_insensitive(true)
 			.keywords(map(
 				"keyword", SQL_KW + PLPGSQL_KW + ROLE_ATTRS,

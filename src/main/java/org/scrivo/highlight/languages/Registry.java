@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "10.7.3";
+	public static final String HIGHLIGHT_JS_VERSION = "11.0.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -47,12 +47,11 @@ public final class Registry {
 		add(languages, aliases, classes, "avrasm", Avrasm.class, Avrasm::new);
 		add(languages, aliases, classes, "awk", Awk.class, Awk::new);
 		add(languages, aliases, classes, "axapta", Axapta.class, Axapta::new, "x++");
-		add(languages, aliases, classes, "bash", Bash.class, Bash::new, "sh", "zsh");
+		add(languages, aliases, classes, "bash", Bash.class, Bash::new, "sh");
 		add(languages, aliases, classes, "basic", Basic.class, Basic::new);
 		add(languages, aliases, classes, "bnf", Bnf.class, Bnf::new);
 		add(languages, aliases, classes, "brainfuck", Brainfuck.class, Brainfuck::new, "bf");
 		add(languages, aliases, classes, "c", C.class, C::new, "h");
-		add(languages, aliases, classes, "c-like", CLike.class, CLike::new);
 		add(languages, aliases, classes, "cal", Cal.class, Cal::new);
 		add(languages, aliases, classes, "capnproto", Capnproto.class, Capnproto::new, "capnp");
 		add(languages, aliases, classes, "ceylon", Ceylon.class, Ceylon::new);
@@ -71,7 +70,7 @@ public final class Registry {
 		add(languages, aliases, classes, "css", Css.class, Css::new);
 		add(languages, aliases, classes, "d", D.class, D::new);
 		add(languages, aliases, classes, "dart", Dart.class, Dart::new);
-		add(languages, aliases, classes, "delphi", Delphi.class, Delphi::new, "dpr", "dfm", "pas", "pascal", "freepascal", "lazarus", "lpr", "lfm");
+		add(languages, aliases, classes, "delphi", Delphi.class, Delphi::new, "dpr", "dfm", "pas", "pascal");
 		add(languages, aliases, classes, "diff", Diff.class, Diff::new, "patch");
 		add(languages, aliases, classes, "django", Django.class, Django::new, "jinja");
 		add(languages, aliases, classes, "dns", Dns.class, Dns::new, "bind", "zone");
@@ -106,7 +105,6 @@ public final class Registry {
 		add(languages, aliases, classes, "haskell", Haskell.class, Haskell::new, "hs");
 		add(languages, aliases, classes, "haxe", Haxe.class, Haxe::new, "hx");
 		add(languages, aliases, classes, "hsp", Hsp.class, Hsp::new);
-		add(languages, aliases, classes, "htmlbars", Htmlbars.class, Htmlbars::new, "hbs", "html.hbs", "html.handlebars", "htmlbars");
 		add(languages, aliases, classes, "http", Http.class, Http::new, "https");
 		add(languages, aliases, classes, "hy", Hy.class, Hy::new, "hylang");
 		add(languages, aliases, classes, "inform7", Inform7.class, Inform7::new, "i7");
@@ -144,6 +142,7 @@ public final class Registry {
 		add(languages, aliases, classes, "monkey", Monkey.class, Monkey::new);
 		add(languages, aliases, classes, "moonscript", Moonscript.class, Moonscript::new, "moon");
 		add(languages, aliases, classes, "n1ql", N1ql.class, N1ql::new);
+		add(languages, aliases, classes, "nestedtext", Nestedtext.class, Nestedtext::new, "nt");
 		add(languages, aliases, classes, "nginx", Nginx.class, Nginx::new, "nginxconf");
 		add(languages, aliases, classes, "nim", Nim.class, Nim::new);
 		add(languages, aliases, classes, "nix", Nix.class, Nix::new, "nixos");
@@ -157,12 +156,12 @@ public final class Registry {
 		add(languages, aliases, classes, "perl", Perl.class, Perl::new, "pl", "pm");
 		add(languages, aliases, classes, "pf", Pf.class, Pf::new, "pf.conf");
 		add(languages, aliases, classes, "pgsql", Pgsql.class, Pgsql::new, "postgres", "postgresql");
-		add(languages, aliases, classes, "php", Php.class, Php::new, "php3", "php4", "php5", "php6", "php7", "php8");
+		add(languages, aliases, classes, "php", Php.class, Php::new);
 		add(languages, aliases, classes, "php-template", PhpTemplate.class, PhpTemplate::new);
 		add(languages, aliases, classes, "plaintext", Plaintext.class, Plaintext::new, "text", "txt");
 		add(languages, aliases, classes, "pony", Pony.class, Pony::new);
 		add(languages, aliases, classes, "powershell", Powershell.class, Powershell::new, "ps", "ps1");
-		add(languages, aliases, classes, "processing", Processing.class, Processing::new);
+		add(languages, aliases, classes, "processing", Processing.class, Processing::new, "pde");
 		add(languages, aliases, classes, "profile", Profile.class, Profile::new);
 		add(languages, aliases, classes, "prolog", Prolog.class, Prolog::new);
 		add(languages, aliases, classes, "properties", Properties.class, Properties::new);
@@ -187,13 +186,12 @@ public final class Registry {
 		add(languages, aliases, classes, "scheme", Scheme.class, Scheme::new);
 		add(languages, aliases, classes, "scilab", Scilab.class, Scilab::new, "sci");
 		add(languages, aliases, classes, "scss", Scss.class, Scss::new);
-		add(languages, aliases, classes, "shell", Shell.class, Shell::new, "console");
+		add(languages, aliases, classes, "shell", Shell.class, Shell::new, "console", "shellsession");
 		add(languages, aliases, classes, "smali", Smali.class, Smali::new);
 		add(languages, aliases, classes, "smalltalk", Smalltalk.class, Smalltalk::new, "st");
 		add(languages, aliases, classes, "sml", Sml.class, Sml::new, "ml");
 		add(languages, aliases, classes, "sqf", Sqf.class, Sqf::new);
 		add(languages, aliases, classes, "sql", Sql.class, Sql::new);
-		add(languages, aliases, classes, "sql_more", SqlMore.class, SqlMore::new, "mysql", "oracle");
 		add(languages, aliases, classes, "stan", Stan.class, Stan::new, "stanfuncs");
 		add(languages, aliases, classes, "stata", Stata.class, Stata::new, "do", "ado");
 		add(languages, aliases, classes, "step21", Step21.class, Step21::new, "p21", "step", "stp");
@@ -214,6 +212,8 @@ public final class Registry {
 		add(languages, aliases, classes, "verilog", Verilog.class, Verilog::new, "v", "sv", "svh");
 		add(languages, aliases, classes, "vhdl", Vhdl.class, Vhdl::new);
 		add(languages, aliases, classes, "vim", Vim.class, Vim::new);
+		add(languages, aliases, classes, "wasm", Wasm.class, Wasm::new);
+		add(languages, aliases, classes, "wren", Wren.class, Wren::new);
 		add(languages, aliases, classes, "x86asm", X86asm.class, X86asm::new);
 		add(languages, aliases, classes, "xl", Xl.class, Xl::new, "tao");
 		add(languages, aliases, classes, "xml", Xml.class, Xml::new, "html", "xhtml", "rss", "atom", "xjb", "xsd", "xsl", "plist", "wsf", "svg");

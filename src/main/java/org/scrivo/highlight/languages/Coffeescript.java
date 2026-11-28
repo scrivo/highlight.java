@@ -19,7 +19,7 @@ import org.scrivo.highlight.languages.lib.Ecmascript;
  * Author: Dmytrii Nagirniak &lt;dnagir&#64;gmail.com&gt;
  * Contributors: Oleg Efimov &lt;efimovov&#64;gmail.com&gt;, Cédric Néhémie &lt;cedric.nehemie&#64;gmail.com&gt;
  * Description: CoffeeScript is a programming language that transcompiles to JavaScript. For info about language see http://coffeescript.org/
- * Category: common, scripting
+ * Category: scripting
  * Website: https://coffeescript.org
  */
 public final class Coffeescript implements LanguageDefinition {
@@ -149,46 +149,40 @@ public final class Coffeescript implements LanguageDefinition {
 				"iced")
 			.keywords(KEYWORDS)
 			.illegal("\\/\\*")
-			.contains(Js.<Mode>concat(EXPRESSIONS, list(
-					hljs.COMMENT("###", "###"),
-					hljs.HASH_COMMENT_MODE,
-					new Mode()
-						.className("function")
-						.begin("^\\s*" + JS_IDENT_RE + "\\s*=\\s*" + POSSIBLE_PARAMS_RE)
-						.end("[-=]>")
-						.returnBegin(true)
-						.contains(
-							TITLE,
-							PARAMS),
-					new Mode()
-						// anonymous function start
-						.begin("[:\\(,=]\\s*")
-						.relevance(0)
-						.contains(
-							new Mode()
-								.className("function")
-								.begin(POSSIBLE_PARAMS_RE)
-								.end("[-=]>")
-								.returnBegin(true)
-								.contains(PARAMS)),
-					new Mode()
-						.className("class")
-						.beginKeywords("class")
-						.end("$")
-						.illegal("[:=\"\\[\\]]")
-						.contains(
-							new Mode()
-								.beginKeywords("extends")
-								.endsWithParent(true)
-								.illegal("[:=\"\\[\\]]")
-								.contains(TITLE),
-							TITLE),
-					new Mode()
-						.begin(JS_IDENT_RE + ":")
-						.end(":")
-						.returnBegin(true)
-						.returnEnd(true)
-						.relevance(0))));
+			.contains(Js.<Mode>concat(Js.<Mode>list(), EXPRESSIONS, hljs.COMMENT("###", "###"), hljs.HASH_COMMENT_MODE, new Mode()
+					.className("function")
+					.begin("^\\s*" + JS_IDENT_RE + "\\s*=\\s*" + POSSIBLE_PARAMS_RE)
+					.end("[-=]>")
+					.returnBegin(true)
+					.contains(
+						TITLE,
+						PARAMS), new Mode()
+					// anonymous function start
+					.begin("[:\\(,=]\\s*")
+					.relevance(0)
+					.contains(
+						new Mode()
+							.className("function")
+							.begin(POSSIBLE_PARAMS_RE)
+							.end("[-=]>")
+							.returnBegin(true)
+							.contains(PARAMS)), new Mode()
+					.className("class")
+					.beginKeywords("class")
+					.end("$")
+					.illegal("[:=\"\\[\\]]")
+					.contains(
+						new Mode()
+							.beginKeywords("extends")
+							.endsWithParent(true)
+							.illegal("[:=\"\\[\\]]")
+							.contains(TITLE),
+						TITLE), new Mode()
+					.begin(JS_IDENT_RE + ":")
+					.end(":")
+					.returnBegin(true)
+					.returnEnd(true)
+					.relevance(0)));
 	}
 
 	private static Predicate<String> excluding(List<String> list) {

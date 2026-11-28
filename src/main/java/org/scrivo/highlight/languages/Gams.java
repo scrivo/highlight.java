@@ -113,7 +113,7 @@ public final class Gams implements LanguageDefinition {
 					.returnBegin(true)
 					.contains(
 						new Mode()
-							.className("meta-keyword")
+							.className("keyword")
 							.begin("^\\$[a-z0-9]+")),
 				hljs.COMMENT("^\\*", "$"),
 				hljs.C_LINE_COMMENT_MODE,

@@ -117,7 +117,7 @@ public final class Verilog implements LanguageDefinition {
 					.begin("`")
 					.end("$")
 					.keywords(map(
-						"meta-keyword", "define __FILE__ "
+						"keyword", "define __FILE__ "
 								+ "__LINE__ begin_keywords celldefine default_nettype define "
 								+ "else elsif end_keywords endcelldefine endif ifdef ifndef "
 								+ "include line nounconnected_drive pragma resetall timescale "

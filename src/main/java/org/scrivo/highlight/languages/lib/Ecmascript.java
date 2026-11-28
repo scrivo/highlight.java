@@ -69,7 +69,7 @@ public final class Ecmascript {
 		"NaN",
 		"Infinity"));
 
-	private static final List<String> TYPES = List.copyOf(list(
+	public static final List<String> TYPES = List.copyOf(list(
 		"Intl",
 		"DataView",
 		"Number",
@@ -105,7 +105,7 @@ public final class Ecmascript {
 		"BigUint64Array",
 		"BigInt"));
 
-	private static final List<String> ERROR_TYPES = List.copyOf(list(
+	public static final List<String> ERROR_TYPES = List.copyOf(list(
 		"EvalError",
 		"InternalError",
 		"RangeError",
@@ -114,7 +114,7 @@ public final class Ecmascript {
 		"TypeError",
 		"URIError"));
 
-	private static final List<String> BUILT_IN_GLOBALS = List.copyOf(list(
+	public static final List<String> BUILT_IN_GLOBALS = List.copyOf(list(
 		"setInterval",
 		"setTimeout",
 		"clearInterval",
@@ -133,7 +133,7 @@ public final class Ecmascript {
 		"escape",
 		"unescape"));
 
-	private static final List<String> BUILT_IN_VARIABLES = List.copyOf(list(
+	public static final List<String> BUILT_IN_VARIABLES = List.copyOf(list(
 		"arguments",
 		"this",
 		"super",
@@ -144,5 +144,5 @@ public final class Ecmascript {
 		"module",
 		"global")); // Node.js
 
-	public static final List<String> BUILT_INS = List.copyOf(Js.<String>concat(Js.<String>list(), BUILT_IN_GLOBALS, BUILT_IN_VARIABLES, TYPES, ERROR_TYPES));
+	public static final List<String> BUILT_INS = List.copyOf(Js.<String>concat(Js.<String>list(), BUILT_IN_GLOBALS, TYPES, ERROR_TYPES));
 }

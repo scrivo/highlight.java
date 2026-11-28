@@ -4,11 +4,7 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
-import java.util.List;
-import java.util.Map;
-
 import org.scrivo.highlight.Hljs;
-import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
@@ -17,7 +13,7 @@ import org.scrivo.highlight.Mode;
  * Description: JSON (JavaScript Object Notation) is a lightweight data-interchange format.
  * Author: Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
  * Website: http://www.json.org
- * Category: common, protocols
+ * Category: common, protocols, web
  */
 public final class Json implements LanguageDefinition {
 
@@ -25,46 +21,36 @@ public final class Json implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Map<String, String> LITERALS = map("literal", "true false null");
-		List<Mode> ALLOWED_COMMENTS = list(
-			hljs.C_LINE_COMMENT_MODE,
-			hljs.C_BLOCK_COMMENT_MODE);
-		List<Mode> TYPES = list(
-			hljs.QUOTE_STRING_MODE,
-			hljs.C_NUMBER_MODE);
-		Mode VALUE_CONTAINER = new Mode()
-			.end(",")
-			.endsWithParent(true)
-			.excludeEnd(true)
-			.contains(TYPES)
-			.keywords(LITERALS);
-		Mode OBJECT = new Mode()
-			.begin("\\{")
-			.end("\\}")
-			.contains(Js.<Mode>concat(list(
-					new Mode()
-						.className("attr")
-						.begin("\"")
-						.end("\"")
-						.contains(hljs.BACKSLASH_ESCAPE)
-						.illegal("\\n"),
-					hljs.inherit(VALUE_CONTAINER, new Mode()
-							.begin(":"))), ALLOWED_COMMENTS))
-			.illegal("\\S");
-		Mode ARRAY = new Mode()
-			.begin("\\[")
-			.end("\\]")
-			.contains(hljs.inherit(VALUE_CONTAINER)) // inherit is a workaround for a bug that makes shared modes with endsWithParent compile only the ending of one of the parents
-			.illegal("\\S");
-		TYPES.add(OBJECT);
-		TYPES.add(ARRAY);
-		for (Mode rule : ALLOWED_COMMENTS) {
-			TYPES.add(rule);
-		}
+		Mode ATTRIBUTE = new Mode()
+			.className("attr")
+			.begin("\"(\\\\.|[^\\\\\"\\r\\n])*\"(?=\\s*:)")
+			.relevance(1.01);
+		Mode PUNCTUATION = new Mode()
+			.match("[{}[\\],:]")
+			.className("punctuation")
+			.relevance(0);
+
+		// normally we would rely on `keywords` for this but using a mode here allows us
+		// to use the very tight `illegal: \S` rule later to flag any other character
+		// as illegal indicating that despite looking like JSON we do not truly have
+		// JSON and thus improve false-positively greatly since JSON will try and claim
+		// all sorts of JSON looking stuff
+		Mode LITERALS = new Mode()
+			.beginKeywords(join(list(
+				"true",
+				"false",
+				"null"), " "));
+
 		return new Mode()
 			.name("JSON")
-			.contains(TYPES)
-			.keywords(LITERALS)
+			.contains(
+				ATTRIBUTE,
+				PUNCTUATION,
+				hljs.QUOTE_STRING_MODE,
+				LITERALS,
+				hljs.C_NUMBER_MODE,
+				hljs.C_LINE_COMMENT_MODE,
+				hljs.C_BLOCK_COMMENT_MODE)
 			.illegal("\\S");
 	}
 }

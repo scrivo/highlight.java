@@ -43,10 +43,10 @@ public final class Swift implements LanguageDefinition {
 		// https://docs.swift.org/swift-book/ReferenceManual/LexicalStructure.html#ID413
 		// https://docs.swift.org/swift-book/ReferenceManual/zzSummaryOfTheGrammar.html
 		Mode DOT_KEYWORD = new Mode()
-			.className("keyword")
-			.begin(Regex.concat("\\.", Regex.lookahead(Regex.either(Js.<String>concat(Js.<String>list(), KwsSwift.dotKeywords, KwsSwift.optionalDotKeywords).toArray(new String[0])))))
-			.end(Regex.either(Js.<String>concat(Js.<String>list(), KwsSwift.dotKeywords, KwsSwift.optionalDotKeywords).toArray(new String[0])))
-			.excludeBegin(true);
+			.match(list(
+				"\\.",
+				Regex.either(Js.<String>concat(Js.<String>list(), KwsSwift.dotKeywords, KwsSwift.optionalDotKeywords).toArray(new String[0]))))
+			.className(scopes(2, "keyword"));
 		Mode KEYWORD_GUARD = new Mode()
 			// Consume .keyword to prevent highlighting properties and methods as keywords.
 			.match(Regex.concat("\\.", Regex.either(sources(KwsSwift.keywords).toArray(new String[0]))))
@@ -221,21 +221,6 @@ public final class Swift implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			.contains(Js.<Mode>concat(Js.<Mode>list(), Mode.SELF, TUPLE_ELEMENT_NAME, COMMENTS, KEYWORD_MODES, BUILT_INS, OPERATORS, NUMBER, STRING, IDENTIFIERS, ATTRIBUTES, TYPE));
 
-		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID362
-		// Matches both the keyword func and the function title.
-		// Grouping these lets us differentiate between the operator function <
-		// and the start of the generic parameter clause (also <).
-		Mode FUNC_PLUS_TITLE = new Mode()
-			.beginKeywords("func")
-			.contains(
-				new Mode()
-					.className("title")
-					.match(Regex.either(QUOTED_IDENTIFIER.match, KwsSwift.identifier, KwsSwift.operator))
-					// Required to make sure the opening < of the generic parameter clause
-					// isn't parsed as a second title.
-					.endsParent(true)
-					.relevance(0),
-				WHITESPACE);
 		Mode GENERIC_PARAMETERS = new Mode()
 			.begin("<")
 			.end(">")
@@ -258,11 +243,17 @@ public final class Swift implements LanguageDefinition {
 			.contains(Js.<Mode>concat(Js.<Mode>list(), FUNCTION_PARAMETER_NAME, COMMENTS, KEYWORD_MODES, OPERATORS, NUMBER, STRING, ATTRIBUTES, TYPE, TUPLE))
 			.endsParent(true)
 			.illegal("[\"']");
+
+		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID362
 		Mode FUNCTION = new Mode()
-			.className("function")
-			.match(Regex.lookahead("\\bfunc\\b"))
+			.match(list(
+				"func",
+				"\\s+",
+				Regex.either(source(QUOTED_IDENTIFIER.match), KwsSwift.identifier, KwsSwift.operator)))
+			.className(scopes(
+				1, "keyword",
+				3, "title.function"))
 			.contains(
-				FUNC_PLUS_TITLE,
 				GENERIC_PARAMETERS,
 				FUNCTION_PARAMETERS,
 				WHITESPACE)
@@ -273,11 +264,10 @@ public final class Swift implements LanguageDefinition {
 		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID375
 		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID379
 		Mode INIT_SUBSCRIPT = new Mode()
-			.className("function")
-			.match("\\b(subscript|init[?!]?)\\s*(?=[<(])")
-			.keywords(map(
-				"keyword", "subscript init init? init!",
-				"$pattern", "\\w+[?!]?"))
+			.match(list(
+				"\\b(?:subscript|init[?!]?)",
+				"\\s*(?=[<(])"))
+			.className(scopes(1, "keyword"))
 			.contains(
 				GENERIC_PARAMETERS,
 				FUNCTION_PARAMETERS,
@@ -286,31 +276,26 @@ public final class Swift implements LanguageDefinition {
 
 		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID380
 		Mode OPERATOR_DECLARATION = new Mode()
-			.beginKeywords("operator")
-			.end(hljs.MATCH_NOTHING_RE)
-			.contains(
-				new Mode()
-					.className("title")
-					.match(KwsSwift.operator)
-					.endsParent(true)
-					.relevance(0));
+			.match(list(
+				"operator",
+				"\\s+",
+				KwsSwift.operator))
+			.className(scopes(
+				1, "keyword",
+				3, "title"));
 
 		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID550
 		Mode PRECEDENCEGROUP = new Mode()
-			.beginKeywords("precedencegroup")
-			.end(hljs.MATCH_NOTHING_RE)
-			.contains(
-				new Mode()
-					.className("title")
-					.match(KwsSwift.typeIdentifier)
-					.relevance(0),
-				new Mode()
-					.begin("{")
-					.end("}")
-					.relevance(0)
-					.endsParent(true)
-					.keywords(Js.<String>concat(Js.<String>list(), KwsSwift.precedencegroupKeywords, KwsSwift.literals))
-					.contains(TYPE));
+			.begin(list(
+				"precedencegroup",
+				"\\s+",
+				KwsSwift.typeIdentifier))
+			.className(scopes(
+				1, "keyword",
+				3, "title"))
+			.contains(TYPE)
+			.keywords(Js.<String>concat(Js.<String>list(), KwsSwift.precedencegroupKeywords, KwsSwift.literals))
+			.end("}");
 
 		// Add supported submodes to string interpolation.
 		for (Mode variant : STRING.variants) {
@@ -329,12 +314,12 @@ public final class Swift implements LanguageDefinition {
 			.name("Swift")
 			.keywords(KEYWORDS)
 			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION, INIT_SUBSCRIPT, new Mode()
-					.className("class")
-					.beginKeywords("struct protocol class extension enum")
+					.beginKeywords("struct protocol class extension enum actor")
 					.end("\\{")
 					.excludeEnd(true)
 					.keywords(KEYWORDS)
 					.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.inherit(hljs.TITLE_MODE, new Mode()
+								.className("title.class")
 								.begin("[A-Za-z$_][\\u00C0-\\u02B80-9A-Za-z$_]*")), KEYWORD_MODES)), OPERATOR_DECLARATION, PRECEDENCEGROUP, new Mode()
 					.beginKeywords("import")
 					.end("$")

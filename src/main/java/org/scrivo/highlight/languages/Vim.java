@@ -104,14 +104,18 @@ public final class Vim implements LanguageDefinition {
 				hljs.COMMENT("\"", "$"),
 				new Mode()
 					.className("variable")
-					.begin("[bwtglsav]:[\\w\\d_]*"),
+					.begin("[bwtglsav]:[\\w\\d_]+"),
 				new Mode()
-					.className("function")
-					.beginKeywords("function function!")
+					.begin(list(
+						"\\b(?:function|function!)",
+						"\\s+",
+						hljs.IDENT_RE))
+					.className(scopes(
+						1, "keyword",
+						3, "title"))
 					.end("$")
 					.relevance(0)
 					.contains(
-						hljs.TITLE_MODE,
 						new Mode()
 							.className("params")
 							.begin("\\(")

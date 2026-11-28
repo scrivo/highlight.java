@@ -102,7 +102,6 @@ public final class Php implements LanguageDefinition {
 			// Reserved classes:
 			// <https://www.php.net/manual/en/reserved.classes.php>
 		return new Mode()
-			.aliases("php3", "php4", "php5", "php6", "php7", "php8")
 			.case_insensitive(true)
 			.keywords(KEYWORDS)
 			.contains(

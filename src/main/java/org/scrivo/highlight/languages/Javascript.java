@@ -19,7 +19,7 @@ import org.scrivo.highlight.languages.lib.Ecmascript;
 /**
  * Language: JavaScript
  * Description: JavaScript (JS) is a lightweight, interpreted, or just-in-time compiled programming language with first-class functions.
- * Category: common, scripting
+ * Category: common, scripting, web
  * Website: https://developer.mozilla.org/en-US/docs/Web/JavaScript
  */
 public final class Javascript implements LanguageDefinition {
@@ -65,7 +65,8 @@ public final class Javascript implements LanguageDefinition {
 			"$pattern", Ecmascript.IDENT_RE,
 			"keyword", Ecmascript.KEYWORDS,
 			"literal", Ecmascript.LITERALS,
-			"built_in", Ecmascript.BUILT_INS);
+			"built_in", Ecmascript.BUILT_INS,
+			"variable.language", Ecmascript.BUILT_IN_VARIABLES);
 
 		// https://tc39.es/ecma262/#sec-literals-numeric-literals
 		String decimalDigits = "[0-9](_?[0-9])*";
@@ -130,13 +131,18 @@ public final class Javascript implements LanguageDefinition {
 				.relevance(0)
 				.contains(
 					new Mode()
-						.className("doctag")
-						.begin("@[A-Za-z]+")
+						.begin("(?=@[A-Za-z]+)")
+						.relevance(0)
 						.contains(
+							new Mode()
+								.className("doctag")
+								.begin("@[A-Za-z]+"),
 							new Mode()
 								.className("type")
 								.begin("\\{")
 								.end("\\}")
+								.excludeEnd(true)
+								.excludeBegin(true)
 								.relevance(0),
 							new Mode()
 								.className("variable")
@@ -186,6 +192,114 @@ public final class Javascript implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			.contains(PARAMS_CONTAINS);
 
+		// ES6 classes
+		Mode CLASS_OR_EXTENDS = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"class",
+						"\\s+",
+						IDENT_RE))
+					.scope(scopes(
+						1, "keyword",
+						3, "title.class")),
+				new Mode()
+					.match(list(
+						"extends",
+						"\\s+",
+						Regex.concat(IDENT_RE, "(", Regex.concat("\\.", IDENT_RE), ")*")))
+					.scope(scopes(
+						1, "keyword",
+						3, "title.class.inherited")));
+
+		Mode CLASS_REFERENCE = new Mode()
+			.relevance(0)
+			.match("\\b[A-Z][a-z]+([A-Z][a-z]+)*")
+			.className("title.class")
+			.keywords(objectMap(
+				"_", Js.<String>concat(Js.<String>list(), Ecmascript.TYPES, Ecmascript.ERROR_TYPES)));
+				// se we still get relevance credit for JS library classes
+
+		Mode USE_STRICT = new Mode()
+			.set("label", "use_strict")
+			.className("meta")
+			.relevance(10)
+			.begin("^\\s*['\"]use (strict|asm)['\"]");
+
+		Mode FUNCTION_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"function",
+						"\\s+",
+						IDENT_RE,
+						"(?=\\s*\\()")),
+				// anonymous function
+				new Mode()
+					.match(list(
+						"function",
+						"\\s*(?=\\()")))
+			.className(scopes(
+				1, "keyword",
+				3, "title.function"))
+			.set("label", "func.def")
+			.contains(PARAMS)
+			.illegal("%");
+
+		Mode UPPER_CASE_CONSTANT = new Mode()
+			.relevance(0)
+			.match("\\b[A-Z][A-Z_]+\\b")
+			.className("variable.constant");
+
+		Mode FUNCTION_CALL = new Mode()
+			.match(Regex.concat("\\b", noneOf(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super")), IDENT_RE, Regex.lookahead("\\(")))
+			.className("title.function")
+			.relevance(0);
+
+		Mode PROPERTY_ACCESS = new Mode()
+			.begin(Regex.concat("\\.", Regex.lookahead(Regex.concat(IDENT_RE, "(?![0-9A-Za-z$_(])"))))
+			.end(IDENT_RE)
+			.excludeBegin(true)
+			.keywords("prototype")
+			.className("property")
+			.relevance(0);
+
+		Mode GETTER_OR_SETTER = new Mode()
+			.match(list(
+				"get|set",
+				"\\s+",
+				IDENT_RE,
+				"(?=\\()"))
+			.className(scopes(
+				1, "keyword",
+				3, "title.function"))
+			.contains(
+				new Mode()
+					// eat to avoid empty params
+					.begin("\\(\\)"),
+				PARAMS);
+
+		String FUNC_LEAD_IN_RE = "(\\("
+				+ "[^()]*(\\("
+				+ "[^()]*(\\("
+				+ "[^()]*"
+				+ "\\)[^()]*)*"
+				+ "\\)[^()]*)*"
+				+ "\\)|" + hljs.UNDERSCORE_IDENT_RE + ")\\s*=>";
+
+		Mode FUNCTION_VARIABLE = new Mode()
+			.match(list(
+				"const|var|let",
+				"\\s+",
+				IDENT_RE,
+				"\\s*",
+				"=\\s*",
+				Regex.lookahead(FUNC_LEAD_IN_RE)))
+			.className(scopes(
+				1, "keyword",
+				3, "title.function"))
+			.contains(PARAMS);
+
 		return new Mode()
 			.name("Javascript")
 			.aliases("js", "jsx", "mjs", "cjs")
@@ -198,11 +312,7 @@ public final class Javascript implements LanguageDefinition {
 						.set("label", "shebang")
 						.set("binary", "node")
 						.relevance(5)),
-				new Mode()
-					.set("label", "use_strict")
-					.className("meta")
-					.relevance(10)
-					.begin("^\\s*['\"]use (strict|asm)['\"]"),
+				USE_STRICT,
 				hljs.APOS_STRING_MODE,
 				hljs.QUOTE_STRING_MODE,
 				HTML_TEMPLATE,
@@ -210,31 +320,17 @@ public final class Javascript implements LanguageDefinition {
 				TEMPLATE_STRING,
 				COMMENT,
 				NUMBER,
+				CLASS_REFERENCE,
 				new Mode()
-					// object attr container
-					.begin(Regex.concat("[{,\\n]\\s*", Regex.lookahead(Regex.concat("(((\\/\\/.*$)|(\\/\\*(\\*[^/]|[^*])*\\*\\/))\\s*)*", IDENT_RE + "\\s*:"))))
-					// we need to look ahead to make sure that we actually have an
-					// attribute coming up so we don't steal a comma from a potential
-					// "value" container
-					//
-					// NOTE: this might not work how you think.  We don't actually always
-					// enter this mode and stay.  Instead it might merely match `,
-					// <comments up next>` and then immediately end after the , because it
-					// fails to find any actual attrs. But this still does the job because
-					// it prevents the value contain rule from grabbing this instead and
-					// prevening this rule from firing when we actually DO have keys.
-					// we also need to allow for multiple possible comments inbetween
-					// the first key:value pairing
-					.relevance(0)
-					.contains(
-						new Mode()
-							.className("attr")
-							.begin(IDENT_RE + Regex.lookahead("\\s*:"))
-							.relevance(0)),
+					.className("attr")
+					.begin(IDENT_RE + Regex.lookahead(":"))
+					.relevance(0),
+				FUNCTION_VARIABLE,
 				new Mode()
 					// "value" container
 					.begin("(" + hljs.RE_STARTERS_RE + "|\\b(case|return|throw)\\b)\\s*")
 					.keywords("return throw case")
+					.relevance(0)
 					.contains(
 						COMMENT,
 						hljs.REGEXP_MODE,
@@ -243,13 +339,7 @@ public final class Javascript implements LanguageDefinition {
 							// we have to count the parens to make sure we actually have the
 							// correct bounding ( ) before the =>.  There could be any number of
 							// sub-expressions inside also surrounded by parens.
-							.begin("(\\("
-									+ "[^()]*(\\("
-									+ "[^()]*(\\("
-									+ "[^()]*"
-									+ "\\)[^()]*)*"
-									+ "\\)[^()]*)*"
-									+ "\\)|" + hljs.UNDERSCORE_IDENT_RE + ")\\s*=>")
+							.begin(FUNC_LEAD_IN_RE)
 							.returnBegin(true)
 							.end("\\s*=>")
 							.contains(
@@ -275,49 +365,35 @@ public final class Javascript implements LanguageDefinition {
 							.begin(",")
 							.relevance(0),
 						new Mode()
-							.className("")
-							.begin("\\s")
-							.end("\\s*")
-							.skip(true),
+							.match("\\s+")
+							.relevance(0),
 						new Mode()
 							// JSX
 							.variants(
-								new Mode().begin(FRAGMENT.begin).end(FRAGMENT.end),
+								new Mode().set("begin", FRAGMENT.begin).set("end", FRAGMENT.end),
 								new Mode()
-									.begin(XML_TAG.begin)
+									.set("begin", XML_TAG.begin)
 									// we carefully check the opening tag to see if it truly
 									// is a tag and not a false positive
 									.onBegin(((Mode.Callback) XML_TAG.get("isTrulyOpeningTag")))
-									.end(XML_TAG.end))
+									.set("end", XML_TAG.end))
 							.subLanguage("xml")
 							.contains(
 								new Mode()
-									.begin(XML_TAG.begin)
-									.end(XML_TAG.end)
+									.set("begin", XML_TAG.begin)
+									.set("end", XML_TAG.end)
 									.skip(true)
-									.contains(Mode.SELF)))
-					.relevance(0),
-				new Mode()
-					.className("function")
-					.beginKeywords("function")
-					.end("[{;]")
-					.excludeEnd(true)
-					.keywords(KEYWORDS)
-					.contains(
-						Mode.SELF,
-						hljs.inherit(hljs.TITLE_MODE, new Mode().begin(IDENT_RE)),
-						PARAMS)
-					.illegal("%"),
+									.contains(Mode.SELF))),
+				FUNCTION_DEFINITION,
 				new Mode()
 					// prevent this from getting swallowed up by function
 					// since they appear "function like"
 					.beginKeywords("while if switch catch for"),
 				new Mode()
-					.className("function")
 					// we have to count the parens to make sure we actually have the correct
 					// bounding ( ).  There could be any number of sub-expressions inside
 					// also surrounded by parens.
-					.begin(hljs.UNDERSCORE_IDENT_RE
+					.begin("\\b(?!function)" + hljs.UNDERSCORE_IDENT_RE
 							+ "\\("
 							+ "[^()]*(\\("
 							+ "[^()]*(\\("
@@ -327,45 +403,31 @@ public final class Javascript implements LanguageDefinition {
 							+ "\\)\\s*\\{")
 					// first parens // end parens
 					.returnBegin(true)
+					.set("label", "func.def")
 					.contains(
 						PARAMS,
-						hljs.inherit(hljs.TITLE_MODE, new Mode().begin(IDENT_RE))),
+						hljs.inherit(hljs.TITLE_MODE, new Mode().begin(IDENT_RE).className("title.function"))),
+				// catch ... so it won't trigger the property rule below
+				new Mode()
+					.match("\\.\\.\\.")
+					.relevance(0),
+				PROPERTY_ACCESS,
 				// hack: prevents detection of keywords in some circumstances
 				// .keyword()
 				// $keyword = x
 				new Mode()
-					.variants(
-						new Mode().begin("\\." + IDENT_RE),
-						new Mode().begin("\\$" + IDENT_RE))
+					.match("\\$" + IDENT_RE)
 					.relevance(0),
 				new Mode()
-					// ES6 class
-					.className("class")
-					.beginKeywords("class")
-					.end("[{;=]")
-					.excludeEnd(true)
-					.illegal("[:\"[\\]]")
-					.contains(
-						new Mode().beginKeywords("extends"),
-						hljs.UNDERSCORE_TITLE_MODE),
+					.match(list("\\bconstructor(?=\\s*\\()"))
+					.className(scopes(1, "title.function"))
+					.contains(PARAMS),
+				FUNCTION_CALL,
+				UPPER_CASE_CONSTANT,
+				CLASS_OR_EXTENDS,
+				GETTER_OR_SETTER,
 				new Mode()
-					.begin("\\b(?=constructor)")
-					.end("[{;]")
-					.excludeEnd(true)
-					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode().begin(IDENT_RE)),
-						Mode.SELF,
-						PARAMS),
-				new Mode()
-					.begin("(get|set)\\s+(?=" + IDENT_RE + "\\()")
-					.end("\\{")
-					.keywords("get set")
-					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode().begin(IDENT_RE)),
-						new Mode().begin("\\(\\)"), // eat to avoid empty params
-						PARAMS),
-				new Mode()
-					.begin("\\$[(.]")); // relevance booster for a pattern common to JS libs: `$(something)` and `$.something`
+					.match("\\$[(.]")); // relevance booster for a pattern common to JS libs: `$(something)` and `$.something`
 	}
 
 	/**
@@ -379,5 +441,9 @@ public final class Javascript implements LanguageDefinition {
 		String tag = "</" + Js.slice(match.group(0), 1);
 		Integer pos = match.input().indexOf(tag, after);
 		return !Objects.equals(pos, -1);
+	}
+
+	private static String noneOf(List<String> list) {
+		return Regex.concat("(?!", join(list, "|"), ")");
 	}
 }

@@ -4,7 +4,10 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
@@ -21,12 +24,35 @@ public final class Thrift implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String BUILT_IN_TYPES = "bool byte i16 i32 i64 double string binary";
+		List<String> TYPES = list(
+			"bool",
+			"byte",
+			"i16",
+			"i32",
+			"i64",
+			"double",
+			"string",
+			"binary");
+		List<String> KEYWORDS = list(
+			"namespace",
+			"const",
+			"typedef",
+			"struct",
+			"enum",
+			"service",
+			"exception",
+			"void",
+			"oneway",
+			"set",
+			"list",
+			"map",
+			"required",
+			"optional");
 		return new Mode()
 			.name("Thrift")
-			.keywords(map(
-				"keyword", "namespace const typedef struct enum service exception void oneway set list map required optional",
-				"built_in", BUILT_IN_TYPES,
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"type", TYPES,
 				"literal", "true false"))
 			.contains(
 				hljs.QUOTE_STRING_MODE,
@@ -46,8 +72,8 @@ public final class Thrift implements LanguageDefinition {
 									.excludeEnd(true)))),
 				new Mode()
 					.begin("\\b(set|list|map)\\s*<")
+					.keywords(objectMap("type", Js.<String>concat(Js.<String>list(), TYPES, "set", "list", "map")))
 					.end(">")
-					.keywords(BUILT_IN_TYPES)
 					.contains(Mode.SELF));
 	}
 }

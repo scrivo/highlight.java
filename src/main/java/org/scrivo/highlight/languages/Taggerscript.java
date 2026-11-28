@@ -18,41 +18,45 @@ public final class Taggerscript implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode COMMENT = new Mode()
+		Mode NOOP = new Mode()
 			.className("comment")
 			.begin("\\$noop\\(")
 			.end("\\)")
 			.contains(
 				new Mode()
+					.begin("\\\\[()]"),
+				new Mode()
 					.begin("\\(")
 					.end("\\)")
 					.contains(
-						Mode.SELF,
 						new Mode()
-							.begin("\\\\.")))
+							.begin("\\\\[()]"),
+						Mode.SELF))
 			.relevance(10);
 
 		Mode FUNCTION = new Mode()
 			.className("keyword")
-			.begin("\\$(?!noop)[a-zA-Z][_a-zA-Z0-9]*")
-			.end("\\(")
-			.excludeEnd(true);
+			.begin("\\$[_a-zA-Z0-9]+(?=\\()");
 
 		Mode VARIABLE = new Mode()
 			.className("variable")
-			.begin("%[_a-zA-Z0-9:]*")
-			.end("%");
+			.begin("%[_a-zA-Z0-9:]+%");
+
+		Mode ESCAPE_SEQUENCE_UNICODE = new Mode()
+			.className("symbol")
+			.begin("\\\\u[a-fA-F0-9]{4}");
 
 		Mode ESCAPE_SEQUENCE = new Mode()
 			.className("symbol")
-			.begin("\\\\.");
+			.begin("\\\\[\\\\nt$%,()]");
 
 		return new Mode()
 			.name("Tagger Script")
 			.contains(
-				COMMENT,
+				NOOP,
 				FUNCTION,
 				VARIABLE,
-				ESCAPE_SEQUENCE);
+				ESCAPE_SEQUENCE,
+				ESCAPE_SEQUENCE_UNICODE);
 	}
 }

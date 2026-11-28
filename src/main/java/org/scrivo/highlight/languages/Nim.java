@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -20,21 +22,138 @@ public final class Nim implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> TYPES = list(
+			"int",
+			"int8",
+			"int16",
+			"int32",
+			"int64",
+			"uint",
+			"uint8",
+			"uint16",
+			"uint32",
+			"uint64",
+			"float",
+			"float32",
+			"float64",
+			"bool",
+			"char",
+			"string",
+			"cstring",
+			"pointer",
+			"expr",
+			"stmt",
+			"void",
+			"auto",
+			"any",
+			"range",
+			"array",
+			"openarray",
+			"varargs",
+			"seq",
+			"set",
+			"clong",
+			"culong",
+			"cchar",
+			"cschar",
+			"cshort",
+			"cint",
+			"csize",
+			"clonglong",
+			"cfloat",
+			"cdouble",
+			"clongdouble",
+			"cuchar",
+			"cushort",
+			"cuint",
+			"culonglong",
+			"cstringarray",
+			"semistatic");
+		List<String> KEYWORDS = list(
+			"addr",
+			"and",
+			"as",
+			"asm",
+			"bind",
+			"block",
+			"break",
+			"case",
+			"cast",
+			"const",
+			"continue",
+			"converter",
+			"discard",
+			"distinct",
+			"div",
+			"do",
+			"elif",
+			"else",
+			"end",
+			"enum",
+			"except",
+			"export",
+			"finally",
+			"for",
+			"from",
+			"func",
+			"generic",
+			"guarded",
+			"if",
+			"import",
+			"in",
+			"include",
+			"interface",
+			"is",
+			"isnot",
+			"iterator",
+			"let",
+			"macro",
+			"method",
+			"mixin",
+			"mod",
+			"nil",
+			"not",
+			"notin",
+			"object",
+			"of",
+			"or",
+			"out",
+			"proc",
+			"ptr",
+			"raise",
+			"ref",
+			"return",
+			"shared",
+			"shl",
+			"shr",
+			"static",
+			"template",
+			"try",
+			"tuple",
+			"type",
+			"using",
+			"var",
+			"when",
+			"while",
+			"with",
+			"without",
+			"xor",
+			"yield");
+		List<String> BUILT_INS = list(
+			"stdin",
+			"stdout",
+			"stderr",
+			"result");
+		List<String> LITERALS = list(
+			"true",
+			"false");
 		return new Mode()
 			.name("Nim")
-			.keywords(map(
-				"keyword", "addr and as asm bind block break case cast const continue converter "
-						+ "discard distinct div do elif else end enum except export finally "
-						+ "for from func generic if import in include interface is isnot iterator "
-						+ "let macro method mixin mod nil not notin object of or out proc ptr "
-						+ "raise ref return shl shr static template try tuple type using var "
-						+ "when while with without xor yield",
-				"literal", "shared guarded stdin stdout stderr result true false",
-				"built_in", "int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 float "
-						+ "float32 float64 bool char string cstring pointer expr stmt void "
-						+ "auto any range array openarray varargs seq set clong culong cchar "
-						+ "cschar cshort cint csize clonglong cfloat cdouble clongdouble "
-						+ "cuchar cushort cuint culonglong cstringarray semistatic"))
+			.keywords(objectMap(
+				"keyword", KEYWORDS,
+				"literal", LITERALS,
+				"type", TYPES,
+				"built_in", BUILT_INS))
 			.contains(
 				new Mode()
 					.className("meta") // Actually pragma

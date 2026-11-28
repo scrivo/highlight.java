@@ -4,9 +4,11 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
 import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
@@ -22,96 +24,376 @@ public final class Arduino implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Map<String, String> ARDUINO_KW = map(
-			"keyword", "boolean byte word String",
-			"built_in", "KeyboardController MouseController SoftwareSerial "
-					+ "EthernetServer EthernetClient LiquidCrystal "
-					+ "RobotControl GSMVoiceCall EthernetUDP EsploraTFT "
-					+ "HttpClient RobotMotor WiFiClient GSMScanner "
-					+ "FileSystem Scheduler GSMServer YunClient YunServer "
-					+ "IPAddress GSMClient GSMModem Keyboard Ethernet "
-					+ "Console GSMBand Esplora Stepper Process "
-					+ "WiFiUDP GSM_SMS Mailbox USBHost Firmata PImage "
-					+ "Client Server GSMPIN FileIO Bridge Serial "
-					+ "EEPROM Stream Mouse Audio Servo File Task "
-					+ "GPRS WiFi Wire TFT GSM SPI SD ",
-			"_", "setup loop "
-					+ "runShellCommandAsynchronously analogWriteResolution "
-					+ "retrieveCallingNumber printFirmwareVersion "
-					+ "analogReadResolution sendDigitalPortPair "
-					+ "noListenOnLocalhost readJoystickButton setFirmwareVersion "
-					+ "readJoystickSwitch scrollDisplayRight getVoiceCallStatus "
-					+ "scrollDisplayLeft writeMicroseconds delayMicroseconds "
-					+ "beginTransmission getSignalStrength runAsynchronously "
-					+ "getAsynchronously listenOnLocalhost getCurrentCarrier "
-					+ "readAccelerometer messageAvailable sendDigitalPorts "
-					+ "lineFollowConfig countryNameWrite runShellCommand "
-					+ "readStringUntil rewindDirectory readTemperature "
-					+ "setClockDivider readLightSensor endTransmission "
-					+ "analogReference detachInterrupt countryNameRead "
-					+ "attachInterrupt encryptionType readBytesUntil "
-					+ "robotNameWrite readMicrophone robotNameRead cityNameWrite "
-					+ "userNameWrite readJoystickY readJoystickX mouseReleased "
-					+ "openNextFile scanNetworks noInterrupts digitalWrite "
-					+ "beginSpeaker mousePressed isActionDone mouseDragged "
-					+ "displayLogos noAutoscroll addParameter remoteNumber "
-					+ "getModifiers keyboardRead userNameRead waitContinue "
-					+ "processInput parseCommand printVersion readNetworks "
-					+ "writeMessage blinkVersion cityNameRead readMessage "
-					+ "setDataMode parsePacket isListening setBitOrder "
-					+ "beginPacket isDirectory motorsWrite drawCompass "
-					+ "digitalRead clearScreen serialEvent rightToLeft "
-					+ "setTextSize leftToRight requestFrom keyReleased "
-					+ "compassRead analogWrite interrupts WiFiServer "
-					+ "disconnect playMelody parseFloat autoscroll "
-					+ "getPINUsed setPINUsed setTimeout sendAnalog "
-					+ "readSlider analogRead beginWrite createChar "
-					+ "motorsStop keyPressed tempoWrite readButton "
-					+ "subnetMask debugPrint macAddress writeGreen "
-					+ "randomSeed attachGPRS readString sendString "
-					+ "remotePort releaseAll mouseMoved background "
-					+ "getXChange getYChange answerCall getResult "
-					+ "voiceCall endPacket constrain getSocket writeJSON "
-					+ "getButton available connected findUntil readBytes "
-					+ "exitValue readGreen writeBlue startLoop IPAddress "
-					+ "isPressed sendSysex pauseMode gatewayIP setCursor "
-					+ "getOemKey tuneWrite noDisplay loadImage switchPIN "
-					+ "onRequest onReceive changePIN playFile noBuffer "
-					+ "parseInt overflow checkPIN knobRead beginTFT "
-					+ "bitClear updateIR bitWrite position writeRGB "
-					+ "highByte writeRed setSpeed readBlue noStroke "
-					+ "remoteIP transfer shutdown hangCall beginSMS "
-					+ "endWrite attached maintain noCursor checkReg "
-					+ "checkPUK shiftOut isValid shiftIn pulseIn "
-					+ "connect println localIP pinMode getIMEI "
-					+ "display noBlink process getBand running beginSD "
-					+ "drawBMP lowByte setBand release bitRead prepare "
-					+ "pointTo readRed setMode noFill remove listen "
-					+ "stroke detach attach noTone exists buffer "
-					+ "height bitSet circle config cursor random "
-					+ "IRread setDNS endSMS getKey micros "
-					+ "millis begin print write ready flush width "
-					+ "isPIN blink clear press mkdir rmdir close "
-					+ "point yield image BSSID click delay "
-					+ "read text move peek beep rect line open "
-					+ "seek fill size turn stop home find "
-					+ "step tone sqrt RSSI SSID "
-					+ "end bit tan cos sin pow map abs max "
-					+ "min get run put",
-			"literal", "DIGITAL_MESSAGE FIRMATA_STRING ANALOG_MESSAGE "
-					+ "REPORT_DIGITAL REPORT_ANALOG INPUT_PULLUP "
-					+ "SET_PIN_MODE INTERNAL2V56 SYSTEM_RESET LED_BUILTIN "
-					+ "INTERNAL1V1 SYSEX_START INTERNAL EXTERNAL "
-					+ "DEFAULT OUTPUT INPUT HIGH LOW");
+		Map<String, Object> ARDUINO_KW = objectMap(
+			"type", list(
+				"boolean",
+				"byte",
+				"word",
+				"String"),
+			"built_in", list(
+				"KeyboardController",
+				"MouseController",
+				"SoftwareSerial",
+				"EthernetServer",
+				"EthernetClient",
+				"LiquidCrystal",
+				"RobotControl",
+				"GSMVoiceCall",
+				"EthernetUDP",
+				"EsploraTFT",
+				"HttpClient",
+				"RobotMotor",
+				"WiFiClient",
+				"GSMScanner",
+				"FileSystem",
+				"Scheduler",
+				"GSMServer",
+				"YunClient",
+				"YunServer",
+				"IPAddress",
+				"GSMClient",
+				"GSMModem",
+				"Keyboard",
+				"Ethernet",
+				"Console",
+				"GSMBand",
+				"Esplora",
+				"Stepper",
+				"Process",
+				"WiFiUDP",
+				"GSM_SMS",
+				"Mailbox",
+				"USBHost",
+				"Firmata",
+				"PImage",
+				"Client",
+				"Server",
+				"GSMPIN",
+				"FileIO",
+				"Bridge",
+				"Serial",
+				"EEPROM",
+				"Stream",
+				"Mouse",
+				"Audio",
+				"Servo",
+				"File",
+				"Task",
+				"GPRS",
+				"WiFi",
+				"Wire",
+				"TFT",
+				"GSM",
+				"SPI",
+				"SD"),
+			"_hints", list(
+				"setup",
+				"loop",
+				"runShellCommandAsynchronously",
+				"analogWriteResolution",
+				"retrieveCallingNumber",
+				"printFirmwareVersion",
+				"analogReadResolution",
+				"sendDigitalPortPair",
+				"noListenOnLocalhost",
+				"readJoystickButton",
+				"setFirmwareVersion",
+				"readJoystickSwitch",
+				"scrollDisplayRight",
+				"getVoiceCallStatus",
+				"scrollDisplayLeft",
+				"writeMicroseconds",
+				"delayMicroseconds",
+				"beginTransmission",
+				"getSignalStrength",
+				"runAsynchronously",
+				"getAsynchronously",
+				"listenOnLocalhost",
+				"getCurrentCarrier",
+				"readAccelerometer",
+				"messageAvailable",
+				"sendDigitalPorts",
+				"lineFollowConfig",
+				"countryNameWrite",
+				"runShellCommand",
+				"readStringUntil",
+				"rewindDirectory",
+				"readTemperature",
+				"setClockDivider",
+				"readLightSensor",
+				"endTransmission",
+				"analogReference",
+				"detachInterrupt",
+				"countryNameRead",
+				"attachInterrupt",
+				"encryptionType",
+				"readBytesUntil",
+				"robotNameWrite",
+				"readMicrophone",
+				"robotNameRead",
+				"cityNameWrite",
+				"userNameWrite",
+				"readJoystickY",
+				"readJoystickX",
+				"mouseReleased",
+				"openNextFile",
+				"scanNetworks",
+				"noInterrupts",
+				"digitalWrite",
+				"beginSpeaker",
+				"mousePressed",
+				"isActionDone",
+				"mouseDragged",
+				"displayLogos",
+				"noAutoscroll",
+				"addParameter",
+				"remoteNumber",
+				"getModifiers",
+				"keyboardRead",
+				"userNameRead",
+				"waitContinue",
+				"processInput",
+				"parseCommand",
+				"printVersion",
+				"readNetworks",
+				"writeMessage",
+				"blinkVersion",
+				"cityNameRead",
+				"readMessage",
+				"setDataMode",
+				"parsePacket",
+				"isListening",
+				"setBitOrder",
+				"beginPacket",
+				"isDirectory",
+				"motorsWrite",
+				"drawCompass",
+				"digitalRead",
+				"clearScreen",
+				"serialEvent",
+				"rightToLeft",
+				"setTextSize",
+				"leftToRight",
+				"requestFrom",
+				"keyReleased",
+				"compassRead",
+				"analogWrite",
+				"interrupts",
+				"WiFiServer",
+				"disconnect",
+				"playMelody",
+				"parseFloat",
+				"autoscroll",
+				"getPINUsed",
+				"setPINUsed",
+				"setTimeout",
+				"sendAnalog",
+				"readSlider",
+				"analogRead",
+				"beginWrite",
+				"createChar",
+				"motorsStop",
+				"keyPressed",
+				"tempoWrite",
+				"readButton",
+				"subnetMask",
+				"debugPrint",
+				"macAddress",
+				"writeGreen",
+				"randomSeed",
+				"attachGPRS",
+				"readString",
+				"sendString",
+				"remotePort",
+				"releaseAll",
+				"mouseMoved",
+				"background",
+				"getXChange",
+				"getYChange",
+				"answerCall",
+				"getResult",
+				"voiceCall",
+				"endPacket",
+				"constrain",
+				"getSocket",
+				"writeJSON",
+				"getButton",
+				"available",
+				"connected",
+				"findUntil",
+				"readBytes",
+				"exitValue",
+				"readGreen",
+				"writeBlue",
+				"startLoop",
+				"IPAddress",
+				"isPressed",
+				"sendSysex",
+				"pauseMode",
+				"gatewayIP",
+				"setCursor",
+				"getOemKey",
+				"tuneWrite",
+				"noDisplay",
+				"loadImage",
+				"switchPIN",
+				"onRequest",
+				"onReceive",
+				"changePIN",
+				"playFile",
+				"noBuffer",
+				"parseInt",
+				"overflow",
+				"checkPIN",
+				"knobRead",
+				"beginTFT",
+				"bitClear",
+				"updateIR",
+				"bitWrite",
+				"position",
+				"writeRGB",
+				"highByte",
+				"writeRed",
+				"setSpeed",
+				"readBlue",
+				"noStroke",
+				"remoteIP",
+				"transfer",
+				"shutdown",
+				"hangCall",
+				"beginSMS",
+				"endWrite",
+				"attached",
+				"maintain",
+				"noCursor",
+				"checkReg",
+				"checkPUK",
+				"shiftOut",
+				"isValid",
+				"shiftIn",
+				"pulseIn",
+				"connect",
+				"println",
+				"localIP",
+				"pinMode",
+				"getIMEI",
+				"display",
+				"noBlink",
+				"process",
+				"getBand",
+				"running",
+				"beginSD",
+				"drawBMP",
+				"lowByte",
+				"setBand",
+				"release",
+				"bitRead",
+				"prepare",
+				"pointTo",
+				"readRed",
+				"setMode",
+				"noFill",
+				"remove",
+				"listen",
+				"stroke",
+				"detach",
+				"attach",
+				"noTone",
+				"exists",
+				"buffer",
+				"height",
+				"bitSet",
+				"circle",
+				"config",
+				"cursor",
+				"random",
+				"IRread",
+				"setDNS",
+				"endSMS",
+				"getKey",
+				"micros",
+				"millis",
+				"begin",
+				"print",
+				"write",
+				"ready",
+				"flush",
+				"width",
+				"isPIN",
+				"blink",
+				"clear",
+				"press",
+				"mkdir",
+				"rmdir",
+				"close",
+				"point",
+				"yield",
+				"image",
+				"BSSID",
+				"click",
+				"delay",
+				"read",
+				"text",
+				"move",
+				"peek",
+				"beep",
+				"rect",
+				"line",
+				"open",
+				"seek",
+				"fill",
+				"size",
+				"turn",
+				"stop",
+				"home",
+				"find",
+				"step",
+				"tone",
+				"sqrt",
+				"RSSI",
+				"SSID",
+				"end",
+				"bit",
+				"tan",
+				"cos",
+				"sin",
+				"pow",
+				"map",
+				"abs",
+				"max",
+				"min",
+				"get",
+				"run",
+				"put"),
+			"literal", list(
+				"DIGITAL_MESSAGE",
+				"FIRMATA_STRING",
+				"ANALOG_MESSAGE",
+				"REPORT_DIGITAL",
+				"REPORT_ANALOG",
+				"INPUT_PULLUP",
+				"SET_PIN_MODE",
+				"INTERNAL2V56",
+				"SYSTEM_RESET",
+				"LED_BUILTIN",
+				"INTERNAL1V1",
+				"SYSEX_START",
+				"INTERNAL",
+				"EXTERNAL",
+				"DEFAULT",
+				"OUTPUT",
+				"INPUT",
+				"HIGH",
+				"LOW"));
 
 		Mode ARDUINO = new Cpp().define(hljs);
 
-		Map<String, String> kws = keywordMap(ARDUINO.keywords); /** @type {Record<string,any>} */
+		Map<String, Object> kws = keywordObjectMap(ARDUINO.keywords); /** @type {Record<string,any>} */
 
-		kws.put("keyword", str(kws.get("keyword")) + " " + ARDUINO_KW.get("keyword"));
-		kws.put("literal", str(kws.get("literal")) + " " + ARDUINO_KW.get("literal"));
-		kws.put("built_in", str(kws.get("built_in")) + " " + ARDUINO_KW.get("built_in"));
-		kws.put("_", str(kws.get("_")) + " " + ARDUINO_KW.get("_"));
+		kws.put("type", Js.<Object>concat(Js.<Object>list(), ((List<Object>) kws.get("type")), ((List<Object>) ARDUINO_KW.get("type"))));
+		kws.put("literal", Js.<Object>concat(Js.<Object>list(), ((List<Object>) kws.get("literal")), ((List<Object>) ARDUINO_KW.get("literal"))));
+		kws.put("built_in", Js.<Object>concat(Js.<Object>list(), ((List<Object>) kws.get("built_in")), ((List<Object>) ARDUINO_KW.get("built_in"))));
+		kws.put("_hints", ARDUINO_KW.get("_hints"));
 
 		ARDUINO.name = "Arduino";
 		ARDUINO.aliases = list("ino");

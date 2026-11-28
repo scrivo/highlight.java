@@ -131,12 +131,12 @@ public final class Arcade implements LanguageDefinition {
 											.contains(PARAMS_CONTAINS))))
 					.relevance(0),
 				new Mode()
-					.className("function")
 					.beginKeywords("function")
 					.end("\\{")
 					.excludeEnd(true)
 					.contains(
 						hljs.inherit(hljs.TITLE_MODE, new Mode()
+								.className("title.function")
 								.begin(IDENT_RE)),
 						new Mode()
 							.className("params")

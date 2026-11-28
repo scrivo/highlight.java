@@ -16,7 +16,7 @@ import org.scrivo.highlight.languages.lib.CssShared;
 
 /**
  * Language: CSS
- * Category: common, css
+ * Category: common, css, web
  * Website: https://developer.mozilla.org/en-US/docs/Web/CSS
  */
 public final class Css implements LanguageDefinition {
@@ -52,7 +52,7 @@ public final class Css implements LanguageDefinition {
 				VENDOR_PREFIX,
 				// to recognize keyframe 40% etc which are outside the scope of our
 				// attribute value mode
-				hljs.CSS_NUMBER_MODE,
+				modes.get("CSS_NUMBER_MODE"),
 				new Mode()
 					.className("selector-id")
 					.begin("#[A-Za-z0-9_-]+")
@@ -82,7 +82,7 @@ public final class Css implements LanguageDefinition {
 				new Mode()
 					.begin(":")
 					.end("[;}]")
-					.contains(Js.<Mode>concat(Js.<Mode>list(), modes.get("HEXCOLOR"), modes.get("IMPORTANT"), hljs.CSS_NUMBER_MODE, STRINGS, new Mode()
+					.contains(Js.<Mode>concat(Js.<Mode>list(), modes.get("HEXCOLOR"), modes.get("IMPORTANT"), modes.get("CSS_NUMBER_MODE"), STRINGS, new Mode()
 							.begin("(url|data-uri)\\(")
 							.end("\\)")
 							.relevance(0) // from keywords
@@ -118,7 +118,7 @@ public final class Css implements LanguageDefinition {
 								"attribute", join(CssShared.MEDIA_FEATURES, " ")))
 							.contains(Js.<Mode>concat(Js.<Mode>list(), new Mode()
 									.begin("[a-z-]+(?=:)")
-									.className("attribute"), STRINGS, hljs.CSS_NUMBER_MODE))),
+									.className("attribute"), STRINGS, modes.get("CSS_NUMBER_MODE")))),
 				new Mode()
 					.className("selector-tag")
 					.begin("\\b(" + join(CssShared.TAGS, "|") + ")\\b"));

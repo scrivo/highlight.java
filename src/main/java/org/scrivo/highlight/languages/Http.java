@@ -16,7 +16,7 @@ import org.scrivo.highlight.Regex;
  * Language: HTTP
  * Description: HTTP request and response headers with automatic body highlighting
  * Author: Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
- * Category: common, protocols
+ * Category: protocols, web
  * Website: https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview
  */
 public final class Http implements LanguageDefinition {

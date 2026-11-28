@@ -362,7 +362,7 @@ public final class Perl implements LanguageDefinition {
 						.variants(
 							// allow matching common delimiters
 							new Mode()
-								.begin(PAIRED_DOUBLE_RE("s|tr|y", Regex.either(REGEX_DELIMS.toArray(new String[0])), "\\1", REGEX_MODIFIERS)),
+								.begin(PAIRED_DOUBLE_RE("s|tr|y", Regex.either(true, REGEX_DELIMS.toArray(new String[0])), "\\1", REGEX_MODIFIERS)),
 							// and then paired delmis
 							new Mode().begin(PAIRED_DOUBLE_RE("s|tr|y", "\\(", "\\)", REGEX_MODIFIERS)),
 							new Mode().begin(PAIRED_DOUBLE_RE("s|tr|y", "\\[", "\\]", REGEX_MODIFIERS)),
@@ -380,7 +380,7 @@ public final class Perl implements LanguageDefinition {
 							new Mode().begin(PAIRED_RE("(?:m|qr)?", "\\/", "\\/", REGEX_MODIFIERS)),
 							// allow matching common delimiters
 							new Mode()
-								.begin(PAIRED_RE("m|qr", Regex.either(REGEX_DELIMS.toArray(new String[0])), "\\1", REGEX_MODIFIERS)),
+								.begin(PAIRED_RE("m|qr", Regex.either(true, REGEX_DELIMS.toArray(new String[0])), "\\1", REGEX_MODIFIERS)),
 							// allow common paired delmins
 							new Mode().begin(PAIRED_RE("m|qr", "\\(", "\\)", REGEX_MODIFIERS)),
 							new Mode().begin(PAIRED_RE("m|qr", "\\[", "\\]", REGEX_MODIFIERS)),

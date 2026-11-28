@@ -4,15 +4,18 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Nginx config
  * Author: Peter Leonov &lt;gojpeg&#64;yandex.ru&gt;
  * Contributors: Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
- * Category: common, config
+ * Category: config, web
  * Website: https://www.nginx.com
  */
 public final class Nginx implements LanguageDefinition {
@@ -27,16 +30,39 @@ public final class Nginx implements LanguageDefinition {
 				new Mode()
 					.begin("\\$\\d+"),
 				new Mode()
-					.begin("\\$\\{")
-					.end("\\}"),
+					.begin("\\$\\{\\w+\\}"),
 				new Mode()
-					.begin("/[$@]/" + hljs.UNDERSCORE_IDENT_RE));
+					.begin(Regex.concat("[$@]", hljs.UNDERSCORE_IDENT_RE)));
+		List<String> LITERALS = list(
+			"on",
+			"off",
+			"yes",
+			"no",
+			"true",
+			"false",
+			"none",
+			"blocked",
+			"debug",
+			"info",
+			"notice",
+			"warn",
+			"error",
+			"crit",
+			"select",
+			"break",
+			"last",
+			"permanent",
+			"redirect",
+			"kqueue",
+			"rtsig",
+			"epoll",
+			"poll",
+			"/dev/poll");
 		Mode DEFAULT = new Mode()
 			.endsWithParent(true)
-			.keywords(map(
-				"$pattern", "[a-z/_]+",
-				"literal", "on off yes no true false none blocked debug info notice warn error crit "
-						+ "select break last permanent redirect kqueue rtsig epoll poll /dev/poll"))
+			.keywords(objectMap(
+				"$pattern", "[a-z_]{2,}|\\/dev\\/poll",
+				"literal", LITERALS))
 			.relevance(0)
 			.illegal("=>")
 			.contains(
@@ -88,7 +114,7 @@ public final class Nginx implements LanguageDefinition {
 				// units
 				new Mode()
 					.className("number")
-					.begin("\\b\\d+[kKmMgGdshdwy]*\\b")
+					.begin("\\b\\d+[kKmMgGdshdwy]?\\b")
 					.relevance(0),
 				VAR);
 
@@ -98,24 +124,23 @@ public final class Nginx implements LanguageDefinition {
 			.contains(
 				hljs.HASH_COMMENT_MODE,
 				new Mode()
-					.begin(hljs.UNDERSCORE_IDENT_RE + "\\s+\\{")
-					.returnBegin(true)
-					.end("\\{")
-					.contains(
-						new Mode()
-							.className("section")
-							.begin(hljs.UNDERSCORE_IDENT_RE))
+					.beginKeywords("upstream location")
+					.end(";|\\{")
+					.contains(DEFAULT.contains)
+					.keywords(map("section", "upstream location")),
+				new Mode()
+					.className("section")
+					.begin(Regex.concat(hljs.UNDERSCORE_IDENT_RE + Regex.lookahead("\\s+\\{")))
 					.relevance(0),
 				new Mode()
-					.begin(hljs.UNDERSCORE_IDENT_RE + "\\s")
+					.begin(Regex.lookahead(hljs.UNDERSCORE_IDENT_RE + "\\s"))
 					.end(";|\\{")
-					.returnBegin(true)
 					.contains(
 						new Mode()
 							.className("attribute")
 							.begin(hljs.UNDERSCORE_IDENT_RE)
 							.starts(DEFAULT))
 					.relevance(0))
-			.illegal("[^\\s\\}]");
+			.illegal("[^\\s\\}\\{]");
 	}
 }

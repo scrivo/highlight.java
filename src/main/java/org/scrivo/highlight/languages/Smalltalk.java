@@ -2,6 +2,8 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -28,7 +30,13 @@ public final class Smalltalk implements LanguageDefinition {
 		return new Mode()
 			.name("Smalltalk")
 			.aliases("st")
-			.keywords("self super nil true false thisContext") // only 6
+			.keywords(list(
+				"self",
+				"super",
+				"nil",
+				"true",
+				"false",
+				"thisContext"))
 			.contains(
 				hljs.COMMENT("\"", "\""),
 				hljs.APOS_STRING_MODE,

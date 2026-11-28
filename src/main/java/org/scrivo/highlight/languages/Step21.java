@@ -23,9 +23,12 @@ public final class Step21 implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		String STEP21_IDENT_RE = "[A-Z_][A-Z0-9_.]*";
-		Map<String, String> STEP21_KEYWORDS = map(
+		Map<String, Object> STEP21_KEYWORDS = objectMap(
 			"$pattern", STEP21_IDENT_RE,
-			"keyword", "HEADER ENDSEC DATA");
+			"keyword", list(
+				"HEADER",
+				"ENDSEC",
+				"DATA"));
 		Mode STEP21_START = new Mode()
 			.className("meta")
 			.begin("ISO-10303-21;")

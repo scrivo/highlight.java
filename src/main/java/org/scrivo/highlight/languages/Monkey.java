@@ -65,7 +65,7 @@ public final class Monkey implements LanguageDefinition {
 					.className("meta")
 					.begin("\\s*#")
 					.end("$")
-					.keywords(map("meta-keyword", "if else elseif endif end then")),
+					.keywords(map("keyword", "if else elseif endif end then")),
 				new Mode()
 					.className("meta")
 					.begin("^\\s*strict\\b"),

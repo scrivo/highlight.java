@@ -428,7 +428,7 @@ public final class OneC implements LanguageDefinition {
 			.end("$")
 			.keywords(map(
 				"$pattern", UNDERSCORE_IDENT_RE,
-				"meta-keyword", KEYWORD + METAKEYWORD))
+				"keyword", KEYWORD + METAKEYWORD))
 			.contains(COMMENTS);
 
 		// symbol : метка goto

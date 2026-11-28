@@ -45,9 +45,30 @@ public final class Flix implements LanguageDefinition {
 
 		return new Mode()
 			.name("Flix")
-			.keywords(map(
-				"literal", "true false",
-				"keyword", "case class def else enum if impl import in lat rel index let match namespace switch type yield with"))
+			.keywords(objectMap(
+				"keyword", list(
+					"case",
+					"class",
+					"def",
+					"else",
+					"enum",
+					"if",
+					"impl",
+					"import",
+					"in",
+					"lat",
+					"rel",
+					"index",
+					"let",
+					"match",
+					"namespace",
+					"switch",
+					"type",
+					"yield",
+					"with"),
+				"literal", list(
+					"true",
+					"false")))
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,

@@ -2,6 +2,10 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -50,10 +54,32 @@ public final class Elm implements LanguageDefinition {
 			.end("'")
 			.illegal(".");
 
+		List<String> KEYWORDS = list(
+			"let",
+			"in",
+			"if",
+			"then",
+			"else",
+			"case",
+			"of",
+			"where",
+			"module",
+			"import",
+			"exposing",
+			"type",
+			"alias",
+			"as",
+			"infix",
+			"infixl",
+			"infixr",
+			"port",
+			"effect",
+			"command",
+			"subscription");
+
 		return new Mode()
 			.name("Elm")
-			.keywords("let in if then else case of where module import exposing "
-					+ "type alias as infix infixl infixr port effect command subscription")
+			.keywords(KEYWORDS)
 			.contains(
 				// Top-level constructions.
 				new Mode()
@@ -101,7 +127,8 @@ public final class Elm implements LanguageDefinition {
 						.begin("^[_a-z][\\w']*")),
 				COMMENT,
 				new Mode()
-					.begin("->|<-")) // No markup, relevance booster
+					// No markup, relevance booster
+					.begin("->|<-"))
 			.illegal(";");
 	}
 }

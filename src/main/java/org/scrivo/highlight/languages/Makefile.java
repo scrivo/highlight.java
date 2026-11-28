@@ -63,7 +63,7 @@ public final class Makefile implements LanguageDefinition {
 			.end("$")
 			.keywords(map(
 				"$pattern", "[\\.\\w]+",
-				"meta-keyword", ".PHONY"));
+				"keyword", ".PHONY"));
 
 		/* Targets*/
 		Mode TARGET = new Mode()

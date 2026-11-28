@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -32,18 +34,65 @@ public final class Angelscript implements LanguageDefinition {
 			.className("keyword")
 			.begin("<")
 			.end(">")
-			.contains(builtInTypeMode, objectHandleMode);
+			.contains(
+				builtInTypeMode,
+				objectHandleMode);
 
 		builtInTypeMode.contains = list(genericMode);
 		objectHandleMode.contains = list(genericMode);
 
+		List<String> KEYWORDS = list(
+			"for",
+			"in|0",
+			"break",
+			"continue",
+			"while",
+			"do|0",
+			"return",
+			"if",
+			"else",
+			"case",
+			"switch",
+			"namespace",
+			"is",
+			"cast",
+			"or",
+			"and",
+			"xor",
+			"not",
+			"get|0",
+			"in",
+			"inout|10",
+			"out",
+			"override",
+			"set|0",
+			"private",
+			"public",
+			"const",
+			"default|0",
+			"final",
+			"shared",
+			"external",
+			"mixin|10",
+			"enum",
+			"typedef",
+			"funcdef",
+			"this",
+			"super",
+			"import",
+			"from",
+			"interface",
+			"abstract|0",
+			"try",
+			"catch",
+			"protected",
+			"explicit",
+			"property");
+
 		return new Mode()
 			.name("AngelScript")
 			.aliases("asc")
-			.keywords("for in|0 break continue while do|0 return if else case switch namespace is cast "
-					+ "or and xor not get|0 in inout|10 out override set|0 private public const default|0 "
-					+ "final shared external mixin|10 enum typedef funcdef this super import from interface "
-					+ "abstract|0 try catch protected explicit property")
+			.keywords(KEYWORDS)
 			// avoid close detection with C# and JS
 			.illegal("(^using\\s+[A-Za-z0-9_\\.]+;$|\\bfunction\\s*[^\\(])")
 			.contains(

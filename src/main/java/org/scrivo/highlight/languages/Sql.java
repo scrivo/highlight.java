@@ -435,7 +435,7 @@ public final class Sql implements LanguageDefinition {
 			"unique",
 			"unknown",
 			"unnest",
-			"update   ",
+			"update",
 			"upper",
 			"user",
 			"using",
@@ -601,6 +601,7 @@ public final class Sql implements LanguageDefinition {
 
 		Mode FUNCTION_CALL = new Mode()
 			.begin(Regex.concat("\\b", Regex.either(FUNCTIONS.toArray(new String[0])), "\\s*\\("))
+			.relevance(0)
 			.keywords(objectMap("built_in", FUNCTIONS));
 
 		return new Mode()
@@ -617,6 +618,7 @@ public final class Sql implements LanguageDefinition {
 			.contains(
 				new Mode()
 					.begin(Regex.either(COMBOS.toArray(new String[0])))
+					.relevance(0)
 					.keywords(objectMap(
 						"$pattern", "[\\w\\.]+",
 						"keyword", Js.<String>concat(KEYWORDS, COMBOS),

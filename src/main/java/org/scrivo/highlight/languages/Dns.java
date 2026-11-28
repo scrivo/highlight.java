@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -20,14 +22,51 @@ public final class Dns implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> KEYWORDS = list(
+			"IN",
+			"A",
+			"AAAA",
+			"AFSDB",
+			"APL",
+			"CAA",
+			"CDNSKEY",
+			"CDS",
+			"CERT",
+			"CNAME",
+			"DHCID",
+			"DLV",
+			"DNAME",
+			"DNSKEY",
+			"DS",
+			"HIP",
+			"IPSECKEY",
+			"KEY",
+			"KX",
+			"LOC",
+			"MX",
+			"NAPTR",
+			"NS",
+			"NSEC",
+			"NSEC3",
+			"NSEC3PARAM",
+			"PTR",
+			"RRSIG",
+			"RP",
+			"SIG",
+			"SOA",
+			"SRV",
+			"SSHFP",
+			"TA",
+			"TKEY",
+			"TLSA",
+			"TSIG",
+			"TXT");
 		return new Mode()
 			.name("DNS Zone")
 			.aliases(
 				"bind",
 				"zone")
-			.keywords(map(
-				"keyword", "IN A AAAA AFSDB APL CAA CDNSKEY CDS CERT CNAME DHCID DLV DNAME DNSKEY DS HIP IPSECKEY KEY KX "
-						+ "LOC MX NAPTR NS NSEC NSEC3 NSEC3PARAM PTR RRSIG RP SIG SOA SRV SSHFP TA TKEY TLSA TSIG TXT"))
+			.keywords(KEYWORDS)
 			.contains(
 				hljs.COMMENT(";", "$", new Mode()
 						.relevance(0)),

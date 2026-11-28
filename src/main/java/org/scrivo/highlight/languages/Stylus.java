@@ -17,7 +17,7 @@ import org.scrivo.highlight.languages.lib.CssShared;
  * Author: Bryant Williams &lt;b.n.williams&#64;gmail.com&gt;
  * Description: Stylus is an expressive, robust, feature-rich CSS language built for nodejs.
  * Website: https://github.com/stylus/stylus
- * Category: css
+ * Category: css, web
  */
 public final class Stylus implements LanguageDefinition {
 
@@ -108,7 +108,7 @@ public final class Stylus implements LanguageDefinition {
 							"$pattern", "[a-z-]+",
 							"keyword", AT_MODIFIERS,
 							"attribute", join(CssShared.MEDIA_FEATURES, " ")))
-						.contains(hljs.CSS_NUMBER_MODE)),
+						.contains(modes.get("CSS_NUMBER_MODE"))),
 				// @ keywords
 				new Mode()
 					.className("keyword")
@@ -116,7 +116,7 @@ public final class Stylus implements LanguageDefinition {
 				// variables
 				VARIABLE,
 				// dimension
-				hljs.CSS_NUMBER_MODE,
+				modes.get("CSS_NUMBER_MODE"),
 				// functions
 				//  - only from beginning of line + whitespace
 				new Mode()
@@ -136,7 +136,7 @@ public final class Stylus implements LanguageDefinition {
 								modes.get("HEXCOLOR"),
 								VARIABLE,
 								hljs.APOS_STRING_MODE,
-								hljs.CSS_NUMBER_MODE,
+								modes.get("CSS_NUMBER_MODE"),
 								hljs.QUOTE_STRING_MODE)),
 				// attributes
 				//  - only from beginning of line + whitespace
@@ -152,7 +152,7 @@ public final class Stylus implements LanguageDefinition {
 							VARIABLE,
 							hljs.APOS_STRING_MODE,
 							hljs.QUOTE_STRING_MODE,
-							hljs.CSS_NUMBER_MODE,
+							modes.get("CSS_NUMBER_MODE"),
 							hljs.C_BLOCK_COMMENT_MODE,
 							modes.get("IMPORTANT"))
 						.illegal("\\.")

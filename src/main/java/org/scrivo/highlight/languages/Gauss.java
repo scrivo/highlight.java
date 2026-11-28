@@ -134,7 +134,7 @@ public final class Gauss implements LanguageDefinition {
 			.begin("#")
 			.end("$")
 			.keywords(map(
-				"meta-keyword", "define definecs|10 undef ifdef ifndef iflight ifdllcall ifmac ifos2win ifunix else endif lineson linesoff srcfile srcline"))
+				"keyword", "define definecs|10 undef ifdef ifndef iflight ifdllcall ifmac ifos2win ifunix else endif lineson linesoff srcfile srcline"))
 			.contains(
 				new Mode()
 					.begin("\\\\\\n")
@@ -142,10 +142,10 @@ public final class Gauss implements LanguageDefinition {
 				new Mode()
 					.beginKeywords("include")
 					.end("$")
-					.keywords(map("meta-keyword", "include"))
+					.keywords(map("keyword", "include"))
 					.contains(
 						new Mode()
-							.className("meta-string")
+							.className("string")
 							.begin("\"")
 							.end("\"")
 							.illegal("\\n")),

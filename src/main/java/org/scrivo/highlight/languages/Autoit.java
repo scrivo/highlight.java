@@ -85,19 +85,19 @@ public final class Autoit implements LanguageDefinition {
 			.className("meta")
 			.begin("#")
 			.end("$")
-			.keywords(objectMap("meta-keyword", DIRECTIVES))
+			.keywords(objectMap("keyword", DIRECTIVES))
 			.contains(
 				new Mode()
 					.begin("\\\\\\n")
 					.relevance(0),
 				new Mode()
 					.beginKeywords("include")
-					.keywords(map("meta-keyword", "include"))
+					.keywords(map("keyword", "include"))
 					.end("$")
 					.contains(
 						STRING,
 						new Mode()
-							.className("meta-string")
+							.className("string")
 							.variants(
 								new Mode()
 									.begin("<")
@@ -128,12 +128,11 @@ public final class Autoit implements LanguageDefinition {
 			.begin("@[A-z0-9_]+");
 
 		Mode FUNCTION = new Mode()
-			.className("function")
 			.beginKeywords("Func")
 			.end("$")
 			.illegal("\\$|\\[|%")
 			.contains(
-				hljs.UNDERSCORE_TITLE_MODE,
+				hljs.inherit(hljs.UNDERSCORE_TITLE_MODE, new Mode().className("title.function")),
 				new Mode()
 					.className("params")
 					.begin("\\(")

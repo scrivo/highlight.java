@@ -38,6 +38,7 @@ public final class KwsSwift {
 		// strings below will be fed into the regular `keywords` engine while regex
 		// will result in additional modes being created to scan for those keywords to
 		// avoid conflicts with other rules
+		"actor",
 		"associatedtype",
 		"async",
 		"await",
@@ -256,6 +257,7 @@ public final class KwsSwift {
 		"objcMembers",
 		"propertyWrapper",
 		"requires_stored_property_inits",
+		"resultBuilder",
 		"testable",
 		"UIApplicationMain",
 		"unknown",

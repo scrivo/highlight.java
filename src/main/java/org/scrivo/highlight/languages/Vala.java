@@ -59,7 +59,6 @@ public final class Vala implements LanguageDefinition {
 				new Mode()
 					.className("meta")
 					.begin("^#")
-					.end("$")
-					.relevance(2));
+					.end("$"));
 	}
 }

@@ -67,7 +67,8 @@ public final class Typescript implements LanguageDefinition {
 			"$pattern", Ecmascript.IDENT_RE,
 			"keyword", Js.<String>concat(Ecmascript.KEYWORDS, TS_SPECIFIC_KEYWORDS),
 			"literal", Ecmascript.LITERALS,
-			"built_in", Js.<String>concat(Ecmascript.BUILT_INS, TYPES));
+			"built_in", Js.<String>concat(Ecmascript.BUILT_INS, TYPES),
+			"variable.language", Ecmascript.BUILT_IN_VARIABLES);
 		Mode DECORATOR = new Mode()
 			.className("meta")
 			.begin("@" + IDENT_RE);
@@ -90,7 +91,7 @@ public final class Typescript implements LanguageDefinition {
 		// JS use strict rule purposely excludes `asm` which makes no sense
 		swapMode(tsLanguage, "use_strict", USE_STRICT);
 
-		Mode functionDeclaration = Js.find(tsLanguage.contains, m -> Objects.equals(m.className, "function"));
+		Mode functionDeclaration = Js.find(tsLanguage.contains, m -> Objects.equals(m.get("label"), "func.def"));
 		functionDeclaration.relevance = 0; // () => {} is more typical in TypeScript
 
 		tsLanguage

@@ -84,6 +84,7 @@ public final class Reasonml implements LanguageDefinition {
 				.className("module")
 				.begin("\\b" + RE_MODULE_IDENT)
 				.returnBegin(true)
+				.relevance(0)
 				.end(".")
 				.contains(
 					new Mode()
@@ -196,6 +197,7 @@ public final class Reasonml implements LanguageDefinition {
 							new Mode()
 								.begin("\\(")
 								.end("\\)")
+								.relevance(0)
 								.skip(true)), MODULE_ACCESS_CONTENTS)),
 				new Mode()
 					.begin("\\b(" + RE_MODULE_IDENT + "\\.)+\\{")
@@ -259,6 +261,7 @@ public final class Reasonml implements LanguageDefinition {
 							new Mode()
 								.begin("\\{")
 								.end("\\}")
+								.relevance(0)
 								.skip(true)), MODULE_ACCESS_CONTENTS)),
 				MODULE_ACCESS_MODE);
 	}

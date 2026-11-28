@@ -23,25 +23,14 @@ public final class Ldif implements LanguageDefinition {
 			.contains(
 				new Mode()
 					.className("attribute")
-					.begin("^dn")
-					.end(": ")
-					.excludeEnd(true)
-					.starts(new Mode()
-						.end("$")
-						.relevance(0))
+					.match("^dn(?=:)")
 					.relevance(10),
 				new Mode()
 					.className("attribute")
-					.begin("^\\w")
-					.end(": ")
-					.excludeEnd(true)
-					.starts(new Mode()
-						.end("$")
-						.relevance(0)),
+					.match("^\\w+(?=:)"),
 				new Mode()
 					.className("literal")
-					.begin("^-")
-					.end("$"),
+					.match("^-"),
 				hljs.HASH_COMMENT_MODE);
 	}
 }

@@ -343,22 +343,34 @@ public final class Python implements LanguageDefinition {
 				COMMENT_TYPE,
 				hljs.HASH_COMMENT_MODE,
 				new Mode()
+					.match(list(
+						"def",
+						"\\s+",
+						hljs.IDENT_RE))
+					.scope(scopes(
+						1, "keyword",
+						3, "title.function"))
+					.contains(PARAMS),
+				new Mode()
 					.variants(
 						new Mode()
-							.className("function")
-							.beginKeywords("def"),
+							.match(list(
+								"class",
+								"\\s+",
+								hljs.IDENT_RE,
+								"\\s*",
+								"\\(\\s*",
+								hljs.IDENT_RE,
+								"\\s*\\)")),
 						new Mode()
-							.className("class")
-							.beginKeywords("class"))
-					.end(":")
-					.illegal("[${=;\\n,]")
-					.contains(
-						hljs.UNDERSCORE_TITLE_MODE,
-						PARAMS,
-						new Mode()
-							.begin("->")
-							.endsWithParent(true)
-							.keywords(KEYWORDS)),
+							.match(list(
+								"class",
+								"\\s+",
+								hljs.IDENT_RE)))
+					.scope(scopes(
+						1, "keyword",
+						3, "title.class",
+						6, "title.class.inherited")),
 				new Mode()
 					.className("meta")
 					.begin("^[\\t ]*@")

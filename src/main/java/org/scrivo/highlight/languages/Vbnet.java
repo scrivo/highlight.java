@@ -97,15 +97,15 @@ public final class Vbnet implements LanguageDefinition {
 					new Mode()
 						.begin("'"),
 					new Mode()
-						// TODO: Use `beforeMatch:` for leading spaces
+						// TODO: Use multi-class for leading spaces
 						.begin("([\\t ]|^)REM(?=\\s)")));
 
 		Mode DIRECTIVES = new Mode()
 			.className("meta")
-			// TODO: Use `beforeMatch:` for indentation once available
+			// TODO: Use multi-class for indentation once available
 			.begin("[\\t ]*#(const|disable|else|elseif|enable|end|externalsource|if|region)\\b")
 			.end("$")
-			.keywords(map("meta-keyword", "const disable else elseif enable end externalsource if region then"))
+			.keywords(map("keyword", "const disable else elseif enable end externalsource if region then"))
 			.contains(COMMENT);
 
 		return new Mode()

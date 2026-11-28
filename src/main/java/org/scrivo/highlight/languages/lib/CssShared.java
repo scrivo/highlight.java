@@ -425,18 +425,30 @@ public final class CssShared {
 	public static Map<String, Mode> MODES(Hljs hljs) {
 		return modeMap(
 			"IMPORTANT", new Mode()
-				.className("meta")
+				.scope("meta")
 				.begin("!important"),
 			"HEXCOLOR", new Mode()
-				.className("number")
+				.scope("number")
 				.begin("#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})"),
 			"ATTRIBUTE_SELECTOR_MODE", new Mode()
-				.className("selector-attr")
+				.scope("selector-attr")
 				.begin("\\[")
 				.end("\\]")
 				.illegal("$")
 				.contains(
 					hljs.APOS_STRING_MODE,
-					hljs.QUOTE_STRING_MODE));
+					hljs.QUOTE_STRING_MODE),
+			"CSS_NUMBER_MODE", new Mode()
+				.scope("number")
+				.begin(hljs.NUMBER_RE + "("
+						+ "%|em|ex|ch|rem"
+						+ "|vw|vh|vmin|vmax"
+						+ "|cm|mm|in|pt|pc|px"
+						+ "|deg|grad|rad|turn"
+						+ "|s|ms"
+						+ "|Hz|kHz"
+						+ "|dpi|dpcm|dppx"
+						+ ")?")
+				.relevance(0));
 	}
 }

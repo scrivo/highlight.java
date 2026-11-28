@@ -23,17 +23,76 @@ public final class Ceylon implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		// 2.3. Identifiers and keywords
-		String KEYWORDS = "assembly module package import alias class interface object given value "
-				+ "assign void function new of extends satisfies abstracts in out return "
-				+ "break continue throw assert dynamic if else switch case for while try "
-				+ "catch finally then let this outer super is exists nonempty";
+		List<String> KEYWORDS = list(
+			"assembly",
+			"module",
+			"package",
+			"import",
+			"alias",
+			"class",
+			"interface",
+			"object",
+			"given",
+			"value",
+			"assign",
+			"void",
+			"function",
+			"new",
+			"of",
+			"extends",
+			"satisfies",
+			"abstracts",
+			"in",
+			"out",
+			"return",
+			"break",
+			"continue",
+			"throw",
+			"assert",
+			"dynamic",
+			"if",
+			"else",
+			"switch",
+			"case",
+			"for",
+			"while",
+			"try",
+			"catch",
+			"finally",
+			"then",
+			"let",
+			"this",
+			"outer",
+			"super",
+			"is",
+			"exists",
+			"nonempty");
 
 		// 7.4.1 Declaration Modifiers
-		String DECLARATION_MODIFIERS = "shared abstract formal default actual variable late native deprecated "
-				+ "final sealed annotation suppressWarnings small";
+		List<String> DECLARATION_MODIFIERS = list(
+			"shared",
+			"abstract",
+			"formal",
+			"default",
+			"actual",
+			"variable",
+			"late",
+			"native",
+			"deprecated",
+			"final",
+			"sealed",
+			"annotation",
+			"suppressWarnings",
+			"small");
 
 		// 7.4.2 Documentation
-		String DOCUMENTATION = "doc by license see throws tagged";
+		List<String> DOCUMENTATION = list(
+			"doc",
+			"by",
+			"license",
+			"see",
+			"throws",
+			"tagged");
 		Mode SUBST = new Mode()
 			.className("subst")
 			.excludeBegin(true)
@@ -69,8 +128,8 @@ public final class Ceylon implements LanguageDefinition {
 
 		return new Mode()
 			.name("Ceylon")
-			.keywords(map(
-				"keyword", KEYWORDS + " " + DECLARATION_MODIFIERS,
+			.keywords(objectMap(
+				"keyword", Js.<String>concat(KEYWORDS, DECLARATION_MODIFIERS),
 				"meta", DOCUMENTATION))
 			.illegal("\\$[^01]|#[^0-9a-fA-F]")
 			.contains(Js.<Mode>concat(list(

@@ -39,6 +39,13 @@ public final class Crystal implements LanguageDefinition {
 			.begin("#\\{")
 			.end("\\}")
 			.keywords(CRYSTAL_KEYWORDS);
+
+		// borrowed from Ruby
+		Mode VARIABLE = new Mode()
+			// negative-look forward attemps to prevent false matches like:
+			// @ident@ or $ident$ that might indicate this is not ruby at all
+			.className("variable")
+			.begin("(\\$\\W)|((\\$|@@?)(\\w+))(?=[^@$?])" + "(?![A-Za-z])(?![@$?'])");
 		Mode EXPANSION = new Mode()
 			.className("template-variable")
 			.variants(
@@ -163,7 +170,7 @@ public final class Crystal implements LanguageDefinition {
 			.end("\\]")
 			.contains(
 				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.className("meta-string")));
+						.className("string")));
 		List<Mode> CRYSTAL_DEFAULT_CONTAINS = list(
 			EXPANSION,
 			STRING,
@@ -171,6 +178,7 @@ public final class Crystal implements LanguageDefinition {
 			REGEXP2,
 			REGEXP,
 			ATTRIBUTE,
+			VARIABLE,
 			hljs.HASH_COMMENT_MODE,
 			new Mode()
 				.className("class")

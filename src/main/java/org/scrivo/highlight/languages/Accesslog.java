@@ -16,6 +16,7 @@ import org.scrivo.highlight.Regex;
  * Author: Oleg Efimov &lt;efimovov&#64;gmail.com&gt;
  * Description: Apache/Nginx Access Logs
  * Website: https://httpd.apache.org/docs/2.4/logs.html#accesslog
+ * Category: web, logs
  * Audit: 2020
  */
 public final class Accesslog implements LanguageDefinition {

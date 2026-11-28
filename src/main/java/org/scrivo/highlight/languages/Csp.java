@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -22,14 +24,29 @@ public final class Csp implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		List<String> KEYWORDS = list(
+			"base-uri",
+			"child-src",
+			"connect-src",
+			"default-src",
+			"font-src",
+			"form-action",
+			"frame-ancestors",
+			"frame-src",
+			"img-src",
+			"media-src",
+			"object-src",
+			"plugin-types",
+			"report-uri",
+			"sandbox",
+			"script-src",
+			"style-src");
 		return new Mode()
 			.name("CSP")
 			.case_insensitive(false)
-			.keywords(map(
+			.keywords(objectMap(
 				"$pattern", "[a-zA-Z][a-zA-Z0-9_-]*",
-				"keyword", "base-uri child-src connect-src default-src font-src form-action "
-						+ "frame-ancestors frame-src img-src media-src object-src plugin-types "
-						+ "report-uri sandbox script-src style-src"))
+				"keyword", KEYWORDS))
 			.contains(
 				new Mode()
 					.className("string")

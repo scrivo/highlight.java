@@ -48,7 +48,7 @@ public final class Dts implements LanguageDefinition {
 			.className("meta")
 			.begin("#")
 			.end("$")
-			.keywords(map("meta-keyword", "if else elif endif define undef ifdef ifndef"))
+			.keywords(map("keyword", "if else elif endif define undef ifdef ifndef"))
 			.contains(
 				new Mode()
 					.begin("\\\\\\n")
@@ -56,12 +56,12 @@ public final class Dts implements LanguageDefinition {
 				new Mode()
 					.beginKeywords("include")
 					.end("$")
-					.keywords(map("meta-keyword", "include"))
+					.keywords(map("keyword", "include"))
 					.contains(
 						hljs.inherit(STRINGS, new Mode()
-								.className("meta-string")),
+								.className("string")),
 						new Mode()
-							.className("meta-string")
+							.className("string")
 							.begin("<")
 							.end(">")
 							.illegal("\\n")),
@@ -69,64 +69,75 @@ public final class Dts implements LanguageDefinition {
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE);
 
-		Mode DTS_REFERENCE = new Mode()
+		Mode REFERENCE = new Mode()
 			.className("variable")
 			.begin("&[a-z\\d_]*\\b");
 
-		Mode DTS_KEYWORD = new Mode()
-			.className("meta-keyword")
+		Mode KEYWORD = new Mode()
+			.className("keyword")
 			.begin("/[a-z][a-z\\d-]*/");
 
-		Mode DTS_LABEL = new Mode()
+		Mode LABEL = new Mode()
 			.className("symbol")
 			.begin("^\\s*[a-zA-Z_][a-zA-Z\\d_]*:");
 
-		Mode DTS_CELL_PROPERTY = new Mode()
+		Mode CELL_PROPERTY = new Mode()
 			.className("params")
+			.relevance(0)
 			.begin("<")
 			.end(">")
 			.contains(
 				NUMBERS,
-				DTS_REFERENCE);
+				REFERENCE);
 
-		Mode DTS_NODE = new Mode()
-			.className("class")
-			.begin("[a-zA-Z_][a-zA-Z\\d_@]*\\s\\{")
-			.end("[{;=]")
-			.returnBegin(true)
-			.excludeEnd(true);
+		Mode NODE = new Mode()
+			.className("title.class")
+			.begin("[a-zA-Z_][a-zA-Z\\d_@-]*(?=\\s\\{)");
 
-		Mode DTS_ROOT_NODE = new Mode()
-			.className("class")
-			.begin("/\\s*\\{")
-			.end("\\};")
-			.relevance(10)
-			.contains(
-				DTS_REFERENCE,
-				DTS_KEYWORD,
-				DTS_LABEL,
-				DTS_NODE,
-				DTS_CELL_PROPERTY,
-				hljs.C_LINE_COMMENT_MODE,
-				hljs.C_BLOCK_COMMENT_MODE,
-				NUMBERS,
-				STRINGS);
+		Mode ROOT_NODE = new Mode()
+			.className("title.class")
+			.begin("^\\/(?=\\s*\\{)")
+			.relevance(10);
+
+		// TODO: `attribute` might be the right scope here, unsure
+		// I'm not sure if all these key names have semantic meaning or not
+		Mode ATTR_NO_VALUE = new Mode()
+			.match("[a-z][a-z-,]+(?=;)")
+			.relevance(0)
+			.scope("attr");
+		Mode ATTR = new Mode()
+			.relevance(0)
+			.match(list(
+				"[a-z][a-z-,]+",
+				"\\s*",
+				"="))
+			.scope(scopes(
+				1, "attr",
+				3, "operator"));
+
+		Mode PUNC = new Mode()
+			.scope("punctuation")
+			.relevance(0)
+			// `};` combined is just to avoid tons of useless punctuation nodes
+			.match("\\};|[;{}]");
 
 		return new Mode()
 			.name("Device Tree")
-			.keywords("")
 			.contains(
-				DTS_ROOT_NODE,
-				DTS_REFERENCE,
-				DTS_KEYWORD,
-				DTS_LABEL,
-				DTS_NODE,
-				DTS_CELL_PROPERTY,
+				ROOT_NODE,
+				REFERENCE,
+				KEYWORD,
+				LABEL,
+				NODE,
+				ATTR,
+				ATTR_NO_VALUE,
+				CELL_PROPERTY,
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,
 				NUMBERS,
 				STRINGS,
 				PREPROCESSOR,
+				PUNC,
 				new Mode()
 					.begin(hljs.IDENT_RE + "::")
 					.keywords(""));

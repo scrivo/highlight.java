@@ -63,7 +63,7 @@ public final class Haxe implements LanguageDefinition {
 					.className("meta") // compiler conditionals
 					.begin("#")
 					.end("$")
-					.keywords(map("meta-keyword", "if else elseif end error")),
+					.keywords(map("keyword", "if else elseif end error")),
 				new Mode()
 					.className("type") // function types
 					.begin(":[ \t]*")

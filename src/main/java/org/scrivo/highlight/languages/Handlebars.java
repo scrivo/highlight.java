@@ -26,7 +26,8 @@ public final class Handlebars implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		Map<String, Object> BUILT_INS = objectMap(
-			"builtin-name", list(
+			"$pattern", "[\\w.\\/]+",
+			"built_in", list(
 				"action",
 				"bindattr",
 				"collection",
@@ -58,6 +59,7 @@ public final class Handlebars implements LanguageDefinition {
 				"yield"));
 
 		Map<String, Object> LITERALS = objectMap(
+			"$pattern", "[\\w.\\/]+",
 			"literal", list(
 				"true",
 				"false",
@@ -81,8 +83,7 @@ public final class Handlebars implements LanguageDefinition {
 		String HASH_PARAM_REGEX = Regex.concat("(", BRACKET_QUOTED_ID_REGEX, "|", PLAIN_ID_REGEX, ")(?==)");
 
 		Mode HELPER_NAME_OR_PATH_EXPRESSION = new Mode()
-			.begin(IDENTIFIER_REGEX)
-			.lexemes("[\\w.\\/]+");
+			.begin(IDENTIFIER_REGEX);
 
 		Mode HELPER_PARAMETER = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode()
 				.keywords(LITERALS));
