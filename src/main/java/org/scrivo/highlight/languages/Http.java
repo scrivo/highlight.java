@@ -25,7 +25,7 @@ public final class Http implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String VERSION = "HTTP/(2|1\\.[01])";
+		String VERSION = "HTTP/([32]|1\\.[01])";
 		String HEADER_NAME = "[A-Za-z][A-Za-z0-9-]*";
 		Mode HEADER = new Mode()
 			.className("attribute")

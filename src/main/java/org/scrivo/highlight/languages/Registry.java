@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.7.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.8.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -166,7 +166,7 @@ public final class Registry {
 		add(languages, aliases, classes, "profile", Profile.class, Profile::new);
 		add(languages, aliases, classes, "prolog", Prolog.class, Prolog::new);
 		add(languages, aliases, classes, "properties", Properties.class, Properties::new);
-		add(languages, aliases, classes, "protobuf", Protobuf.class, Protobuf::new);
+		add(languages, aliases, classes, "protobuf", Protobuf.class, Protobuf::new, "proto");
 		add(languages, aliases, classes, "puppet", Puppet.class, Puppet::new, "pp");
 		add(languages, aliases, classes, "purebasic", Purebasic.class, Purebasic::new, "pb", "pbi");
 		add(languages, aliases, classes, "python", Python.class, Python::new, "py", "gyp", "ipython");
@@ -205,7 +205,7 @@ public final class Registry {
 		add(languages, aliases, classes, "thrift", Thrift.class, Thrift::new);
 		add(languages, aliases, classes, "tp", Tp.class, Tp::new);
 		add(languages, aliases, classes, "twig", Twig.class, Twig::new, "craftcms");
-		add(languages, aliases, classes, "typescript", Typescript.class, Typescript::new, "ts", "tsx");
+		add(languages, aliases, classes, "typescript", Typescript.class, Typescript::new, "ts", "tsx", "mts", "cts");
 		add(languages, aliases, classes, "vala", Vala.class, Vala::new);
 		add(languages, aliases, classes, "vbnet", Vbnet.class, Vbnet::new, "vb");
 		add(languages, aliases, classes, "vbscript", Vbscript.class, Vbscript::new, "vbs");

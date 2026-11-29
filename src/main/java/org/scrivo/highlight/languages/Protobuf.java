@@ -58,6 +58,7 @@ public final class Protobuf implements LanguageDefinition {
 
 		return new Mode()
 			.name("Protocol Buffers")
+			.aliases("proto")
 			.keywords(objectMap(
 				"keyword", KEYWORDS,
 				"type", TYPES,

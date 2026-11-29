@@ -338,7 +338,7 @@ public final class Python implements LanguageDefinition {
 				"ipython")
 			.unicodeRegex(true)
 			.keywords(KEYWORDS)
-			.illegal("(<\\/|->|\\?)|=>")
+			.illegal("(<\\/|\\?)|=>")
 			.contains(
 				PROMPT,
 				NUMBER,

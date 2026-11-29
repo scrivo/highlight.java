@@ -160,7 +160,15 @@ public final class Haskell implements LanguageDefinition {
 				PRAGMA,
 				PREPROCESSOR,
 				// Literals and names.
-				// TODO: characters.
+				// Single characters.
+				new Mode()
+					.scope("string")
+					.begin("'(?=\\\\?.')")
+					.end("'")
+					.contains(
+						new Mode()
+							.scope("char.escape")
+							.match("\\\\.")),
 				hljs.QUOTE_STRING_MODE,
 				NUMBER,
 				CONSTRUCTOR,

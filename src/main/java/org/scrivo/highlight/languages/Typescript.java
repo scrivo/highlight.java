@@ -105,7 +105,9 @@ public final class Typescript implements LanguageDefinition {
 			.name("TypeScript")
 			.aliases(
 				"ts",
-				"tsx");
+				"tsx",
+				"mts",
+				"cts");
 
 		return tsLanguage;
 	}

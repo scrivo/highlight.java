@@ -158,6 +158,7 @@ public final class Ecmascript {
 		"window",
 		"document",
 		"localStorage",
+		"sessionStorage",
 		"module",
 		"global")); // Node.js
 

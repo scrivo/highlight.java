@@ -592,7 +592,7 @@ public final class Sql implements LanguageDefinition {
 
 		Mode VARIABLE = new Mode()
 			.className("variable")
-			.begin("@[a-z0-9]+");
+			.begin("@[a-z0-9][a-z0-9_]*");
 
 		Mode OPERATOR = new Mode()
 			.className("operator")

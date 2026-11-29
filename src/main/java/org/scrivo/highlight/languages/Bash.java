@@ -109,12 +109,14 @@ public final class Bash implements LanguageDefinition {
 			"fi",
 			"for",
 			"while",
+			"until",
 			"in",
 			"do",
 			"done",
 			"case",
 			"esac",
-			"function");
+			"function",
+			"select");
 
 		List<String> LITERALS = list(
 			"true",

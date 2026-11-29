@@ -148,6 +148,16 @@ public final class Javascript implements LanguageDefinition {
 					hljs.BACKSLASH_ESCAPE,
 					SUBST)
 				.subLanguage("css"));
+		Mode GRAPHQL_TEMPLATE = new Mode()
+			.begin("gql`")
+			.end("")
+			.starts(new Mode()
+				.end("`")
+				.returnEnd(false)
+				.contains(
+					hljs.BACKSLASH_ESCAPE,
+					SUBST)
+				.subLanguage("graphql"));
 		Mode TEMPLATE_STRING = new Mode()
 			.className("string")
 			.begin("`")
@@ -193,6 +203,7 @@ public final class Javascript implements LanguageDefinition {
 			hljs.QUOTE_STRING_MODE,
 			HTML_TEMPLATE,
 			CSS_TEMPLATE,
+			GRAPHQL_TEMPLATE,
 			TEMPLATE_STRING,
 			// Skip numbers when they are part of a variable name
 			new Mode().match("\\$\\d+"),
@@ -351,7 +362,7 @@ public final class Javascript implements LanguageDefinition {
 			.contains(PARAMS);
 
 		return new Mode()
-			.name("Javascript")
+			.name("JavaScript")
 			.aliases("js", "jsx", "mjs", "cjs")
 			.keywords(KEYWORDS)
 			// this will be extended by TypeScript
@@ -367,6 +378,7 @@ public final class Javascript implements LanguageDefinition {
 				hljs.QUOTE_STRING_MODE,
 				HTML_TEMPLATE,
 				CSS_TEMPLATE,
+				GRAPHQL_TEMPLATE,
 				TEMPLATE_STRING,
 				COMMENT,
 				// Skip numbers when they are part of a variable name

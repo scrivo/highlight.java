@@ -56,10 +56,23 @@ public final class Php implements LanguageDefinition {
 		Mode DOUBLE_QUOTED = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
 				.set("illegal", null)
 				.contains(Js.<Mode>concat(hljs.QUOTE_STRING_MODE.contains, SUBST)));
-		Mode HEREDOC = hljs.END_SAME_AS_BEGIN(new Mode()
-				.begin("<<<[ \\t]*(\\w+)\\n")
-				.end("[ \\t]*(\\w+)\\b")
-				.contains(Js.<Mode>concat(hljs.QUOTE_STRING_MODE.contains, SUBST)));
+
+		Mode HEREDOC = new Mode()
+			.begin("<<<[ \\t]*(?:(\\w+)|\"(\\w+)\")\\n")
+			.end("[ \\t]*(\\w+)\\b")
+			.contains(Js.<Mode>concat(hljs.QUOTE_STRING_MODE.contains, SUBST))
+			.onBegin((m, resp) -> {
+				resp.data().put("_beginMatch", or(m.group(1), m.group(2)));
+			})
+			.onEnd((m, resp) -> {
+				if (!Objects.equals(resp.data().get("_beginMatch"), m.group(1))) {
+					resp.ignoreMatch();
+				}
+			});
+
+		Mode NOWDOC = hljs.END_SAME_AS_BEGIN(new Mode()
+				.begin("<<<[ \\t]*'(\\w+)'\\n")
+				.end("[ \\t]*(\\w+)\\b"));
 
 		// list of valid whitespaces because non-breaking space might be part of a IDENT_RE
 		String WHITESPACE = "[ \t\n]";
@@ -68,7 +81,8 @@ public final class Php implements LanguageDefinition {
 			.variants(
 				DOUBLE_QUOTED,
 				SINGLE_QUOTED,
-				HEREDOC);
+				HEREDOC,
+				NOWDOC);
 		Mode NUMBER = new Mode()
 			.scope("number")
 			.variants(
