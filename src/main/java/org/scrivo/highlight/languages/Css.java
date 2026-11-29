@@ -77,7 +77,7 @@ public final class Css implements LanguageDefinition {
 				new Mode()
 					.begin(":")
 					.end("[;}{]")
-					.contains(Js.<Mode>concat(Js.<Mode>list(), modes.get("BLOCK_COMMENT"), modes.get("HEXCOLOR"), modes.get("IMPORTANT"), modes.get("CSS_NUMBER_MODE"), STRINGS, new Mode()
+					.contains(Js.<Mode>concat(Js.<Mode>list(), modes.get("BLOCK_COMMENT"), modes.get("HEXCOLOR"), modes.get("IMPORTANT"), modes.get("CSS_NUMBER_MODE"), modes.get("UNICODE_RANGE"), STRINGS, new Mode()
 							.begin("(url|data-uri)\\(")
 							.end("\\)")
 							.relevance(0) // from keywords
@@ -90,7 +90,7 @@ public final class Css implements LanguageDefinition {
 									.endsWithParent(true)
 									.excludeEnd(true))), modes.get("FUNCTION_DISPATCH"))),
 					// needed to highlight these as strings and to avoid issues with
-					// illegal characters that might be inside urls that would tigger the
+					// illegal characters that might be inside urls that would trigger the
 					// languages illegal stack
 				new Mode()
 					.begin(Regex.lookahead("@"))

@@ -31,7 +31,10 @@ class DetectionTest {
 			// the new nix grammar of highlight.js 11.11.0
 			"smalltalk/default.txt", "nix",
 			// the flexible spacing of sql keyword combinations in highlight.js 11.11.0
-			"sql/default.txt", "pgsql");
+			"sql/default.txt", "pgsql",
+			// json5 is an alias of json (since highlight.js 11.11.2), which detection
+			// never gives; highlight.js 11.11.2 detects its sample as pgsql
+			"json5/default.txt", "pgsql");
 
 	@TestFactory
 	Stream<DynamicTest> automaticDetection() throws IOException {

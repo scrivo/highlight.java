@@ -27,7 +27,11 @@ public final class Diff implements LanguageDefinition {
 				new Mode()
 					.className("meta")
 					.relevance(10)
-					.match(Regex.either("^@@ +-\\d+,\\d+ +\\+\\d+,\\d+ +@@", "^\\*\\*\\* +\\d+,\\d+ +\\*\\*\\*\\*$", "^--- +\\d+,\\d+ +----$")),
+					.match(Regex.either("^@@ +-\\d+,\\d+ +\\+\\d+,\\d+ +@@", "^@@ +-\\d+ +\\+\\d+,\\d+ +@@", "^@@ +-\\d+,\\d+ +\\+\\d+ +@@", "^@@ +-\\d+ +\\+\\d+ +@@", "^\\*\\*\\* +\\d+,\\d+ +\\*\\*\\*\\*$", "^--- +\\d+,\\d+ +----$")),
+					// @@ -1,2 +1,2 @@
+					// @@ -1 +1,2 @@
+					// @@ -1,2 +1 @@
+					// @@ -1 +1 @@
 				new Mode()
 					.className("comment")
 					.variants(

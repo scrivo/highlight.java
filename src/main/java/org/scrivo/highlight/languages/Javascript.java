@@ -312,7 +312,7 @@ public final class Javascript implements LanguageDefinition {
 			.className("variable.constant");
 
 		Mode FUNCTION_CALL = new Mode()
-			.match(Regex.concat("\\b", noneOf(map(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super", "import"), x -> x + "\\s*\\(")), IDENT_RE, Regex.lookahead("\\s*\\(")))
+			.match(Regex.concat("\\b", noneOf(map(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super", "import", "await"), x -> x + "\\s*\\(")), IDENT_RE, Regex.lookahead("\\s*\\(")))
 			.className("title.function")
 			.relevance(0);
 
@@ -368,7 +368,7 @@ public final class Javascript implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			// this will be extended by TypeScript
 			.set("exports", objectMap("PARAMS_CONTAINS", PARAMS_CONTAINS, "CLASS_REFERENCE", CLASS_REFERENCE))
-			.illegal("#(?![$_A-z])")
+			.illegal("#(?![$_A-Za-z])")
 			.contains(
 				hljs.SHEBANG(new Mode()
 						.set("label", "shebang")

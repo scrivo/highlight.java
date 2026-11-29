@@ -429,7 +429,7 @@ public final class Cpp implements LanguageDefinition {
 			.keywords(objectMap(
 				// Only for relevance, not highlighting.
 				"_hint", FUNCTION_HINTS))
-			.begin(Regex.concat("\\b", "(?!decltype)", "(?!if)", "(?!for)", "(?!switch)", "(?!while)", hljs.IDENT_RE, Regex.lookahead("(<[^<>]+>|)\\s*\\(")));
+			.begin(Regex.concat("\\b", "(?!" + join(RESERVED_KEYWORDS, "|") + ")", hljs.IDENT_RE, Regex.lookahead("(<[^<>]+>|)\\s*\\(")));
 
 		List<Mode> EXPRESSION_CONTAINS = list(
 			FUNCTION_DISPATCH,

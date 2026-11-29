@@ -36,6 +36,7 @@ public final class Elixir implements LanguageDefinition {
 			"cond",
 			"defstruct",
 			"defguard",
+			"defguardp",
 			"do",
 			"else",
 			"end",
@@ -193,7 +194,12 @@ public final class Elixir implements LanguageDefinition {
 				.className("class")
 				.beginKeywords("defimpl defmodule defprotocol defrecord")
 				.end("\\bdo\\b|$|;"));
+		Mode CHAR_LITERAL = new Mode()
+			.scope("string")
+			.match("\\?'")
+			.relevance(0);
 		List<Mode> ELIXIR_DEFAULT_CONTAINS = list(
+			CHAR_LITERAL,
 			STRING,
 			REGEX_SIGIL,
 			UPCASE_SIGIL,

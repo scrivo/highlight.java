@@ -88,6 +88,7 @@ public final class Scss implements LanguageDefinition {
 						VARIABLE,
 						modes.get("HEXCOLOR"),
 						modes.get("CSS_NUMBER_MODE"),
+						modes.get("UNICODE_RANGE"),
 						hljs.QUOTE_STRING_MODE,
 						hljs.APOS_STRING_MODE,
 						modes.get("IMPORTANT"),

@@ -137,6 +137,7 @@ public final class Stylus implements LanguageDefinition {
 								VARIABLE,
 								hljs.APOS_STRING_MODE,
 								modes.get("CSS_NUMBER_MODE"),
+								modes.get("UNICODE_RANGE"),
 								hljs.QUOTE_STRING_MODE)),
 				// css variables
 				modes.get("CSS_VARIABLE"),

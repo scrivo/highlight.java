@@ -362,6 +362,8 @@ public final class Php implements LanguageDefinition {
 				VARIABLE,
 				LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
 				hljs.C_BLOCK_COMMENT_MODE,
+				hljs.C_LINE_COMMENT_MODE,
+				hljs.HASH_COMMENT_MODE,
 				STRING,
 				NUMBER,
 				CONSTRUCTOR_CALL);
@@ -382,6 +384,8 @@ public final class Php implements LanguageDefinition {
 			NAMED_ARGUMENT,
 			LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
 			hljs.C_BLOCK_COMMENT_MODE,
+			hljs.C_LINE_COMMENT_MODE,
+			hljs.HASH_COMMENT_MODE,
 			STRING,
 			NUMBER,
 			CONSTRUCTOR_CALL);
@@ -475,6 +479,8 @@ public final class Php implements LanguageDefinition {
 								VARIABLE,
 								LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
 								hljs.C_BLOCK_COMMENT_MODE,
+								hljs.C_LINE_COMMENT_MODE,
+								hljs.HASH_COMMENT_MODE,
 								STRING,
 								NUMBER)),
 				new Mode()

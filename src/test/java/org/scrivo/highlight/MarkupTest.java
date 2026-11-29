@@ -36,7 +36,9 @@ class MarkupTest {
 					return;
 				}
 				var actual = new Highlighter().highlight(language, TestData.read(test));
-				Assertions.assertEquals(language, actual.getLanguage());
+				// the result has the language's own name, also for an alias like json5 (since
+				// highlight.js 11.11.2), where highlight.js keeps the name it was given
+				Assertions.assertEquals(Highlighter.getLanguage(language).getId(), actual.getLanguage());
 				Assertions.assertEquals(TestData.read(expected).strip(), actual.getValue().strip(),
 						"The \"" + name + "\" markup test failed for the \"" + language + "\" language");
 			});

@@ -7,6 +7,7 @@ import static org.scrivo.highlight.Js.*;
 import java.util.List;
 
 import org.scrivo.highlight.Js;
+import org.scrivo.highlight.Mode;
 
 /**
  * Constants shared by language definitions.
@@ -17,6 +18,16 @@ public final class Ecmascript {
 	}
 
 	public static final String IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
+
+	public static final String EXTENDED_NUMBER_RE = "([-+]?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)|NaN|[-+]?Infinity"; // 0x..., 0..., decimal, float
+
+	/** A new instance of the mode, for each language definition. */
+	public static Mode EXTENDED_NUMBER_MODE() {
+		return new Mode()
+			.scope("number")
+			.match(EXTENDED_NUMBER_RE)
+			.relevance(0);
+	}
 
 	public static final List<String> KEYWORDS = List.copyOf(list(
 		"as", // for exports

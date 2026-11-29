@@ -62,6 +62,7 @@ public final class Less implements LanguageDefinition {
 					.className("string")
 					.end("[\\)\\n]")
 					.excludeEnd(true)));
+		VALUE_MODES.add(modes.get("UNICODE_RANGE"));
 		VALUE_MODES.add(modes.get("HEXCOLOR"));
 		VALUE_MODES.add(PARENS_MODE);
 		VALUE_MODES.add(IDENT_MODE("variable", "@@?" + IDENT_RE, 10));

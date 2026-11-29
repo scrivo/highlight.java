@@ -744,6 +744,7 @@ public final class CssShared {
 		"transition-timing-function",
 		"translate",
 		"unicode-bidi",
+		"unicode-range",
 		"user-modify",
 		"user-select",
 		"vector-effect",
@@ -788,6 +789,9 @@ public final class CssShared {
 			"HEXCOLOR", new Mode()
 				.scope("number")
 				.begin("#(([0-9a-fA-F]{3,4})|(([0-9a-fA-F]{2}){3,4}))\\b"),
+			"UNICODE_RANGE", new Mode()
+				.scope("number")
+				.begin("\\b[Uu]\\+[0-9A-Fa-f][0-9A-Fa-f?]{0,4}(-[0-9A-Fa-f][0-9A-Fa-f]{0,4})?"),
 			"FUNCTION_DISPATCH", new Mode()
 				.className("built_in")
 				.begin("[\\w-]+(?=\\()"),

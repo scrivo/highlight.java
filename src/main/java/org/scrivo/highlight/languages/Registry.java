@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.11.1";
+	public static final String HIGHLIGHT_JS_VERSION = "11.11.2";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -115,7 +115,7 @@ public final class Registry {
 		add(languages, aliases, classes, "java", Java.class, Java::new, "jsp");
 		add(languages, aliases, classes, "javascript", Javascript.class, Javascript::new, "js", "jsx", "mjs", "cjs");
 		add(languages, aliases, classes, "jboss-cli", JbossCli.class, JbossCli::new, "wildfly-cli");
-		add(languages, aliases, classes, "json", Json.class, Json::new, "jsonc");
+		add(languages, aliases, classes, "json", Json.class, Json::new, "jsonc", "json5");
 		add(languages, aliases, classes, "julia", Julia.class, Julia::new);
 		add(languages, aliases, classes, "julia-repl", JuliaRepl.class, JuliaRepl::new, "jldoctest");
 		add(languages, aliases, classes, "kotlin", Kotlin.class, Kotlin::new, "kt", "kts");

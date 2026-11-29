@@ -9,12 +9,12 @@ import java.util.List;
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.languages.lib.Ecmascript;
 
 /**
  * Language: JSON
  * Description: JSON (JavaScript Object Notation) is a lightweight data-interchange format.
- * Author: Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
- * Website: http://www.json.org
+ * Websites: http://www.json.org, https://www.json5.org
  * Category: common, protocols, web
  */
 public final class Json implements LanguageDefinition {
@@ -23,9 +23,11 @@ public final class Json implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		Mode EXTENDED_NUMBER_MODE = Ecmascript.EXTENDED_NUMBER_MODE();
+
 		Mode ATTRIBUTE = new Mode()
 			.className("attr")
-			.begin("\"(\\\\.|[^\\\\\"\\r\\n])*\"(?=\\s*:)")
+			.begin("((\"(\\\\.|[^\\\\\"\\r\\n])*\")|('(\\\\.|[^\\\\'\\r\\n])*'))(?=\\s*:)")
 			.relevance(1.01);
 		Mode PUNCTUATION = new Mode()
 			.match("[{}[\\],:]")
@@ -47,14 +49,15 @@ public final class Json implements LanguageDefinition {
 
 		return new Mode()
 			.name("JSON")
-			.aliases("jsonc")
+			.aliases("jsonc", "json5")
 			.keywords(objectMap("literal", LITERALS))
 			.contains(
 				ATTRIBUTE,
 				PUNCTUATION,
+				hljs.APOS_STRING_MODE,
 				hljs.QUOTE_STRING_MODE,
 				LITERALS_MODE,
-				hljs.C_NUMBER_MODE,
+				EXTENDED_NUMBER_MODE,
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE)
 			.illegal("\\S");

@@ -178,7 +178,7 @@ public final class Csharp implements LanguageDefinition {
 				new Mode().begin("\\b(0b[01']+)"),
 				new Mode().begin("(-?)\\b([\\d']+(\\.[\\d']*)?|\\.[\\d']+)(u|U|l|L|ul|UL|f|F|b|B)"),
 				new Mode()
-					.begin("(-?)(\\b0[xX][a-fA-F0-9']+|(\\b[\\d']+(\\.[\\d']*)?|\\.[\\d']+)([eE][-+]?[\\d']+)?)"))
+					.begin("(-?)(\\b0[xX][a-fA-F0-9'_]+|(\\b[\\d'_]+(\\.[\\d'_]*)?|\\.[\\d'_]+)([eE][-+]?[\\d'_]+)?)"))
 			.relevance(0);
 		Mode RAW_STRING = new Mode()
 			.className("string")
