@@ -307,6 +307,7 @@ function analyse(fnBody, params) {
         stringListUse: new Set(),// arrays used as lists of strings
         functions: new Map(),    // name -> FunctionDeclaration / FunctionExpression
         calls: new Map(),        // function name -> [CallExpression]
+        callbackUse: new Set(),  // functions used by name as the callback of a mode ('on:begin': fn)
     };
 
     params.forEach(function (p) {
@@ -357,6 +358,8 @@ function analyse(fnBody, params) {
                 markModeUse(node.value);
             } else if (MODE_PROPS[k] === 'strings' && node.value.type === 'Identifier') {
                 info.stringListUse.add(node.value.name);
+            } else if (MODE_PROPS[k] === 'callback' && node.value.type === 'Identifier') {
+                info.callbackUse.add(node.value.name);
             }
         }
 
@@ -1021,6 +1024,14 @@ class Emitter {
             const t = p.key ? (jsdoc['#' + p.arg] || {})[p.key] : jsdoc[p.name];
             if (t) p.type = t;
         });
+        // a function used by name as the callback of a mode: (match, response)
+        const callbackUse = this.scopes.slice(this.scopes.indexOf(outer)).some(function (scope) {
+            return scope.info.callbackUse.has(name);
+        });
+        if (callbackUse && info.params.length === 2) {
+            if (!info.params[0].type) info.params[0].type = 'match';
+            if (!info.params[1].type) info.params[1].type = 'response';
+        }
         info.params.forEach((p) => {
             if (p.type) return;
             for (const c of calls) {
@@ -1620,6 +1631,14 @@ class Emitter {
                     throw new TranspileError('Unknown variable ' + node.name, node);
                 }
                 if (this.renamed === node.name) return javaName(node.name) + '_';
+                if (expected === 'callback' && this.functionNode(node.name)) {
+                    // a function passed by name as the callback of a mode ('on:begin': fn, gcode since 11.11.0)
+                    const info = this.methodFor(this.functionNode(node.name), node.name);
+                    if (info.params.length !== 2) throw new TranspileError('A callback has two parameters', node);
+                    const args = ['match_', 'response_'].concat(info.captured.map(function (c) { return javaName(c.name); }));
+
+                    return '(match_, response_) -> ' + info.name + '(' + args.join(', ') + ')';
+                }
 
                 return javaName(node.name);
             case 'ObjectExpression':
@@ -1692,8 +1711,10 @@ class Emitter {
                 throw new TranspileError('Unsupported operator ' + node.operator, node);
             case 'NewExpression':
                 if (node.callee.type === 'Identifier' && node.callee.name === 'RegExp' && node.arguments.length === 1) {
-                    // the regex is kept as its source
-                    return this.emitValue(node.arguments[0], indent, 'string');
+                    // the regex is kept as its source, which escapes slashes like JavaScript (nix since 11.11.0)
+                    this.use('Js');
+
+                    return call('regExpSource', [this.emitValue(node.arguments[0], indent, 'string')], indent);
                 }
                 if (node.callee.type === 'Identifier' && node.callee.name === 'Set' && node.arguments.length === 1 &&
                     this.typeOf(node.arguments[0]) === 'strings') {
@@ -2148,6 +2169,14 @@ class Emitter {
             this.use('Objects');
 
             return node.operator.startsWith('!') ? '!' + code : code;
+        }
+        if (['<', '>', '<=', '>='].includes(node.operator) &&
+            this.typeOf(node.left) === 'string' && this.typeOf(node.right) === 'string') {
+            // like JavaScript, strings compare by their UTF-16 code units (gcode since 11.11.0)
+            this.use('Js');
+            const fn = { '<': 'lt', '>': 'gt', '<=': 'le', '>=': 'ge' }[node.operator];
+
+            return call(fn, [this.emitValue(node.left, indent, 'string'), this.emitValue(node.right, indent, 'string')], indent);
         }
         if (['<', '>', '<=', '>=', '-', '*'].includes(node.operator)) {
             return operand(node.left, 'number') + ' ' + node.operator + ' ' + operand(node.right, 'number');
