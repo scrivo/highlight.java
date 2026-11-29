@@ -89,9 +89,11 @@ class LanguageDefinitionTest {
 		var result = Assertions.assertTimeoutPreemptively(Duration.ofSeconds(10),
 				() -> hl.highlight("zero-width-illegal", "foo bar\nfoo", true));
 
-		// highlight.js 10.0.2 skips the character after the zero width match, so the
-		// newline is dropped
-		Assertions.assertEquals("<span class=\"hljs-keyword\">foo</span> bar<span class=\"hljs-keyword\">foo</span>",
+		// the character after the zero width match is skipped; since highlight.js
+		// 11.11.0 a newline is kept in its place, also for the match at the end of the
+		// code
+		Assertions.assertEquals(
+				"<span class=\"hljs-keyword\">foo</span> bar\n<span class=\"hljs-keyword\">foo</span>\n",
 				result.getValue());
 	}
 

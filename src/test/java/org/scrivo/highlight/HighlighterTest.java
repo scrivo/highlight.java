@@ -377,6 +377,21 @@ class HighlighterTest {
 		Assertions.assertEquals("3 / x", hl.highlight("test", "3 / x").getValue());
 	}
 
+	/**
+	 * An illegal that matches the end of a line, when illegals are ignored, keeps
+	 * the newline it skips (highlight.js 11.11.0).
+	 */
+	@Test
+	void ignoredIllegalEndOfLineKeepsTheNewline() {
+		Highlighter.registerLanguage("test",
+				hljs -> new Mode().contains(new Mode().scope("string").begin("\"").end("\"").illegal("$")), true);
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-string\">&quot;ab\ncd&quot;</span>;",
+				hl.highlight("test", "\"ab\ncd\";", true).getValue());
+	}
+
 	@Test
 	void multiClassMatchBasicFunctionality() {
 		HighlighterTest.registerMultiClassLanguage();

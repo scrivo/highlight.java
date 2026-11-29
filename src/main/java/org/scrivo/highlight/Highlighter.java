@@ -925,7 +925,9 @@ public class Highlighter {
 			// a 0 width match but not a begin/end match so it's not caught by the
 			// first handler (when ignoreIllegals is true)
 			if (Terminators.ILLEGAL.equals(match.type) && lexeme.isEmpty()) {
-				// advance so we aren't stuck in an infinite loop
+				// advance so we aren't stuck in an infinite loop, keeping the newline
+				// (since highlight.js 11.11.0)
+				this.modeBuffer.append('\n');
 				return 1;
 			}
 
