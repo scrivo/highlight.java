@@ -9,7 +9,7 @@ import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
 /**
- * Language: Microtik RouterOS script
+ * Language: MikroTik RouterOS script
  * Author: Ivan Dementev &lt;ivan_div&#64;mail.ru&gt;
  * Description: Scripting host provides a way to automate some router maintenance tasks by means of executing user-defined scripts bounded to some event occurrence
  * Website: https://wiki.mikrotik.com/wiki/Manual:Scripting
@@ -68,7 +68,7 @@ public final class Routeros implements LanguageDefinition {
 		String IPADDR_wBITMASK = IPADDR + "/(3[0-2]|[1-2][0-9]|\\d)";
 
 		return new Mode()
-			.name("Microtik RouterOS script")
+			.name("MikroTik RouterOS script")
 			.aliases("mikrotik")
 			.case_insensitive(true)
 			.keywords(map(

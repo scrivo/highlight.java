@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.6.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.7.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -184,7 +184,7 @@ public final class Registry {
 		add(languages, aliases, classes, "rust", Rust.class, Rust::new, "rs");
 		add(languages, aliases, classes, "sas", Sas.class, Sas::new);
 		add(languages, aliases, classes, "scala", Scala.class, Scala::new);
-		add(languages, aliases, classes, "scheme", Scheme.class, Scheme::new);
+		add(languages, aliases, classes, "scheme", Scheme.class, Scheme::new, "scm");
 		add(languages, aliases, classes, "scilab", Scilab.class, Scilab::new, "sci");
 		add(languages, aliases, classes, "scss", Scss.class, Scss::new);
 		add(languages, aliases, classes, "shell", Shell.class, Shell::new, "console", "shellsession");

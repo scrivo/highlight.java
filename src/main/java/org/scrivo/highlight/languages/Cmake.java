@@ -64,6 +64,7 @@ public final class Cmake implements LanguageDefinition {
 					.className("variable")
 					.begin("\\$\\{")
 					.end("\\}"),
+				hljs.COMMENT("#\\[\\[", "]]"),
 				hljs.HASH_COMMENT_MODE,
 				hljs.QUOTE_STRING_MODE,
 				hljs.NUMBER_MODE);

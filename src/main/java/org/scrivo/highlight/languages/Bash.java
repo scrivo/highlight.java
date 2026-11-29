@@ -73,7 +73,7 @@ public final class Bash implements LanguageDefinition {
 			.begin("'")
 			.end("'");
 		Mode ARITHMETIC = new Mode()
-			.begin("\\$\\(\\(")
+			.begin("\\$?\\(\\(")
 			.end("\\)\\)")
 			.contains(
 				new Mode()

@@ -33,54 +33,36 @@ public final class Ruby implements LanguageDefinition {
 		String CLASS_NAME_RE = Regex.either("\\b([A-Z]+[a-z0-9]+)+", "\\b([A-Z]+[a-z0-9]+)+[A-Z]+");
 		// ends in caps
 		String CLASS_NAME_WITH_NAMESPACE_RE = Regex.concat(CLASS_NAME_RE, "(::\\w+)*");
+
+		// very popular ruby built-ins that one might even assume
+		// are actual keywords (despite that not being the case)
+		List<String> PSEUDO_KWS = list(
+			"include",
+			"extend",
+			"prepend",
+			"public",
+			"private",
+			"protected",
+			"raise",
+			"throw");
 		Map<String, Object> RUBY_KEYWORDS = objectMap(
 			"variable.constant", list(
 				"__FILE__",
-				"__LINE__"),
+				"__LINE__",
+				"__ENCODING__"),
 			"variable.language", list(
 				"self",
 				"super"),
-			"keyword", list(
-				"alias",
-				"and",
+			"keyword", Js.<String>concat(Js.<String>list(), "alias", "and", "begin", "BEGIN", "break", "case", "class", "defined", "do", "else", "elsif", "end", "END", "ensure", "for", "if", "in", "module", "next", "not", "or", "redo", "require", "rescue", "retry", "return", "then", "undef", "unless", "until", "when", "while", "yield", PSEUDO_KWS),
+			"built_in", list(
+				"proc",
+				"lambda",
 				"attr_accessor",
 				"attr_reader",
 				"attr_writer",
-				"begin",
-				"BEGIN",
-				"break",
-				"case",
-				"class",
-				"defined",
-				"do",
-				"else",
-				"elsif",
-				"end",
-				"END",
-				"ensure",
-				"for",
-				"if",
-				"in",
-				"include",
-				"module",
-				"next",
-				"not",
-				"or",
-				"redo",
-				"require",
-				"rescue",
-				"retry",
-				"return",
-				"then",
-				"undef",
-				"unless",
-				"until",
-				"when",
-				"while",
-				"yield"),
-			"built_in", list(
-				"proc",
-				"lambda"),
+				"define_method",
+				"private_constant",
+				"module_function"),
 			"literal", list(
 				"true",
 				"false",
@@ -196,6 +178,13 @@ public final class Ruby implements LanguageDefinition {
 					.endsParent(true)
 					.keywords(RUBY_KEYWORDS));
 
+		Mode INCLUDE_EXTEND = new Mode()
+			.match(list(
+				"(include|extend)\\s+",
+				CLASS_NAME_WITH_NAMESPACE_RE))
+			.scope(scopes(2, "title.class"))
+			.keywords(RUBY_KEYWORDS);
+
 		Mode CLASS_DEFINITION = new Mode()
 			.variants(
 				new Mode()
@@ -206,7 +195,7 @@ public final class Ruby implements LanguageDefinition {
 						CLASS_NAME_WITH_NAMESPACE_RE)),
 				new Mode()
 					.match(list(
-						"class\\s+",
+						"\\b(class|module)\\s+",
 						CLASS_NAME_WITH_NAMESPACE_RE)))
 			.scope(scopes(
 				2, "title.class",
@@ -232,14 +221,22 @@ public final class Ruby implements LanguageDefinition {
 			.relevance(0)
 			.match(list(
 				CLASS_NAME_WITH_NAMESPACE_RE,
-				"\\.new[ (]"))
+				"\\.new[. (]"))
 			.scope(scopes(1, "title.class"));
+
+		// CamelCase
+		Mode CLASS_REFERENCE = new Mode()
+			.relevance(0)
+			.match(CLASS_NAME_RE)
+			.scope("title.class");
 
 		List<Mode> RUBY_DEFAULT_CONTAINS = Js.<Mode>concat(list(
 				STRING,
 				CLASS_DEFINITION,
+				INCLUDE_EXTEND,
 				OBJECT_CREATION,
 				UPPER_CASE_CONSTANT,
+				CLASS_REFERENCE,
 				METHOD_DEFINITION,
 				new Mode()
 					// swallow namespace qualifiers before symbols

@@ -67,11 +67,18 @@ public final class Javascript implements LanguageDefinition {
 
 				// `<blah />` (self-closing)
 				// handled by simpleSelfClosing rule
-				// `<From extends string>`
-				// technically this could be HTML, but it smells like a type
 				Match m = null;
 				String afterMatch = substring(match.input(), afterMatchIndex);
 
+				// some more template typing stuff
+				//  <T = any>(key?: string) => Modify<
+				if (truthy((m = Js.match(afterMatch, "^\\s*=")))) {
+					response.ignoreMatch();
+					return;
+				}
+
+				// `<From extends string>`
+				// technically this could be HTML, but it smells like a type
 				// NOTE: This is ugh, but added specifically for https://github.com/highlightjs/highlight.js/issues/3276
 				if (truthy((m = Js.match(afterMatch, "^\\s+extends\\s+")))) {
 					if (Objects.equals(m.index(), 0)) {
@@ -187,6 +194,8 @@ public final class Javascript implements LanguageDefinition {
 			HTML_TEMPLATE,
 			CSS_TEMPLATE,
 			TEMPLATE_STRING,
+			// Skip numbers when they are part of a variable name
+			new Mode().match("\\$\\d+"),
 			NUMBER);
 			// This is intentional:
 			// See https://github.com/highlightjs/highlight.js/issues/3288
@@ -291,7 +300,7 @@ public final class Javascript implements LanguageDefinition {
 			.className("variable.constant");
 
 		Mode FUNCTION_CALL = new Mode()
-			.match(Regex.concat("\\b", noneOf(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super")), IDENT_RE, Regex.lookahead("\\(")))
+			.match(Regex.concat("\\b", noneOf(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super", "import")), IDENT_RE, Regex.lookahead("\\(")))
 			.className("title.function")
 			.relevance(0);
 
@@ -360,6 +369,8 @@ public final class Javascript implements LanguageDefinition {
 				CSS_TEMPLATE,
 				TEMPLATE_STRING,
 				COMMENT,
+				// Skip numbers when they are part of a variable name
+				new Mode().match("\\$\\d+"),
 				NUMBER,
 				CLASS_REFERENCE,
 				new Mode()

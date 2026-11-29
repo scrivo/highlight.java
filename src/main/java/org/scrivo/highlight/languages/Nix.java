@@ -57,6 +57,9 @@ public final class Nix implements LanguageDefinition {
 			.begin("\\$\\{")
 			.end("\\}")
 			.keywords(KEYWORDS);
+		Mode ESCAPED_DOLLAR = new Mode()
+			.className("char.escape")
+			.begin("''\\$");
 		Mode ATTRS = new Mode()
 			.begin("[a-zA-Z0-9-_]+(\\s*=)")
 			.returnBegin(true)
@@ -68,7 +71,7 @@ public final class Nix implements LanguageDefinition {
 					.relevance(0.2));
 		Mode STRING = new Mode()
 			.className("string")
-			.contains(ANTIQUOTE)
+			.contains(ESCAPED_DOLLAR, ANTIQUOTE)
 			.variants(
 				new Mode()
 					.begin("''")

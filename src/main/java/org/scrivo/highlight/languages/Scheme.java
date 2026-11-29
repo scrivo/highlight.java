@@ -170,6 +170,7 @@ public final class Scheme implements LanguageDefinition {
 
 		return new Mode()
 			.name("Scheme")
+			.aliases("scm")
 			.illegal("\\S")
 			.contains(Js.<Mode>concat(list(
 					hljs.SHEBANG(),

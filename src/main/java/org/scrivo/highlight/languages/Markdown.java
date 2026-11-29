@@ -130,20 +130,20 @@ public final class Markdown implements LanguageDefinition {
 			.contains(new Mode[0]) // defined later
 			.variants(
 				new Mode()
-					.begin("_{2}")
+					.begin("_{2}(?!\\s)")
 					.end("_{2}"),
 				new Mode()
-					.begin("\\*{2}")
+					.begin("\\*{2}(?!\\s)")
 					.end("\\*{2}"));
 		Mode ITALIC = new Mode()
 			.className("emphasis")
 			.contains(new Mode[0]) // defined later
 			.variants(
 				new Mode()
-					.begin("\\*(?!\\*)")
+					.begin("\\*(?![*\\s])")
 					.end("\\*"),
 				new Mode()
-					.begin("_(?!_)")
+					.begin("_(?![_\\s])")
 					.end("_")
 					.relevance(0));
 
