@@ -361,6 +361,22 @@ class HighlighterTest {
 				hl.highlight("test", "axbc").getValue());
 	}
 
+	/**
+	 * REGEXP_MODE is one mode, without an illegal newline: once a regex has begun
+	 * it ends at its closing slash, even on a later line (highlight.js 11.9.0).
+	 */
+	@Test
+	void regexpModeIsASingleMode() {
+		Highlighter.registerLanguage("test", hljs -> new Mode().contains(hljs.REGEXP_MODE), true);
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		var result = hl.highlight("test", "x = /a[/]\nb/g;", false);
+		Assertions.assertFalse(result.isIllegal());
+		Assertions.assertEquals("x = <span class=\"hljs-regexp\">/a[/]\nb/g</span>;", result.getValue());
+		Assertions.assertEquals("3 / x", hl.highlight("test", "3 / x").getValue());
+	}
+
 	@Test
 	void multiClassMatchBasicFunctionality() {
 		HighlighterTest.registerMultiClassLanguage();
