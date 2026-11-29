@@ -28,11 +28,24 @@ public final class Objectivec implements LanguageDefinition {
 			.className("built_in")
 			.begin("\\b(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)\\w+");
 		String IDENTIFIER_RE = "[a-zA-Z@][a-zA-Z0-9_]*";
-		List<String> KWS = list(
+		List<String> TYPES = list(
 			"int",
 			"float",
-			"while",
 			"char",
+			"unsigned",
+			"signed",
+			"short",
+			"long",
+			"double",
+			"wchar_t",
+			"unichar",
+			"void",
+			"bool",
+			"BOOL",
+			"id|0",
+			"_Bool");
+		List<String> KWS = list(
+			"while",
 			"export",
 			"sizeof",
 			"typedef",
@@ -40,34 +53,25 @@ public final class Objectivec implements LanguageDefinition {
 			"struct",
 			"for",
 			"union",
-			"unsigned",
-			"long",
 			"volatile",
 			"static",
-			"bool",
 			"mutable",
 			"if",
 			"do",
 			"return",
 			"goto",
-			"void",
 			"enum",
 			"else",
 			"break",
 			"extern",
 			"asm",
 			"case",
-			"short",
 			"default",
-			"double",
 			"register",
 			"explicit",
-			"signed",
 			"typename",
-			"this",
 			"switch",
 			"continue",
-			"wchar_t",
 			"inline",
 			"readonly",
 			"assign",
@@ -77,8 +81,6 @@ public final class Objectivec implements LanguageDefinition {
 			"id",
 			"typeof",
 			"nonatomic",
-			"super",
-			"unichar",
 			"IBOutlet",
 			"IBAction",
 			"strong",
@@ -167,17 +169,20 @@ public final class Objectivec implements LanguageDefinition {
 			"NO",
 			"NULL");
 		List<String> BUILT_INS = list(
-			"BOOL",
 			"dispatch_once_t",
 			"dispatch_queue_t",
 			"dispatch_sync",
 			"dispatch_async",
 			"dispatch_once");
 		Map<String, Object> KEYWORDS = objectMap(
+			"variable.language", list(
+				"this",
+				"super"),
 			"$pattern", IDENTIFIER_RE,
 			"keyword", KWS,
 			"literal", LITERALS,
-			"built_in", BUILT_INS);
+			"built_in", BUILT_INS,
+			"type", TYPES);
 		Map<String, Object> CLASS_KEYWORDS = objectMap(
 			"$pattern", IDENTIFIER_RE,
 			"keyword", list(
@@ -221,8 +226,7 @@ public final class Objectivec implements LanguageDefinition {
 						new Mode()
 							.begin("\\\\\\n")
 							.relevance(0),
-						hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-								.className("string")),
+						hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().className("string")),
 						new Mode()
 							.className("string")
 							.begin("<.*?>")

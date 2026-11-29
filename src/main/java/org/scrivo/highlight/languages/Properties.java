@@ -38,10 +38,8 @@ public final class Properties implements LanguageDefinition {
 				.end("$")
 				.relevance(0)
 				.contains(
-					new Mode()
-						.begin("\\\\\\\\"),
-					new Mode()
-						.begin("\\\\\\n")));
+					new Mode().begin("\\\\\\\\"),
+					new Mode().begin("\\\\\\n")));
 
 		return new Mode()
 			.name(".properties")
@@ -55,10 +53,8 @@ public final class Properties implements LanguageDefinition {
 				new Mode()
 					.returnBegin(true)
 					.variants(
-						new Mode()
-							.begin(KEY + EQUAL_DELIM),
-						new Mode()
-							.begin(KEY + WS_DELIM))
+						new Mode().begin(KEY + EQUAL_DELIM),
+						new Mode().begin(KEY + WS_DELIM))
 					.contains(
 						new Mode()
 							.className("attr")

@@ -22,8 +22,7 @@ public final class Dos implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode COMMENT = hljs.COMMENT("^\\s*@?rem\\b", "$", new Mode()
-				.relevance(10));
+		Mode COMMENT = hljs.COMMENT("^\\s*@?rem\\b", "$", new Mode().relevance(10));
 		Mode LABEL = new Mode()
 			.className("symbol")
 			.begin("^\\s*[A-Za-z._?][A-Za-z0-9_$#@~.?]*(:|\\s+label)")
@@ -156,8 +155,7 @@ public final class Dos implements LanguageDefinition {
 					.set("begin", LABEL.begin)
 					.end("goto:eof")
 					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.begin("([_a-zA-Z]\\w*\\.)*([_a-zA-Z]\\w*:)?[_a-zA-Z]\\w*")),
+						hljs.inherit(hljs.TITLE_MODE, new Mode().begin("([_a-zA-Z]\\w*\\.)*([_a-zA-Z]\\w*:)?[_a-zA-Z]\\w*")),
 						COMMENT),
 				new Mode()
 					.className("number")

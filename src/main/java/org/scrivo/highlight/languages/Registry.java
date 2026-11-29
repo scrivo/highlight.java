@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.4.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.5.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -99,6 +99,7 @@ public final class Registry {
 		add(languages, aliases, classes, "go", Go.class, Go::new, "golang");
 		add(languages, aliases, classes, "golo", Golo.class, Golo::new);
 		add(languages, aliases, classes, "gradle", Gradle.class, Gradle::new);
+		add(languages, aliases, classes, "graphql", Graphql.class, Graphql::new, "gql");
 		add(languages, aliases, classes, "groovy", Groovy.class, Groovy::new);
 		add(languages, aliases, classes, "haml", Haml.class, Haml::new);
 		add(languages, aliases, classes, "handlebars", Handlebars.class, Handlebars::new, "hbs", "html.hbs", "html.handlebars", "htmlbars");

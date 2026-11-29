@@ -86,9 +86,7 @@ public final class Less implements LanguageDefinition {
 		Mode MIXIN_GUARD_MODE = new Mode()
 			.beginKeywords("when")
 			.endsWithParent(true)
-			.contains(Js.<Mode>concat(list(
-					new Mode()
-						.beginKeywords("and not")), VALUE_MODES)); // using this form to override VALUE’s 'function' match
+			.contains(Js.<Mode>concat(list(new Mode().beginKeywords("and not")), VALUE_MODES)); // using this form to override VALUE’s 'function' match
 
 		/* Rule-Level Modes*/
 		Mode RULE_MODE = new Mode()
@@ -97,8 +95,7 @@ public final class Less implements LanguageDefinition {
 			.end("[;}]")
 			.relevance(0)
 			.contains(
-				new Mode()
-					.begin("-(webkit|moz|ms|o)-"),
+				new Mode().begin("-(webkit|moz|ms|o)-"),
 				modes.get("CSS_VARIABLE"),
 				new Mode()
 					.className("attribute")
@@ -131,8 +128,7 @@ public final class Less implements LanguageDefinition {
 				new Mode()
 					.begin("@" + IDENT_RE + "\\s*:")
 					.relevance(15),
-				new Mode()
-					.begin("@" + IDENT_RE))
+				new Mode().begin("@" + IDENT_RE))
 			.starts(new Mode()
 				.end("[;}]")
 				.returnEnd(true)
@@ -179,8 +175,7 @@ public final class Less implements LanguageDefinition {
 					.end("\\)")
 					.relevance(0)
 					.contains(VALUE_WITH_RULESETS), // argument list of parametric mixins
-				new Mode()
-					.begin("!important"), // eat !important after mixin call or it will be colored as tag
+				new Mode().begin("!important"), // eat !important after mixin call or it will be colored as tag
 				modes.get("FUNCTION_DISPATCH"));
 
 		Mode PSEUDO_SELECTOR_MODE = new Mode()

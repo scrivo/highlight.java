@@ -125,8 +125,7 @@ public final class Coffeescript implements LanguageDefinition {
 						.end("`")));
 		SUBST.contains = EXPRESSIONS;
 
-		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode()
-				.begin(JS_IDENT_RE));
+		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode().begin(JS_IDENT_RE));
 		String POSSIBLE_PARAMS_RE = "(\\(.*\\)\\s*)?\\B[-=]>";
 		Mode PARAMS = new Mode()
 			.className("params")

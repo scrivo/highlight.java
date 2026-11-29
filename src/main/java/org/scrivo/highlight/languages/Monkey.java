@@ -26,8 +26,7 @@ public final class Monkey implements LanguageDefinition {
 			.className("number")
 			.relevance(0)
 			.variants(
-				new Mode()
-					.begin("[$][a-fA-F0-9]+"),
+				new Mode().begin("[$][a-fA-F0-9]+"),
 				hljs.NUMBER_MODE);
 		Mode FUNC_DEFINITION = new Mode()
 			.variants(
@@ -150,8 +149,7 @@ public final class Monkey implements LanguageDefinition {
 			.illegal("\\/\\*")
 			.contains(
 				hljs.COMMENT("#rem", "#end"),
-				hljs.COMMENT("'", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT("'", "$", new Mode().relevance(0)),
 				FUNC_DEFINITION,
 				CLASS_DEFINITION,
 				new Mode()

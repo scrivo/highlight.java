@@ -28,8 +28,7 @@ public final class Makefile implements LanguageDefinition {
 				new Mode()
 					.begin("\\$\\(" + hljs.UNDERSCORE_IDENT_RE + "\\)")
 					.contains(hljs.BACKSLASH_ESCAPE),
-				new Mode()
-					.begin("\\$[@%<?\\^\\+\\*]"));
+				new Mode().begin("\\$[@%<?\\^\\+\\*]"));
 
 		/* Quoted string with variables inside*/
 		Mode QUOTE_STRING = new Mode()
@@ -53,8 +52,7 @@ public final class Makefile implements LanguageDefinition {
 			.contains(VARIABLE);
 
 		/* Variable assignment*/
-		Mode ASSIGNMENT = new Mode()
-			.begin("^" + hljs.UNDERSCORE_IDENT_RE + "\\s*(?=[:+?]?=)");
+		Mode ASSIGNMENT = new Mode().begin("^" + hljs.UNDERSCORE_IDENT_RE + "\\s*(?=[:+?]?=)");
 
 		/* Meta targets (.PHONY)*/
 		Mode META = new Mode()

@@ -51,8 +51,7 @@ public final class Lasso implements LanguageDefinition {
 					+ "into join let match max min on order parent protected provide public "
 					+ "require returnhome skip split_thread sum take thread to trait type "
 					+ "where with yield yieldhome");
-		Mode HTML_COMMENT = hljs.COMMENT("<!--", "-->", new Mode()
-				.relevance(0));
+		Mode HTML_COMMENT = hljs.COMMENT("<!--", "-->", new Mode().relevance(0));
 		Mode LASSO_NOPROCESS = new Mode()
 			.className("meta")
 			.begin("\\[noprocess\\]")
@@ -69,12 +68,9 @@ public final class Lasso implements LanguageDefinition {
 		List<Mode> LASSO_CODE = list(
 			hljs.C_LINE_COMMENT_MODE,
 			hljs.C_BLOCK_COMMENT_MODE,
-			hljs.inherit(hljs.C_NUMBER_MODE, new Mode()
-					.begin(hljs.C_NUMBER_RE + "|(-?infinity|NaN)\\b")),
-			hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-					.set("illegal", null)),
-			hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-					.set("illegal", null)),
+			hljs.inherit(hljs.C_NUMBER_MODE, new Mode().begin(hljs.C_NUMBER_RE + "|(-?infinity|NaN)\\b")),
+			hljs.inherit(hljs.APOS_STRING_MODE, new Mode().set("illegal", null)),
+			hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)),
 			new Mode()
 				.className("string")
 				.begin("`")
@@ -82,8 +78,7 @@ public final class Lasso implements LanguageDefinition {
 			new Mode()
 				// variables
 				.variants(
-					new Mode()
-						.begin("[#$]" + LASSO_IDENT_RE),
+					new Mode().begin("[#$]" + LASSO_IDENT_RE),
 					new Mode()
 						.begin("#")
 						.end("\\d+")
@@ -99,8 +94,7 @@ public final class Lasso implements LanguageDefinition {
 					new Mode()
 						.begin("-(?!infinity)" + LASSO_IDENT_RE)
 						.relevance(0),
-					new Mode()
-						.begin("(\\.\\.\\.)")),
+					new Mode().begin("(\\.\\.\\.)")),
 			new Mode()
 				.begin("(->|\\.)\\s*")
 				.relevance(0)
@@ -110,9 +104,7 @@ public final class Lasso implements LanguageDefinition {
 				.beginKeywords("define")
 				.returnEnd(true)
 				.end("\\(|=>")
-				.contains(
-					hljs.inherit(hljs.TITLE_MODE, new Mode()
-							.begin(LASSO_IDENT_RE + "(=(?!>))?|[-+*/%](?!>)"))));
+				.contains(hljs.inherit(hljs.TITLE_MODE, new Mode().begin(LASSO_IDENT_RE + "(=(?!>))?|[-+*/%](?!>)"))));
 		return new Mode()
 			.name("Lasso")
 			.aliases(

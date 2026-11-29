@@ -68,8 +68,7 @@ public final class Moonscript implements LanguageDefinition {
 				.begin(hljs.IDENT_RE + "\\\\" + hljs.IDENT_RE)); // inst\method
 		SUBST.contains = EXPRESSIONS;
 
-		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode()
-				.begin(JS_IDENT_RE));
+		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode().begin(JS_IDENT_RE));
 		String POSSIBLE_PARAMS_RE = "(\\(.*\\)\\s*)?\\B[-=]>";
 		Mode PARAMS = new Mode()
 			.className("params")

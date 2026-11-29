@@ -33,8 +33,7 @@ public final class Scilab implements LanguageDefinition {
 				.end("'|\"")
 				.contains(
 					hljs.BACKSLASH_ESCAPE,
-					new Mode()
-						.begin("''")));
+					new Mode().begin("''")));
 
 		return new Mode()
 			.name("Scilab")

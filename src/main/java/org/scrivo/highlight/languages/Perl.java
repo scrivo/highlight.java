@@ -273,8 +273,7 @@ public final class Perl implements LanguageDefinition {
 			// contains defined later
 		Mode VAR = new Mode()
 			.variants(
-				new Mode()
-					.begin("\\$\\d"),
+				new Mode().begin("\\$\\d"),
 				new Mode()
 					.begin(Regex.concat("[$%@](\\^\\w\\b|#\\w+(::\\w+)*|\\{\\w+\\}|\\w+(::\\w*)*)", "(?![A-Za-z])(?![@$%])")),
 					// negative look-ahead tries to avoid matching patterns that are not
@@ -298,8 +297,7 @@ public final class Perl implements LanguageDefinition {
 		List<Mode> PERL_DEFAULT_CONTAINS = list(
 			VAR,
 			hljs.HASH_COMMENT_MODE,
-			hljs.COMMENT("^=\\w", "=cut", new Mode()
-					.endsWithParent(true)),
+			hljs.COMMENT("^=\\w", "=cut", new Mode().endsWithParent(true)),
 			METHOD,
 			new Mode()
 				.className("string")

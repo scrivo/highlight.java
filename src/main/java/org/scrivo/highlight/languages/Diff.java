@@ -34,8 +34,7 @@ public final class Diff implements LanguageDefinition {
 						new Mode()
 							.begin(Regex.either("Index: ", "^index", "={3,}", "^-{3}", "^\\*{3} ", "^\\+{3}", "^diff --git"))
 							.end("$"),
-						new Mode()
-							.match("^\\*{15}$")),
+						new Mode().match("^\\*{15}$")),
 				new Mode()
 					.className("addition")
 					.begin("^\\+")

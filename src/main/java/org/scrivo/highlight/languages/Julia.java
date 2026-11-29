@@ -375,14 +375,25 @@ public final class Julia implements LanguageDefinition {
 		// TODO: neatly escape normal code in string literal
 		Mode STRING = new Mode()
 			.className("string")
-			.contains(hljs.BACKSLASH_ESCAPE, INTERPOLATION, INTERPOLATED_VARIABLE)
+			.contains(
+				hljs.BACKSLASH_ESCAPE,
+				INTERPOLATION,
+				INTERPOLATED_VARIABLE)
 			.variants(
-				new Mode().begin("\\w*\"\"\"").end("\"\"\"\\w*").relevance(10),
-				new Mode().begin("\\w*\"").end("\"\\w*"));
+				new Mode()
+					.begin("\\w*\"\"\"")
+					.end("\"\"\"\\w*")
+					.relevance(10),
+				new Mode()
+					.begin("\\w*\"")
+					.end("\"\\w*"));
 
 		Mode COMMAND = new Mode()
 			.className("string")
-			.contains(hljs.BACKSLASH_ESCAPE, INTERPOLATION, INTERPOLATED_VARIABLE)
+			.contains(
+				hljs.BACKSLASH_ESCAPE,
+				INTERPOLATION,
+				INTERPOLATED_VARIABLE)
 			.begin("`")
 			.end("`");
 
@@ -393,8 +404,13 @@ public final class Julia implements LanguageDefinition {
 		Mode COMMENT = new Mode()
 			.className("comment")
 			.variants(
-				new Mode().begin("#=").end("=#").relevance(10),
-				new Mode().begin("#").end("$"));
+				new Mode()
+					.begin("#=")
+					.end("=#")
+					.relevance(10),
+				new Mode()
+					.begin("#")
+					.end("$"));
 
 		DEFAULT.name = "Julia";
 		DEFAULT.contains = list(

@@ -37,8 +37,7 @@ public final class Hsp implements LanguageDefinition {
 					.begin("\\{\"")
 					.end("\"\\}")
 					.contains(hljs.BACKSLASH_ESCAPE),
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				new Mode()
 					// pre-processor
 					.className("meta")
@@ -47,8 +46,7 @@ public final class Hsp implements LanguageDefinition {
 					.keywords(map(
 						"keyword", "addion cfunc cmd cmpopt comfunc const defcfunc deffunc define else endif enum epack func global if ifdef ifndef include modcfunc modfunc modinit modterm module pack packopt regcmd runtime undef usecom uselib"))
 					.contains(
-						hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-								.className("string")),
+						hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().className("string")),
 						hljs.NUMBER_MODE,
 						hljs.C_NUMBER_MODE,
 						hljs.C_LINE_COMMENT_MODE,

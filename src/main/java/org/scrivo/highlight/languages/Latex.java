@@ -110,8 +110,7 @@ public final class Latex implements LanguageDefinition {
 			.begin("% ?!(T[eE]X|tex|BIB|bib)")
 			.end("$")
 			.relevance(10);
-		Mode COMMENT = hljs.COMMENT("%", "$", new Mode()
-				.relevance(0));
+		Mode COMMENT = hljs.COMMENT("%", "$", new Mode().relevance(0));
 		List<Mode> EVERYTHING_BUT_VERBATIM = list(
 			CONTROL_SEQUENCE,
 			MACRO_PARAM,
@@ -140,8 +139,20 @@ public final class Latex implements LanguageDefinition {
 		List<Mode> ARGUMENT_M = list(ARGUMENT_BRACES);
 		List<Mode> ARGUMENT_O = list(ARGUMENT_BRACKETS);
 
-		List<Mode> VERBATIM = Js.<Mode>concat(Js.<Mode>list(), map(list("verb", "lstinline"), csname -> CSNAME(csname, new Mode().contains(VERBATIM_DELIMITED_EQUAL("string", hljs)), SPACE_GOBBLER)), CSNAME("mint", ARGUMENT_AND_THEN(ARGUMENT_M, new Mode().contains(VERBATIM_DELIMITED_EQUAL("string", hljs)), SPACE_GOBBLER), SPACE_GOBBLER), CSNAME("mintinline", ARGUMENT_AND_THEN(ARGUMENT_M, new Mode()
-						.contains(VERBATIM_DELIMITED_BRACES("string"), VERBATIM_DELIMITED_EQUAL("string", hljs)), SPACE_GOBBLER), SPACE_GOBBLER), CSNAME("url", new Mode().contains(VERBATIM_DELIMITED_BRACES("link"), VERBATIM_DELIMITED_BRACES("link")), SPACE_GOBBLER), CSNAME("hyperref", new Mode().contains(VERBATIM_DELIMITED_BRACES("link")), SPACE_GOBBLER), CSNAME("href", ARGUMENT_AND_THEN(ARGUMENT_O, new Mode().contains(VERBATIM_DELIMITED_BRACES("link")), SPACE_GOBBLER), SPACE_GOBBLER), flat(map(list("", "\\*"), suffix -> Js.<Mode>concat(Js.<Mode>list(), BEGIN_ENV("verbatim" + suffix, VERBATIM_DELIMITED_ENV("verbatim" + suffix), hljs, ARGUMENT_M, SPACE_GOBBLER), BEGIN_ENV("filecontents" + suffix, ARGUMENT_AND_THEN(ARGUMENT_M, VERBATIM_DELIMITED_ENV("filecontents" + suffix), SPACE_GOBBLER), hljs, ARGUMENT_M, SPACE_GOBBLER), map(list("", "B", "L"), prefix -> BEGIN_ENV(prefix + "Verbatim" + suffix, ARGUMENT_AND_THEN(ARGUMENT_O, VERBATIM_DELIMITED_ENV(prefix + "Verbatim" + suffix), SPACE_GOBBLER), hljs, ARGUMENT_M, SPACE_GOBBLER))))), BEGIN_ENV("minted", ARGUMENT_AND_THEN(ARGUMENT_O, ARGUMENT_AND_THEN(ARGUMENT_M, VERBATIM_DELIMITED_ENV("minted"), SPACE_GOBBLER), SPACE_GOBBLER), hljs, ARGUMENT_M, SPACE_GOBBLER));
+		List<Mode> VERBATIM = Js.<Mode>concat(Js.<Mode>list(), map(list(
+				"verb",
+				"lstinline"), csname -> CSNAME(csname, new Mode().contains(VERBATIM_DELIMITED_EQUAL("string", hljs)), SPACE_GOBBLER)), CSNAME("mint", ARGUMENT_AND_THEN(ARGUMENT_M, new Mode().contains(VERBATIM_DELIMITED_EQUAL("string", hljs)), SPACE_GOBBLER), SPACE_GOBBLER), CSNAME("mintinline", ARGUMENT_AND_THEN(ARGUMENT_M, new Mode()
+						.contains(
+							VERBATIM_DELIMITED_BRACES("string"),
+							VERBATIM_DELIMITED_EQUAL("string", hljs)), SPACE_GOBBLER), SPACE_GOBBLER), CSNAME("url", new Mode()
+					.contains(
+						VERBATIM_DELIMITED_BRACES("link"),
+						VERBATIM_DELIMITED_BRACES("link")), SPACE_GOBBLER), CSNAME("hyperref", new Mode().contains(VERBATIM_DELIMITED_BRACES("link")), SPACE_GOBBLER), CSNAME("href", ARGUMENT_AND_THEN(ARGUMENT_O, new Mode().contains(VERBATIM_DELIMITED_BRACES("link")), SPACE_GOBBLER), SPACE_GOBBLER), flat(map(list(
+					"",
+					"\\*"), suffix -> Js.<Mode>concat(Js.<Mode>list(), BEGIN_ENV("verbatim" + suffix, VERBATIM_DELIMITED_ENV("verbatim" + suffix), hljs, ARGUMENT_M, SPACE_GOBBLER), BEGIN_ENV("filecontents" + suffix, ARGUMENT_AND_THEN(ARGUMENT_M, VERBATIM_DELIMITED_ENV("filecontents" + suffix), SPACE_GOBBLER), hljs, ARGUMENT_M, SPACE_GOBBLER), map(list(
+						"",
+						"B",
+						"L"), prefix -> BEGIN_ENV(prefix + "Verbatim" + suffix, ARGUMENT_AND_THEN(ARGUMENT_O, VERBATIM_DELIMITED_ENV(prefix + "Verbatim" + suffix), SPACE_GOBBLER), hljs, ARGUMENT_M, SPACE_GOBBLER))))), BEGIN_ENV("minted", ARGUMENT_AND_THEN(ARGUMENT_O, ARGUMENT_AND_THEN(ARGUMENT_M, VERBATIM_DELIMITED_ENV("minted"), SPACE_GOBBLER), SPACE_GOBBLER), hljs, ARGUMENT_M, SPACE_GOBBLER));
 
 		return new Mode()
 			.name("LaTeX")
@@ -161,7 +172,9 @@ public final class Latex implements LanguageDefinition {
 	private static Mode CSNAME(String csname, Mode starts_mode, Mode SPACE_GOBBLER) {
 		return new Mode()
 			.begin("\\\\" + csname + "(?![a-zA-Z@:_])")
-			.keywords(map("$pattern", "\\\\[a-zA-Z]+", "keyword", "\\" + csname))
+			.keywords(map(
+				"$pattern", "\\\\[a-zA-Z]+",
+				"keyword", "\\" + csname))
 			.relevance(0)
 			.contains(SPACE_GOBBLER)
 			.starts(starts_mode);
@@ -170,7 +183,9 @@ public final class Latex implements LanguageDefinition {
 	private static Mode BEGIN_ENV(String envname, Mode starts_mode, Hljs hljs, List<Mode> ARGUMENT_M, Mode SPACE_GOBBLER) {
 		return hljs.inherit(new Mode()
 				.begin("\\\\begin(?=[ \t]*(\\r?\\n[ \t]*)?\\{" + envname + "\\})")
-				.keywords(map("$pattern", "\\\\[a-zA-Z]+", "keyword", "\\begin"))
+				.keywords(map(
+					"$pattern", "\\\\[a-zA-Z]+",
+					"keyword", "\\begin"))
 				.relevance(0), ARGUMENT_AND_THEN(ARGUMENT_M, starts_mode, SPACE_GOBBLER));
 	}
 

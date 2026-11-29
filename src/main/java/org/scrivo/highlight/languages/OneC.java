@@ -442,8 +442,13 @@ public final class OneC implements LanguageDefinition {
 		Mode FUNCTION = new Mode()
 			.className("function")
 			.variants(
-				new Mode().begin("процедура|функция").end("\\)").keywords("процедура функция"),
-				new Mode().begin("конецпроцедуры|конецфункции").keywords("конецпроцедуры конецфункции"))
+				new Mode()
+					.begin("процедура|функция")
+					.end("\\)")
+					.keywords("процедура функция"),
+				new Mode()
+					.begin("конецпроцедуры|конецфункции")
+					.keywords("конецпроцедуры конецфункции"))
 			.contains(
 				new Mode()
 					.begin("\\(")

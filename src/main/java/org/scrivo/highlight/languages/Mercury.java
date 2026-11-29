@@ -53,10 +53,8 @@ public final class Mercury implements LanguageDefinition {
 			.className("number")
 			.begin("0'.\\|0[box][0-9a-fA-F]*");
 
-		Mode ATOM = hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-				.relevance(0));
-		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.relevance(0));
+		Mode ATOM = hljs.inherit(hljs.APOS_STRING_MODE, new Mode().relevance(0));
+		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().relevance(0));
 		Mode STRING_FMT = new Mode()
 			.className("subst")
 			.begin("\\\\[abfnrtv]\\|\\\\x[0-9a-fA-F]*\\\\\\|%[-+# *.0-9]*[dioxXucsfeEgGp]")
@@ -67,24 +65,20 @@ public final class Mercury implements LanguageDefinition {
 		Mode IMPLICATION = new Mode()
 			.className("built_in")
 			.variants(
-				new Mode()
-					.begin("<=>"),
+				new Mode().begin("<=>"),
 				new Mode()
 					.begin("<=")
 					.relevance(0),
 				new Mode()
 					.begin("=>")
 					.relevance(0),
-				new Mode()
-					.begin("/\\\\"),
-				new Mode()
-					.begin("\\\\/"));
+				new Mode().begin("/\\\\"),
+				new Mode().begin("\\\\/"));
 
 		Mode HEAD_BODY_CONJUNCTION = new Mode()
 			.className("built_in")
 			.variants(
-				new Mode()
-					.begin(":-\\|-->"),
+				new Mode().begin(":-\\|-->"),
 				new Mode()
 					.begin("=")
 					.relevance(0));

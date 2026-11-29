@@ -33,17 +33,14 @@ public final class Gcode implements LanguageDefinition {
 		Mode GCODE_START = new Mode()
 			.className("meta")
 			.begin("([O])([0-9]+)");
-		Mode NUMBER = hljs.inherit(hljs.C_NUMBER_MODE, new Mode()
-				.begin("([-+]?((\\.\\d+)|(\\d+)(\\.\\d*)?))|" + hljs.C_NUMBER_RE));
+		Mode NUMBER = hljs.inherit(hljs.C_NUMBER_MODE, new Mode().begin("([-+]?((\\.\\d+)|(\\d+)(\\.\\d*)?))|" + hljs.C_NUMBER_RE));
 		List<Mode> GCODE_CODE = list(
 			hljs.C_LINE_COMMENT_MODE,
 			hljs.C_BLOCK_COMMENT_MODE,
 			hljs.COMMENT("\\(", "\\)"),
 			NUMBER,
-			hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-					.set("illegal", null)),
-			hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-					.set("illegal", null)),
+			hljs.inherit(hljs.APOS_STRING_MODE, new Mode().set("illegal", null)),
+			hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)),
 			new Mode()
 				.className("name")
 				.begin("([G])([0-9]+\\.?[0-9]?)"),

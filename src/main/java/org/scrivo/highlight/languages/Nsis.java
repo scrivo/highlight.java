@@ -341,7 +341,7 @@ public final class Nsis implements LanguageDefinition {
 			"ManifestSupportedOS",
 			"MessageBox",
 			"MiscButtonText",
-			"Name",
+			"Name|0",
 			"Nop",
 			"OutFile",
 			"Page",
@@ -518,12 +518,10 @@ public final class Nsis implements LanguageDefinition {
 			.contains(
 				hljs.HASH_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				VARIABLE_DEFINITION,
 				FUNCTION_DEFINITION,
-				new Mode()
-					.beginKeywords("Function PageEx Section SectionGroup FunctionEnd SectionEnd"),
+				new Mode().beginKeywords("Function PageEx Section SectionGroup FunctionEnd SectionEnd"),
 				STRING,
 				COMPILER,
 				DEFINES,

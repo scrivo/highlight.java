@@ -55,8 +55,7 @@ public final class Purebasic implements LanguageDefinition {
 			// Keywords from all version of PureBASIC 5.00 upward ...
 			.contains(
 				// COMMENTS | PB IDE color: #00AAAA (Persian Green)
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				new Mode()
 					// PROCEDURES DEFINITIONS
 					.className("function")

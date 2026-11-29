@@ -2496,8 +2496,7 @@ public final class Sqf implements LanguageDefinition {
 				new Mode()
 					.begin("\\\\\\n")
 					.relevance(0),
-				hljs.inherit(STRINGS, new Mode()
-						.className("string")),
+				hljs.inherit(STRINGS, new Mode().className("string")),
 				new Mode()
 					.className("string")
 					.begin("<[^\\n>]*>")

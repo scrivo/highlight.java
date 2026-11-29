@@ -30,13 +30,10 @@ public final class Fortran implements LanguageDefinition {
 
 		Mode COMMENT = new Mode()
 			.variants(
-				hljs.COMMENT("!", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT("!", "$", new Mode().relevance(0)),
 				// allow FORTRAN 77 style comments
-				hljs.COMMENT("^C[ ]", "$", new Mode()
-						.relevance(0)),
-				hljs.COMMENT("^C$", "$", new Mode()
-						.relevance(0)));
+				hljs.COMMENT("^C[ ]", "$", new Mode().relevance(0)),
+				hljs.COMMENT("^C$", "$", new Mode().relevance(0)));
 
 		// regex in both fortran and irpf90 should match
 		String OPTIONAL_NUMBER_SUFFIX = "(_[a-z_\\d]+)?";
@@ -46,10 +43,8 @@ public final class Fortran implements LanguageDefinition {
 			.variants(
 				new Mode()
 					.begin(Regex.concat("\\b\\d+", "\\.(\\d*)", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)),
-				new Mode()
-					.begin(Regex.concat("\\b\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)),
-				new Mode()
-					.begin(Regex.concat("\\.\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)))
+				new Mode().begin(Regex.concat("\\b\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)),
+				new Mode().begin(Regex.concat("\\.\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)))
 			.relevance(0);
 
 		Mode FUNCTION_DEF = new Mode()

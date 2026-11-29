@@ -34,8 +34,7 @@ public final class Swift implements LanguageDefinition {
 			.relevance(0);
 
 		// https://docs.swift.org/swift-book/ReferenceManual/LexicalStructure.html#ID411
-		Mode BLOCK_COMMENT = hljs.COMMENT("/\\*", "\\*/", new Mode()
-				.contains(Mode.SELF));
+		Mode BLOCK_COMMENT = hljs.COMMENT("/\\*", "\\*/", new Mode().contains(Mode.SELF));
 		List<Mode> COMMENTS = list(
 			hljs.C_LINE_COMMENT_MODE,
 			BLOCK_COMMENT);
@@ -93,8 +92,7 @@ public final class Swift implements LanguageDefinition {
 			.className("operator")
 			.relevance(0)
 			.variants(
-				new Mode()
-					.match(KwsSwift.operator),
+				new Mode().match(KwsSwift.operator),
 				new Mode()
 					// dot-operator: only operators that start with a dot are allowed to use dots as
 					// characters (..., ...<, .*, etc). So there rule here is: a dot followed by one or more
@@ -119,11 +117,9 @@ public final class Swift implements LanguageDefinition {
 				new Mode()
 					.match("\\b0x(" + hexDigits + ")(\\.(" + hexDigits + "))?" + "([pP][+-]?(" + decimalDigits + "))?\\b"),
 				// octal-literal
-				new Mode()
-					.match("\\b0o([0-7]_*)+\\b"),
+				new Mode().match("\\b0o([0-7]_*)+\\b"),
 				// binary-literal
-				new Mode()
-					.match("\\b0b([01]_*)+\\b"));
+				new Mode().match("\\b0b([01]_*)+\\b"));
 
 		Mode STRING = new Mode()
 			.className("string")
@@ -138,8 +134,7 @@ public final class Swift implements LanguageDefinition {
 				SINGLE_LINE_STRING("###"));
 
 		// https://docs.swift.org/swift-book/ReferenceManual/LexicalStructure.html#ID412
-		Mode QUOTED_IDENTIFIER = new Mode()
-			.match(Regex.concat("`", KwsSwift.identifier, "`"));
+		Mode QUOTED_IDENTIFIER = new Mode().match(Regex.concat("`", KwsSwift.identifier, "`"));
 		Mode IMPLICIT_PARAMETER = new Mode()
 			.className("variable")
 			.match("\\$\\d+");
@@ -332,10 +327,8 @@ public final class Swift implements LanguageDefinition {
 		return new Mode()
 			.className("subst")
 			.variants(
-				new Mode()
-					.match(Regex.concat("\\\\", rawDelimiter, "[0\\\\tnr\"']")),
-				new Mode()
-					.match(Regex.concat("\\\\", rawDelimiter, "u\\{[0-9a-fA-F]{1,8}\\}")));
+				new Mode().match(Regex.concat("\\\\", rawDelimiter, "[0\\\\tnr\"']")),
+				new Mode().match(Regex.concat("\\\\", rawDelimiter, "u\\{[0-9a-fA-F]{1,8}\\}")));
 	}
 
 	private static Mode ESCAPED_NEWLINE(String rawDelimiter) {

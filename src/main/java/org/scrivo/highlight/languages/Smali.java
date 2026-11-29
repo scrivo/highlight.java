@@ -90,26 +90,22 @@ public final class Smali implements LanguageDefinition {
 					.begin("\"")
 					.end("\"")
 					.relevance(0),
-				hljs.COMMENT("#", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT("#", "$", new Mode().relevance(0)),
 				new Mode()
 					.className("keyword")
 					.variants(
-						new Mode()
-							.begin("\\s*\\.end\\s[a-zA-Z0-9]*"),
+						new Mode().begin("\\s*\\.end\\s[a-zA-Z0-9]*"),
 						new Mode()
 							.begin("^[ ]*\\.[a-zA-Z]*")
 							.relevance(0),
 						new Mode()
 							.begin("\\s:[a-zA-Z_0-9]*")
 							.relevance(0),
-						new Mode()
-							.begin("\\s(" + join(smali_keywords, "|") + ")")),
+						new Mode().begin("\\s(" + join(smali_keywords, "|") + ")")),
 				new Mode()
 					.className("built_in")
 					.variants(
-						new Mode()
-							.begin("\\s(" + join(smali_instr_low_prio, "|") + ")\\s"),
+						new Mode().begin("\\s(" + join(smali_instr_low_prio, "|") + ")\\s"),
 						new Mode()
 							.begin("\\s(" + join(smali_instr_low_prio, "|") + ")((-|/)[a-zA-Z0-9]+)+\\s")
 							.relevance(10),
@@ -120,7 +116,6 @@ public final class Smali implements LanguageDefinition {
 					.className("class")
 					.begin("L[^(;:\n]*;")
 					.relevance(0),
-				new Mode()
-					.begin("[vp][0-9]+"));
+				new Mode().begin("[vp][0-9]+"));
 	}
 }

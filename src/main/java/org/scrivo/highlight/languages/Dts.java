@@ -24,8 +24,7 @@ public final class Dts implements LanguageDefinition {
 		Mode STRINGS = new Mode()
 			.className("string")
 			.variants(
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.begin("((u8?|U)|L)?\"")),
+				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().begin("((u8?|U)|L)?\"")),
 				new Mode()
 					.begin("(u8?|U)?R\"")
 					.end("\"")
@@ -38,10 +37,8 @@ public final class Dts implements LanguageDefinition {
 		Mode NUMBERS = new Mode()
 			.className("number")
 			.variants(
-				new Mode()
-					.begin("\\b(\\d+(\\.\\d*)?|\\.\\d+)(u|U|l|L|ul|UL|f|F)"),
-				new Mode()
-					.begin(hljs.C_NUMBER_RE))
+				new Mode().begin("\\b(\\d+(\\.\\d*)?|\\.\\d+)(u|U|l|L|ul|UL|f|F)"),
+				new Mode().begin(hljs.C_NUMBER_RE))
 			.relevance(0);
 
 		Mode PREPROCESSOR = new Mode()
@@ -58,8 +55,7 @@ public final class Dts implements LanguageDefinition {
 					.end("$")
 					.keywords(map("keyword", "include"))
 					.contains(
-						hljs.inherit(STRINGS, new Mode()
-								.className("string")),
+						hljs.inherit(STRINGS, new Mode().className("string")),
 						new Mode()
 							.className("string")
 							.begin("<")
@@ -92,7 +88,8 @@ public final class Dts implements LanguageDefinition {
 
 		Mode NODE = new Mode()
 			.className("title.class")
-			.begin("[a-zA-Z_][a-zA-Z\\d_@-]*(?=\\s\\{)");
+			.begin("[a-zA-Z_][a-zA-Z\\d_@-]*(?=\\s\\{)")
+			.relevance(0.2);
 
 		Mode ROOT_NODE = new Mode()
 			.className("title.class")

@@ -216,8 +216,7 @@ public final class Vbscript implements LanguageDefinition {
 			.contains(
 				BUILT_IN_CALL,
 				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().contains(new Mode().begin("\"\""))),
-				hljs.COMMENT("'", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT("'", "$", new Mode().relevance(0)),
 				hljs.C_NUMBER_MODE);
 	}
 }

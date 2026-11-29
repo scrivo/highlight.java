@@ -32,17 +32,13 @@ public final class Oxygene implements LanguageDefinition {
 					+ "record reintroduce remove repeat require result reverse sealed select self sequence set shl shr skip static step soft take then to true try tuple "
 					+ "type union unit unsafe until uses using var virtual raises volatile where while with write xor yield await mapped deprecated stdcall cdecl pascal "
 					+ "register safecall overload library platform reference packed strict published autoreleasepool selector strong weak unretained");
-		Mode CURLY_COMMENT = hljs.COMMENT("\\{", "\\}", new Mode()
-				.relevance(0));
-		Mode PAREN_COMMENT = hljs.COMMENT("\\(\\*", "\\*\\)", new Mode()
-				.relevance(10));
+		Mode CURLY_COMMENT = hljs.COMMENT("\\{", "\\}", new Mode().relevance(0));
+		Mode PAREN_COMMENT = hljs.COMMENT("\\(\\*", "\\*\\)", new Mode().relevance(10));
 		Mode STRING = new Mode()
 			.className("string")
 			.begin("'")
 			.end("'")
-			.contains(
-				new Mode()
-					.begin("''"));
+			.contains(new Mode().begin("''"));
 		Mode CHAR_STRING = new Mode()
 			.className("string")
 			.begin("(#\\d+)+");

@@ -68,8 +68,7 @@ public final class Dns implements LanguageDefinition {
 				"zone")
 			.keywords(KEYWORDS)
 			.contains(
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				new Mode()
 					.className("meta")
 					.begin("^\\$(TTL|GENERATE|INCLUDE|ORIGIN)\\b"),
@@ -81,7 +80,6 @@ public final class Dns implements LanguageDefinition {
 				new Mode()
 					.className("number")
 					.begin("((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]).){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\b"),
-				hljs.inherit(hljs.NUMBER_MODE, new Mode()
-						.begin("\\b\\d+[dhwm]?")));
+				hljs.inherit(hljs.NUMBER_MODE, new Mode().begin("\\b\\d+[dhwm]?")));
 	}
 }

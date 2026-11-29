@@ -107,14 +107,32 @@ public final class R implements LanguageDefinition {
 					.scope("string")
 					.contains(hljs.BACKSLASH_ESCAPE)
 					.variants(
-						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]\"(-*)\\(").end("\\)(-*)\"")),
-						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]\"(-*)\\{").end("\\}(-*)\"")),
-						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]\"(-*)\\[").end("\\](-*)\"")),
-						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]'(-*)\\(").end("\\)(-*)'")),
-						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]'(-*)\\{").end("\\}(-*)'")),
-						hljs.END_SAME_AS_BEGIN(new Mode().begin("[rR]'(-*)\\[").end("\\](-*)'")),
-						new Mode().begin("\"").end("\"").relevance(0),
-						new Mode().begin("'").end("'").relevance(0)),
+						hljs.END_SAME_AS_BEGIN(new Mode()
+								.begin("[rR]\"(-*)\\(")
+								.end("\\)(-*)\"")),
+						hljs.END_SAME_AS_BEGIN(new Mode()
+								.begin("[rR]\"(-*)\\{")
+								.end("\\}(-*)\"")),
+						hljs.END_SAME_AS_BEGIN(new Mode()
+								.begin("[rR]\"(-*)\\[")
+								.end("\\](-*)\"")),
+						hljs.END_SAME_AS_BEGIN(new Mode()
+								.begin("[rR]'(-*)\\(")
+								.end("\\)(-*)'")),
+						hljs.END_SAME_AS_BEGIN(new Mode()
+								.begin("[rR]'(-*)\\{")
+								.end("\\}(-*)'")),
+						hljs.END_SAME_AS_BEGIN(new Mode()
+								.begin("[rR]'(-*)\\[")
+								.end("\\](-*)'")),
+						new Mode()
+							.begin("\"")
+							.end("\"")
+							.relevance(0),
+						new Mode()
+							.begin("'")
+							.end("'")
+							.relevance(0)),
 				// Matching numbers immediately following punctuation and operators is
 				// tricky since we need to look at the character ahead of a number to
 				// ensure the number is not part of an identifier, and we cannot use

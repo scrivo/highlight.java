@@ -41,8 +41,7 @@ public final class Sml implements LanguageDefinition {
 					.className("literal")
 					.begin("\\[(\\|\\|)?\\]|\\(\\)")
 					.relevance(0),
-				hljs.COMMENT("\\(\\*", "\\*\\)", new Mode()
-						.contains(Mode.SELF)),
+				hljs.COMMENT("\\(\\*", "\\*\\)", new Mode().contains(Mode.SELF)),
 				new Mode()
 					/* type variable*/
 					.className("symbol")
@@ -63,8 +62,7 @@ public final class Sml implements LanguageDefinition {
 				hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
 						.className("string")
 						.relevance(0)),
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.set("illegal", null)),
+				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)),
 				new Mode()
 					.className("number")
 					.begin("\\b(0[xX][a-fA-F0-9_]+[Lln]?|"

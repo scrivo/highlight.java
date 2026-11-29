@@ -24,7 +24,7 @@ public final class ClojureRepl implements LanguageDefinition {
 			.name("Clojure REPL")
 			.contains(
 				new Mode()
-					.className("meta")
+					.className("meta.prompt")
 					.begin("^([\\w.-]+|\\s*#_)?=>")
 					.starts(new Mode()
 						.end("$")

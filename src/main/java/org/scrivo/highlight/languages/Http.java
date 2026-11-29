@@ -43,7 +43,9 @@ public final class Http implements LanguageDefinition {
 			HEADER,
 			new Mode()
 				.begin("\\n\\n")
-				.starts(new Mode().subLanguage(Js.<String>list()).endsWithParent(true)));
+				.starts(new Mode()
+					.subLanguage(Js.<String>list())
+					.endsWithParent(true)));
 
 		return new Mode()
 			.name("HTTP")
@@ -87,7 +89,6 @@ public final class Http implements LanguageDefinition {
 						.illegal("\\S")
 						.contains(HEADERS_AND_BODY)),
 				// to allow headers to work even without a preamble
-				hljs.inherit(HEADER, new Mode()
-						.relevance(0)));
+				hljs.inherit(HEADER, new Mode().relevance(0)));
 	}
 }

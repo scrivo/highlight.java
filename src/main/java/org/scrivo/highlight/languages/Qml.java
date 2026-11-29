@@ -98,9 +98,7 @@ public final class Qml implements LanguageDefinition {
 			.end("\\{")
 			.returnBegin(true)
 			.relevance(0)
-			.contains(
-				hljs.inherit(hljs.TITLE_MODE, new Mode()
-						.begin(QML_IDENT_RE)));
+			.contains(hljs.inherit(hljs.TITLE_MODE, new Mode().begin(QML_IDENT_RE)));
 
 		return new Mode()
 			.name("QML")
@@ -129,12 +127,9 @@ public final class Qml implements LanguageDefinition {
 				new Mode()
 					.className("number")
 					.variants(
-						new Mode()
-							.begin("\\b(0[bB][01]+)"),
-						new Mode()
-							.begin("\\b(0[oO][0-7]+)"),
-						new Mode()
-							.begin(hljs.C_NUMBER_RE))
+						new Mode().begin("\\b(0[bB][01]+)"),
+						new Mode().begin("\\b(0[oO][0-7]+)"),
+						new Mode().begin(hljs.C_NUMBER_RE))
 					.relevance(0),
 				new Mode()
 					// "value" container
@@ -159,8 +154,7 @@ public final class Qml implements LanguageDefinition {
 					.end("\\{")
 					.excludeEnd(true)
 					.contains(
-						hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.begin("[A-Za-z$_][0-9A-Za-z$_]*")),
+						hljs.inherit(hljs.TITLE_MODE, new Mode().begin("[A-Za-z$_][0-9A-Za-z$_]*")),
 						new Mode()
 							.className("params")
 							.begin("\\(")

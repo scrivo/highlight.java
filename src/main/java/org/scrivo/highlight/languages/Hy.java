@@ -68,10 +68,8 @@ public final class Hy implements LanguageDefinition {
 			.className("number")
 			.begin(SIMPLE_NUMBER_RE)
 			.relevance(0);
-		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.set("illegal", null));
-		Mode COMMENT = hljs.COMMENT(";", "$", new Mode()
-				.relevance(0));
+		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
+		Mode COMMENT = hljs.COMMENT(";", "$", new Mode().relevance(0));
 		Mode LITERAL = new Mode()
 			.className("literal")
 			.begin("\\b([Tt]rue|[Ff]alse|nil|None)\\b");

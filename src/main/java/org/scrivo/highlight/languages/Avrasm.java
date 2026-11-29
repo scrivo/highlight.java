@@ -49,8 +49,7 @@ public final class Avrasm implements LanguageDefinition {
 						+ ".listmac .macro .nolist .org .set"))
 			.contains(
 				hljs.C_BLOCK_COMMENT_MODE,
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				hljs.C_NUMBER_MODE, // 0x..., decimal, float
 				hljs.BINARY_NUMBER_MODE, // 0b...
 				new Mode()

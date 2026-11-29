@@ -54,17 +54,13 @@ public final class Cal implements LanguageDefinition {
 		String LITERALS = "false true";
 		List<Mode> COMMENT_MODES = list(
 			hljs.C_LINE_COMMENT_MODE,
-			hljs.COMMENT("\\{", "\\}", new Mode()
-					.relevance(0)),
-			hljs.COMMENT("\\(\\*", "\\*\\)", new Mode()
-					.relevance(10)));
+			hljs.COMMENT("\\{", "\\}", new Mode().relevance(0)),
+			hljs.COMMENT("\\(\\*", "\\*\\)", new Mode().relevance(10)));
 		Mode STRING = new Mode()
 			.className("string")
 			.begin("'")
 			.end("'")
-			.contains(
-				new Mode()
-					.begin("''"));
+			.contains(new Mode().begin("''"));
 		Mode CHAR_STRING = new Mode()
 			.className("string")
 			.begin("(#\\d+)+");

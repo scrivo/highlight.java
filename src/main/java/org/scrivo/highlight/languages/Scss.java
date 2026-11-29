@@ -34,7 +34,8 @@ public final class Scss implements LanguageDefinition {
 		String IDENT_RE = "[a-zA-Z-][a-zA-Z0-9_-]*";
 		Mode VARIABLE = new Mode()
 			.className("variable")
-			.begin("(\\$" + IDENT_RE + ")\\b");
+			.begin("(\\$" + IDENT_RE + ")\\b")
+			.relevance(0);
 
 		return new Mode()
 			.name("SCSS")

@@ -74,8 +74,7 @@ public final class Livescript implements LanguageDefinition {
 			"literal", Js.<String>concat(Ecmascript.LITERALS, LIVESCRIPT_LITERALS),
 			"built_in", Js.<String>concat(Ecmascript.BUILT_INS, LIVESCRIPT_BUILT_INS));
 		String JS_IDENT_RE = "[A-Za-z$_](?:-[0-9A-Za-z$_]|[0-9A-Za-z$_])*";
-		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode()
-				.begin(JS_IDENT_RE));
+		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode().begin(JS_IDENT_RE));
 		Mode SUBST = new Mode()
 			.className("subst")
 			.begin("#\\{")
@@ -137,8 +136,7 @@ public final class Livescript implements LanguageDefinition {
 						// regex can't start with space to parse x / 2 / 3 as two divisions
 						// regex can't start with *, and it supports an "illegal" in the main mode
 						.begin("\\/(?![ *])(\\\\.|[^\\\\\\n])*?\\/[gim]*(?=\\W)")),
-			new Mode()
-				.begin("@" + JS_IDENT_RE),
+			new Mode().begin("@" + JS_IDENT_RE),
 			new Mode()
 				.begin("``")
 				.end("``")
@@ -160,8 +158,7 @@ public final class Livescript implements LanguageDefinition {
 					.keywords(KEYWORDS)
 					.contains(Js.<Mode>concat(list(Mode.SELF), EXPRESSIONS)));
 
-		Mode SYMBOLS = new Mode()
-			.begin("(#=>|=>|\\|>>|-?->|!->)");
+		Mode SYMBOLS = new Mode().begin("(#=>|=>|\\|>>|-?->|!->)");
 
 		Mode CLASS_DEFINITION = new Mode()
 			.variants(

@@ -30,10 +30,8 @@ public final class Prolog implements LanguageDefinition {
 		Mode VAR = new Mode()
 			.className("symbol")
 			.variants(
-				new Mode()
-					.begin("[A-Z][a-zA-Z0-9_]*"),
-				new Mode()
-					.begin("_[A-Za-z0-9_]*"))
+				new Mode().begin("[A-Z][a-zA-Z0-9_]*"),
+				new Mode().begin("_[A-Za-z0-9_]*"))
 			.relevance(0);
 
 		Mode PARENTED = new Mode()

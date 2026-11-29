@@ -168,9 +168,7 @@ public final class Crystal implements LanguageDefinition {
 			.className("meta")
 			.begin("@\\[")
 			.end("\\]")
-			.contains(
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.className("string")));
+			.contains(hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().className("string")));
 		List<Mode> CRYSTAL_DEFAULT_CONTAINS = list(
 			EXPANSION,
 			STRING,
@@ -187,8 +185,7 @@ public final class Crystal implements LanguageDefinition {
 				.illegal("=")
 				.contains(
 					hljs.HASH_COMMENT_MODE,
-					hljs.inherit(hljs.TITLE_MODE, new Mode()
-							.begin(CRYSTAL_PATH_RE)),
+					hljs.inherit(hljs.TITLE_MODE, new Mode().begin(CRYSTAL_PATH_RE)),
 					new Mode()
 						// relevance booster for inheritance
 						.begin("<")),
@@ -199,16 +196,14 @@ public final class Crystal implements LanguageDefinition {
 				.illegal("=")
 				.contains(
 					hljs.HASH_COMMENT_MODE,
-					hljs.inherit(hljs.TITLE_MODE, new Mode()
-							.begin(CRYSTAL_PATH_RE))),
+					hljs.inherit(hljs.TITLE_MODE, new Mode().begin(CRYSTAL_PATH_RE))),
 			new Mode()
 				.beginKeywords("annotation")
 				.end("$|;")
 				.illegal("=")
 				.contains(
 					hljs.HASH_COMMENT_MODE,
-					hljs.inherit(hljs.TITLE_MODE, new Mode()
-							.begin(CRYSTAL_PATH_RE)))
+					hljs.inherit(hljs.TITLE_MODE, new Mode().begin(CRYSTAL_PATH_RE)))
 				.relevance(2),
 			new Mode()
 				.className("function")
@@ -236,22 +231,17 @@ public final class Crystal implements LanguageDefinition {
 				.begin(":")
 				.contains(
 					STRING,
-					new Mode()
-						.begin(CRYSTAL_METHOD_RE))
+					new Mode().begin(CRYSTAL_METHOD_RE))
 				.relevance(0),
 			new Mode()
 				.className("number")
 				.variants(
-					new Mode()
-						.begin("\\b0b([01_]+)" + INT_SUFFIX),
-					new Mode()
-						.begin("\\b0o([0-7_]+)" + INT_SUFFIX),
-					new Mode()
-						.begin("\\b0x([A-Fa-f0-9_]+)" + INT_SUFFIX),
+					new Mode().begin("\\b0b([01_]+)" + INT_SUFFIX),
+					new Mode().begin("\\b0o([0-7_]+)" + INT_SUFFIX),
+					new Mode().begin("\\b0x([A-Fa-f0-9_]+)" + INT_SUFFIX),
 					new Mode()
 						.begin("\\b([1-9][0-9_]*[0-9]|[0-9])(\\.[0-9][0-9_]*)?([eE]_?[-+]?[0-9_]*)?" + FLOAT_SUFFIX + "(?!_)"),
-					new Mode()
-						.begin("\\b([1-9][0-9_]*|0)" + INT_SUFFIX))
+					new Mode().begin("\\b([1-9][0-9_]*|0)" + INT_SUFFIX))
 				.relevance(0));
 		SUBST.contains = CRYSTAL_DEFAULT_CONTAINS;
 		EXPANSION.contains = slice(CRYSTAL_DEFAULT_CONTAINS, 1); // without EXPANSION

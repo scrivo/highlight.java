@@ -80,12 +80,9 @@ public final class Scheme implements LanguageDefinition {
 				new Mode()
 					.begin(SCHEME_COMPLEX_NUMBER_RE)
 					.relevance(0),
-				new Mode()
-					.begin("#b[0-1]+(/[0-1]+)?"),
-				new Mode()
-					.begin("#o[0-7]+(/[0-7]+)?"),
-				new Mode()
-					.begin("#x[0-9a-f]+(/[0-9a-f]+)?"));
+				new Mode().begin("#b[0-1]+(/[0-1]+)?"),
+				new Mode().begin("#o[0-7]+(/[0-7]+)?"),
+				new Mode().begin("#x[0-9a-f]+(/[0-9a-f]+)?"));
 
 		Mode STRING = hljs.QUOTE_STRING_MODE;
 
@@ -95,8 +92,7 @@ public final class Scheme implements LanguageDefinition {
 			.end("[^\\\\]\"");
 
 		List<Mode> COMMENT_MODES = list(
-			hljs.COMMENT(";", "$", new Mode()
-					.relevance(0)),
+			hljs.COMMENT(";", "$", new Mode().relevance(0)),
 			hljs.COMMENT("#\\|", "\\|#"));
 
 		Mode IDENT = new Mode()
@@ -113,10 +109,8 @@ public final class Scheme implements LanguageDefinition {
 
 		Mode QUOTED_LIST = new Mode()
 			.variants(
-				new Mode()
-					.begin("'"),
-				new Mode()
-					.begin("`"))
+				new Mode().begin("'"),
+				new Mode().begin("`"))
 			.contains(
 				new Mode()
 					.begin("\\(")

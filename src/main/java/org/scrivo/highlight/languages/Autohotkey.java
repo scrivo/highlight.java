@@ -20,8 +20,7 @@ public final class Autohotkey implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode BACKTICK_ESCAPE = new Mode()
-			.begin("`[\\s\\S]");
+		Mode BACKTICK_ESCAPE = new Mode().begin("`[\\s\\S]");
 
 		return new Mode()
 			.name("AutoHotkey")
@@ -33,10 +32,8 @@ public final class Autohotkey implements LanguageDefinition {
 				"built_in", "ComSpec Clipboard ClipboardAll ErrorLevel"))
 			.contains(
 				BACKTICK_ESCAPE,
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.contains(BACKTICK_ESCAPE)),
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().contains(BACKTICK_ESCAPE)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				hljs.C_BLOCK_COMMENT_MODE,
 				new Mode()
 					.className("number")
@@ -58,8 +55,7 @@ public final class Autohotkey implements LanguageDefinition {
 					// would fail to highlight anything
 					.className("title")
 					.variants(
-						new Mode()
-							.begin("^[^\\n\";]+::(?!=)"),
+						new Mode().begin("^[^\\n\";]+::(?!=)"),
 						new Mode()
 							.begin("^[^\\n\";]+:(?!=)")
 							// zero relevance as it catches a lot of things

@@ -53,10 +53,8 @@ public final class Step21 implements LanguageDefinition {
 				hljs.C_BLOCK_COMMENT_MODE,
 				hljs.COMMENT("/\\*\\*!", "\\*/"),
 				hljs.C_NUMBER_MODE,
-				hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-						.set("illegal", null)),
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.set("illegal", null)),
+				hljs.inherit(hljs.APOS_STRING_MODE, new Mode().set("illegal", null)),
+				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)),
 				new Mode()
 					.className("string")
 					.begin("'")

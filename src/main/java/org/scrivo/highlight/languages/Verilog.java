@@ -523,10 +523,8 @@ public final class Verilog implements LanguageDefinition {
 					.scope("number")
 					.contains(hljs.BACKSLASH_ESCAPE)
 					.variants(
-						new Mode()
-							.begin("\\b((\\d+'([bhodBHOD]))[0-9xzXZa-fA-F_]+)"),
-						new Mode()
-							.begin("\\B(('([bhodBHOD]))[0-9xzXZa-fA-F_]+)"),
+						new Mode().begin("\\b((\\d+'([bhodBHOD]))[0-9xzXZa-fA-F_]+)"),
+						new Mode().begin("\\B(('([bhodBHOD]))[0-9xzXZa-fA-F_]+)"),
 						new Mode()
 							// decimal
 							.begin("\\b[0-9][0-9_]*")
@@ -535,8 +533,7 @@ public final class Verilog implements LanguageDefinition {
 				new Mode()
 					.scope("variable")
 					.variants(
-						new Mode()
-							.begin("#\\((?!parameter).+\\)"),
+						new Mode().begin("#\\((?!parameter).+\\)"),
 						new Mode()
 							.begin("\\.\\w+")
 							.relevance(0)),

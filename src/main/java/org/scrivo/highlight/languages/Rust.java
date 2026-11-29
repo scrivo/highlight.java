@@ -189,30 +189,24 @@ public final class Rust implements LanguageDefinition {
 			.illegal("</")
 			.contains(
 				hljs.C_LINE_COMMENT_MODE,
-				hljs.COMMENT("/\\*", "\\*/", new Mode()
-						.contains(Mode.SELF)),
+				hljs.COMMENT("/\\*", "\\*/", new Mode().contains(Mode.SELF)),
 				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
 						.begin("b?\"")
 						.set("illegal", null)),
 				new Mode()
 					.className("string")
 					.variants(
-						new Mode()
-							.begin("b?r(#*)\"(.|\\n)*?\"\\1(?!#)"),
-						new Mode()
-							.begin("b?'\\\\?(x\\w{2}|u\\w{4}|U\\w{8}|.)'")),
+						new Mode().begin("b?r(#*)\"(.|\\n)*?\"\\1(?!#)"),
+						new Mode().begin("b?'\\\\?(x\\w{2}|u\\w{4}|U\\w{8}|.)'")),
 				new Mode()
 					.className("symbol")
 					.begin("'[a-zA-Z_][a-zA-Z0-9_]*"),
 				new Mode()
 					.className("number")
 					.variants(
-						new Mode()
-							.begin("\\b0b([01_]+)" + NUMBER_SUFFIX),
-						new Mode()
-							.begin("\\b0o([0-7_]+)" + NUMBER_SUFFIX),
-						new Mode()
-							.begin("\\b0x([A-Fa-f0-9_]+)" + NUMBER_SUFFIX),
+						new Mode().begin("\\b0b([01_]+)" + NUMBER_SUFFIX),
+						new Mode().begin("\\b0o([0-7_]+)" + NUMBER_SUFFIX),
+						new Mode().begin("\\b0x([A-Fa-f0-9_]+)" + NUMBER_SUFFIX),
 						new Mode()
 							.begin("\\b(\\d[\\d_]*(\\.[0-9_]+)?([eE][+-]?[0-9_]+)?)"
 									+ NUMBER_SUFFIX))

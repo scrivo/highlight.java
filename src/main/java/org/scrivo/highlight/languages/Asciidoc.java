@@ -31,21 +31,16 @@ public final class Asciidoc implements LanguageDefinition {
 			.relevance(10);
 		List<Mode> ESCAPED_FORMATTING = list(
 			// escaped constrained formatting marks (i.e., \* \_ or \`)
-			new Mode()
-				.begin("\\\\[*_`]"),
+			new Mode().begin("\\\\[*_`]"),
 			// escaped unconstrained formatting marks (i.e., \\** \\__ or \\``)
 			// must ignore until the next formatting marks
 			// this rule might not be 100% compliant with Asciidoctor 2.0 but we are entering undefined behavior territory...
-			new Mode()
-				.begin("\\\\\\\\\\*{2}[^\\n]*?\\*{2}"),
-			new Mode()
-				.begin("\\\\\\\\_{2}[^\\n]*_{2}"),
-			new Mode()
-				.begin("\\\\\\\\`{2}[^\\n]*`{2}"),
+			new Mode().begin("\\\\\\\\\\*{2}[^\\n]*?\\*{2}"),
+			new Mode().begin("\\\\\\\\_{2}[^\\n]*_{2}"),
+			new Mode().begin("\\\\\\\\`{2}[^\\n]*`{2}"),
 			// guard: constrained formatting mark may not be preceded by ":", ";" or
 			// "}". match these so the constrained rule doesn't see them
-			new Mode()
-				.begin("[:;}][*_`](?![*_`])"));
+			new Mode().begin("[:;}][*_`](?![*_`])"));
 		List<Mode> STRONG = list(
 			// inline unconstrained strong (single line)
 			new Mode()
@@ -109,9 +104,7 @@ public final class Asciidoc implements LanguageDefinition {
 		return new Mode()
 			.name("AsciiDoc")
 			.aliases("adoc")
-			.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.COMMENT("^/{4,}\\n", "\\n/{4,}$", new Mode()
-						.relevance(10)), hljs.COMMENT("^//", "$", new Mode()
-						.relevance(0)), new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.COMMENT("^/{4,}\\n", "\\n/{4,}$", new Mode().relevance(10)), hljs.COMMENT("^//", "$", new Mode().relevance(0)), new Mode()
 					.className("title")
 					.begin("^\\.\\w.*$"), new Mode()
 					.begin("^[=\\*]{4,}\\n")
@@ -120,10 +113,8 @@ public final class Asciidoc implements LanguageDefinition {
 					.className("section")
 					.relevance(10)
 					.variants(
-						new Mode()
-							.begin("^(={1,6})[ \t].+?([ \t]\\1)?$"),
-						new Mode()
-							.begin("^[^\\[\\]\\n]+?\\n[=\\-~\\^\\+]{2,}$")), new Mode()
+						new Mode().begin("^(={1,6})[ \t].+?([ \t]\\1)?$"),
+						new Mode().begin("^[^\\[\\]\\n]+?\\n[=\\-~\\^\\+]{2,}$")), new Mode()
 					.className("meta")
 					.begin("^:.+?:")
 					.end("\\s")
@@ -151,10 +142,8 @@ public final class Asciidoc implements LanguageDefinition {
 					.relevance(10), BULLET_LIST, ADMONITION, ESCAPED_FORMATTING, STRONG, EMPHASIS, new Mode()
 					.className("string")
 					.variants(
-						new Mode()
-							.begin("``.+?''"),
-						new Mode()
-							.begin("`.+?'")), new Mode()
+						new Mode().begin("``.+?''"),
+						new Mode().begin("`.+?'")), new Mode()
 					.className("code")
 					.begin("`{2}")
 					.end("(\\n{2}|`{2})"), new Mode()

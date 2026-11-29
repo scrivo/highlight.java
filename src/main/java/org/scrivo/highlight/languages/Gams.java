@@ -55,10 +55,8 @@ public final class Gams implements LanguageDefinition {
 		Mode SYMBOLS = new Mode()
 			.className("symbol")
 			.variants(
-				new Mode()
-					.begin("=[lgenxc]="),
-				new Mode()
-					.begin("\\$"));
+				new Mode().begin("=[lgenxc]="),
+				new Mode().begin("\\$"));
 		Mode QSTR = new Mode()
 			// One-line quoted comment string
 			.className("comment")

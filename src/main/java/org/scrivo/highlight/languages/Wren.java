@@ -213,7 +213,9 @@ public final class Wren implements LanguageDefinition {
 			.scope("comment")
 			.variants(
 				new Mode()
-					.begin(list("#!?", "[A-Za-z_]+(?=\\()"))
+					.begin(list(
+						"#!?",
+						"[A-Za-z_]+(?=\\()"))
 					.beginScope(scopes())
 					// 2: "attr"
 					.keywords(objectMap("literal", LITERALS))
@@ -222,7 +224,9 @@ public final class Wren implements LanguageDefinition {
 					// VARIABLE
 					.end("\\)"),
 				new Mode()
-					.begin(list("#!?", "[A-Za-z_]+"))
+					.begin(list(
+						"#!?",
+						"[A-Za-z_]+"))
 					.beginScope(scopes())
 					// 2: "attr"
 					.end("$"));

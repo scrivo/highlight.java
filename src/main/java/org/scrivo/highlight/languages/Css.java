@@ -26,8 +26,7 @@ public final class Css implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		Map<String, Mode> modes = CssShared.MODES(hljs);
-		Mode VENDOR_PREFIX = new Mode()
-			.begin("-(webkit|moz|ms|o)-(?=[a-z])");
+		Mode VENDOR_PREFIX = new Mode().begin("-(webkit|moz|ms|o)-(?=[a-z])");
 		String AT_MODIFIERS = "and or not only";
 		String AT_PROPERTY_RE = "@-?\\w[\\w]*(-\\w+)*"; // @-webkit-keyframes
 		String IDENT_RE = "[a-zA-Z-][a-zA-Z0-9_-]*";
@@ -62,10 +61,8 @@ public final class Css implements LanguageDefinition {
 				new Mode()
 					.className("selector-pseudo")
 					.variants(
-						new Mode()
-							.begin(":(" + join(CssShared.PSEUDO_CLASSES, "|") + ")"),
-						new Mode()
-							.begin(":(:)?(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")")),
+						new Mode().begin(":(" + join(CssShared.PSEUDO_CLASSES, "|") + ")"),
+						new Mode().begin(":(:)?(" + join(CssShared.PSEUDO_ELEMENTS, "|") + ")")),
 				// we may actually need this (12/2020)
 				// { // pseudo-selector params
 				//   begin: /\(/,

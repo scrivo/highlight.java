@@ -87,13 +87,11 @@ public final class Powershell implements LanguageDefinition {
 		Mode VAR = new Mode()
 			.className("variable")
 			.variants(
-				new Mode()
-					.begin("\\$\\B"),
+				new Mode().begin("\\$\\B"),
 				new Mode()
 					.className("keyword")
 					.begin("\\$this"),
-				new Mode()
-					.begin("\\$[\\w\\d][\\w\\d_:]*"));
+				new Mode().begin("\\$[\\w\\d][\\w\\d_:]*"));
 
 		Mode LITERAL = new Mode()
 			.className("literal")
@@ -150,9 +148,7 @@ public final class Powershell implements LanguageDefinition {
 
 		Mode CMDLETS = new Mode()
 			.className("built_in")
-			.variants(
-				new Mode()
-					.begin("(" + VALID_VERBS + ")+(-)[\\w\\d]+"));
+			.variants(new Mode().begin("(" + VALID_VERBS + ")+(-)[\\w\\d]+"));
 
 		Mode PS_CLASS = new Mode()
 			.className("class")
@@ -254,8 +250,7 @@ public final class Powershell implements LanguageDefinition {
 					.begin("(" + replaceRegex(KEYWORDS.get("keyword"), "\\s", "|", true) + ")\\b")
 					.endsParent(true)
 					.relevance(0),
-				hljs.inherit(hljs.TITLE_MODE, new Mode()
-						.endsParent(true)));
+				hljs.inherit(hljs.TITLE_MODE, new Mode().endsParent(true)));
 
 		List<Mode> GENTLEMANS_SET = list(
 			// STATIC_MEMBER,

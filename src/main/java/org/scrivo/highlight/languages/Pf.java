@@ -23,7 +23,8 @@ public final class Pf implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Mode MACRO = new Mode()
 			.className("variable")
-			.begin("\\$[\\w\\d#@][\\w\\d_]*");
+			.begin("\\$[\\w\\d#@][\\w\\d_]*")
+			.relevance(0);
 		Mode TABLE = new Mode()
 			.className("variable")
 			.begin("<(?!\\/)")

@@ -39,7 +39,7 @@ public final class JuliaRepl implements LanguageDefinition {
 			.name("Julia REPL")
 			.contains(
 				new Mode()
-					.className("meta")
+					.className("meta.prompt")
 					.begin("^julia>")
 					.relevance(10)
 					.starts(new Mode()

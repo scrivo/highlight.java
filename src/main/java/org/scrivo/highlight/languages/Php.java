@@ -27,14 +27,13 @@ public final class Php implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String IDENT_RE_CORE = "[a-zA-Z0-9_\u007f-ÿ]*"
-				+ "(?![A-Za-z0-9])(?![$]))";
 		// negative look-ahead tries to avoid matching patterns that are not
 		// Perl at all like $ident$, @ident@, etc.
-		String IDENT_RE = Regex.concat("([a-zA-Z_\\x7f-\\xff]", IDENT_RE_CORE);
+		String NOT_PERL_ETC = "(?![A-Za-z0-9])(?![$])";
+		String IDENT_RE = Regex.concat("[a-zA-Z_\\x7f-\\xff][a-zA-Z0-9_\\x7f-\\xff]*", NOT_PERL_ETC);
 
 		// Will not detect camelCase classes
-		String PASCAL_CASE_CLASS_NAME_RE = Regex.concat("([A-Z]", IDENT_RE_CORE);
+		String PASCAL_CASE_CLASS_NAME_RE = Regex.concat("(\\\\?[A-Z][a-z0-9_\\x7f-\\xff]+|\\\\?[A-Z]+(?=[A-Z][a-z0-9_\\x7f-\\xff])){1,}", NOT_PERL_ETC);
 		Mode VARIABLE = new Mode()
 			.scope("variable")
 			.match("\\$+" + IDENT_RE);
@@ -42,15 +41,18 @@ public final class Php implements LanguageDefinition {
 			.scope("meta")
 			.variants(
 				new Mode().begin("<\\?php").relevance(10), // boost for obvious PHP
-				new Mode().begin("<\\?[=]?"),
+				new Mode().begin("<\\?="),
+				// less relevant per PSR-1 which says not to use short-tags
+				new Mode().begin("<\\?").relevance(0.1),
 				new Mode().begin("\\?>")); // end php tag
 		Mode SUBST = new Mode()
 			.scope("subst")
 			.variants(
 				new Mode().begin("\\$\\w+"),
-				new Mode().begin("\\{\\$").end("\\}"));
-		Mode SINGLE_QUOTED = hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-				.set("illegal", null));
+				new Mode()
+					.begin("\\{\\$")
+					.end("\\}"));
+		Mode SINGLE_QUOTED = hljs.inherit(hljs.APOS_STRING_MODE, new Mode().set("illegal", null));
 		Mode DOUBLE_QUOTED = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
 				.set("illegal", null)
 				.contains(Js.<Mode>concat(hljs.QUOTE_STRING_MODE.contains, SUBST)));
@@ -291,22 +293,10 @@ public final class Php implements LanguageDefinition {
 						Regex.concat(WHITESPACE, "+"),
 						// to prevent built ins from being confused as the class constructor call
 						Regex.concat("(?!", join(normalizeKeywords(BUILT_INS), "\\b|"), "\\b)"),
-						Regex.concat("\\\\?", IDENT_RE),
-						Regex.concat(WHITESPACE, "*", "\\(")))
+						PASCAL_CASE_CLASS_NAME_RE))
 					.scope(scopes(
 						1, "keyword",
 						4, "title.class")));
-
-		Mode FUNCTION_INVOKE = new Mode()
-			.relevance(0)
-			.match(list(
-				"\\b",
-				// to prevent keywords from being confused as the function title
-				Regex.concat("(?!fn\\b|function\\b|", join(normalizeKeywords(KWS), "\\b|"), "|", join(normalizeKeywords(BUILT_INS), "\\b|"), "\\b)"),
-				IDENT_RE,
-				Regex.concat(WHITESPACE, "*"),
-				Regex.lookahead("(?=\\()")))
-			.scope(scopes(3, "title.function.invoke"));
 
 		String CONSTANT_REFERENCE = Regex.concat(IDENT_RE, "\\b(?!\\()");
 
@@ -325,6 +315,14 @@ public final class Php implements LanguageDefinition {
 				new Mode()
 					.match(list(
 						PASCAL_CASE_CLASS_NAME_RE,
+						Regex.concat("::", Regex.lookahead("(?!class\\b)")),
+						CONSTANT_REFERENCE))
+					.scope(scopes(
+						1, "title.class",
+						3, "variable.constant")),
+				new Mode()
+					.match(list(
+						PASCAL_CASE_CLASS_NAME_RE,
 						Regex.concat("::", Regex.lookahead("(?!class\\b)"))))
 					.scope(scopes(1, "title.class")),
 				new Mode()
@@ -336,10 +334,70 @@ public final class Php implements LanguageDefinition {
 						1, "title.class",
 						3, "variable.language")));
 
+		Mode NAMED_ARGUMENT = new Mode()
+			.scope("attr")
+			.match(Regex.concat(IDENT_RE, Regex.lookahead(":"), Regex.lookahead("(?!::)")));
+		Mode PARAMS_MODE = new Mode()
+			.relevance(0)
+			.begin("\\(")
+			.end("\\)")
+			.keywords(KEYWORDS)
+			.contains(
+				NAMED_ARGUMENT,
+				VARIABLE,
+				LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
+				hljs.C_BLOCK_COMMENT_MODE,
+				STRING,
+				NUMBER,
+				CONSTRUCTOR_CALL);
+		Mode FUNCTION_INVOKE = new Mode()
+			.relevance(0)
+			.match(list(
+				"\\b",
+				// to prevent keywords from being confused as the function title
+				Regex.concat("(?!fn\\b|function\\b|", join(normalizeKeywords(KWS), "\\b|"), "|", join(normalizeKeywords(BUILT_INS), "\\b|"), "\\b)"),
+				IDENT_RE,
+				Regex.concat(WHITESPACE, "*"),
+				Regex.lookahead("(?=\\()")))
+			.scope(scopes(3, "title.function.invoke"))
+			.contains(PARAMS_MODE);
+		PARAMS_MODE.contains.add(FUNCTION_INVOKE);
+
+		List<Mode> ATTRIBUTE_CONTAINS = list(
+			NAMED_ARGUMENT,
+			LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
+			hljs.C_BLOCK_COMMENT_MODE,
+			STRING,
+			NUMBER,
+			CONSTRUCTOR_CALL);
+
+		Mode ATTRIBUTES = new Mode()
+			.begin(Regex.concat("#\\[\\s*", PASCAL_CASE_CLASS_NAME_RE))
+			.beginScope("meta")
+			.end("]")
+			.endScope("meta")
+			.keywords(objectMap(
+				"literal", LITERALS,
+				"keyword", list(
+					"new",
+					"array")))
+			.contains(Js.<Mode>concat(Js.<Mode>list(), new Mode()
+					.begin("\\[")
+					.end("]")
+					.keywords(objectMap(
+						"literal", LITERALS,
+						"keyword", list(
+							"new",
+							"array")))
+					.contains(Js.<Mode>concat(Js.<Mode>list(), Mode.SELF, ATTRIBUTE_CONTAINS)), ATTRIBUTE_CONTAINS, new Mode()
+					.scope("meta")
+					.match(PASCAL_CASE_CLASS_NAME_RE)));
+
 		return new Mode()
 			.case_insensitive(false)
 			.keywords(KEYWORDS)
 			.contains(
+				ATTRIBUTES,
 				hljs.HASH_COMMENT_MODE,
 				hljs.COMMENT("//", "$"),
 				hljs.COMMENT("/\\*", "\\*/", new Mode()
@@ -369,8 +427,7 @@ public final class Php implements LanguageDefinition {
 					.match(list(
 						"const",
 						"\\s",
-						IDENT_RE,
-						"\\s*="))
+						IDENT_RE))
 					.scope(scopes(
 						1, "keyword",
 						3, "variable.constant")),
@@ -383,8 +440,7 @@ public final class Php implements LanguageDefinition {
 					.excludeEnd(true)
 					.illegal("[$%\\[]")
 					.contains(
-						new Mode()
-							.beginKeywords("use"),
+						new Mode().beginKeywords("use"),
 						hljs.UNDERSCORE_TITLE_MODE,
 						new Mode()
 							.begin("=>") // No markup, just a relevance booster
@@ -406,8 +462,12 @@ public final class Php implements LanguageDefinition {
 				new Mode()
 					.scope("class")
 					.variants(
-						new Mode().beginKeywords("enum").illegal("[($\"]"),
-						new Mode().beginKeywords("class interface trait").illegal("[:($\"]"))
+						new Mode()
+							.beginKeywords("enum")
+							.illegal("[($\"]"),
+						new Mode()
+							.beginKeywords("class interface trait")
+							.illegal("[:($\"]"))
 					.relevance(0)
 					.end("\\{")
 					.excludeEnd(true)

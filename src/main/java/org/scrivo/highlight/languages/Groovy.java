@@ -56,8 +56,7 @@ public final class Groovy implements LanguageDefinition {
 					.end("/\\$")
 					.relevance(10),
 				hljs.APOS_STRING_MODE,
-				hljs.QUOTE_STRING_MODE), new Mode()
-				.className("string"));
+				hljs.QUOTE_STRING_MODE), new Mode().className("string"));
 
 		Mode CLASS_DEFINITION = new Mode()
 			.match(list(

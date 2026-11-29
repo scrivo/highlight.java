@@ -26,8 +26,7 @@ public final class Armasm implements LanguageDefinition {
 				hljs.COMMENT("^[ \\t]*(?=#)", "$", new Mode()
 						.relevance(0)
 						.excludeBegin(true)),
-				hljs.COMMENT("[;@]", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT("[;@]", "$", new Mode().relevance(0)),
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE);
 

@@ -33,8 +33,7 @@ public final class Scala implements LanguageDefinition {
 		Mode SUBST = new Mode()
 			.className("subst")
 			.variants(
-				new Mode()
-					.begin("\\$[A-Za-z0-9_]+"),
+				new Mode().begin("\\$[A-Za-z0-9_]+"),
 				new Mode()
 					.begin("\\$\\{")
 					.end("\\}"));
@@ -129,8 +128,7 @@ public final class Scala implements LanguageDefinition {
 		// TODO: use negative look-behind in future
 		//       /(?<!\.)\binline(?=\s)/
 		List<Mode> INLINE_MODES = list(
-			new Mode()
-				.match("\\.inline\\b"),
+			new Mode().match("\\.inline\\b"),
 			new Mode()
 				.begin("\\binline(?=\\s)")
 				.keywords("inline"));

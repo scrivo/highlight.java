@@ -22,7 +22,7 @@ public final class PythonRepl implements LanguageDefinition {
 			.aliases("pycon")
 			.contains(
 				new Mode()
-					.className("meta")
+					.className("meta.prompt")
 					.starts(new Mode()
 						// a space separates the REPL prefix from the actual code
 						// this is purely for cleaner HTML output
@@ -31,9 +31,7 @@ public final class PythonRepl implements LanguageDefinition {
 							.end("$")
 							.subLanguage("python")))
 					.variants(
-						new Mode()
-							.begin("^>>>(?=[ ]|$)"),
-						new Mode()
-							.begin("^\\.\\.\\.(?=[ ]|$)")));
+						new Mode().begin("^>>>(?=[ ]|$)"),
+						new Mode().begin("^\\.\\.\\.(?=[ ]|$)")));
 	}
 }

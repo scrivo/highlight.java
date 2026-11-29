@@ -76,7 +76,9 @@ public final class Bash implements LanguageDefinition {
 			.begin("\\$\\(\\(")
 			.end("\\)\\)")
 			.contains(
-				new Mode().begin("\\d+#[0-9a-f]+").className("number"),
+				new Mode()
+					.begin("\\d+#[0-9a-f]+")
+					.className("number"),
 				hljs.NUMBER_MODE,
 				VAR);
 		List<String> SH_LIKE_SHELLS = list(
@@ -119,8 +121,7 @@ public final class Bash implements LanguageDefinition {
 			"false");
 
 		// to consume paths to prevent keyword matches inside them
-		Mode PATH_MODE = new Mode()
-			.match("(\\/[a-z._-]+)+");
+		Mode PATH_MODE = new Mode().match("(\\/[a-z._-]+)+");
 
 		// http://www.gnu.org/software/bash/manual/html_node/Shell-Builtin-Commands.html
 		List<String> SHELL_BUILT_INS = list(
@@ -345,7 +346,7 @@ public final class Bash implements LanguageDefinition {
 			.name("Bash")
 			.aliases("sh")
 			.keywords(objectMap(
-				"$pattern", "\\b[a-z._-]+\\b",
+				"$pattern", "\\b[a-z][a-z0-9._-]+\\b",
 				"keyword", KEYWORDS,
 				"literal", LITERALS,
 				"built_in", Js.<String>concat(Js.<String>list(), SHELL_BUILT_INS, BASH_BUILT_INS, "set", "shopt", ZSH_BUILT_INS, GNU_CORE_UTILS)))

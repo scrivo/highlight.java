@@ -50,13 +50,11 @@ public final class Autoit implements LanguageDefinition {
 
 		Mode COMMENT = new Mode()
 			.variants(
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				hljs.COMMENT("#cs", "#ce"),
 				hljs.COMMENT("#comments-start", "#comments-end"));
 
-		Mode VARIABLE = new Mode()
-			.begin("\\$[A-z0-9_]+");
+		Mode VARIABLE = new Mode().begin("\\$[A-z0-9_]+");
 
 		Mode STRING = new Mode()
 			.className("string")

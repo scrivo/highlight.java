@@ -28,13 +28,63 @@ public final class Ruby implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		String RUBY_METHOD_RE = "([a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|=~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~`|]|\\[\\]=?)";
-		Map<String, String> RUBY_KEYWORDS = map(
-			"keyword", "and then defined module in return redo if BEGIN retry end for self when "
-					+ "next until do begin unless END rescue else break undef not super class case "
-					+ "require yield alias while ensure elsif or include attr_reader attr_writer attr_accessor "
-					+ "__FILE__",
-			"built_in", "proc lambda",
-			"literal", "true false nil");
+
+		// TODO: move concepts like CAMEL_CASE into `modes.js`
+		String CLASS_NAME_RE = Regex.either("\\b([A-Z]+[a-z0-9]+)+", "\\b([A-Z]+[a-z0-9]+)+[A-Z]+");
+		// ends in caps
+		String CLASS_NAME_WITH_NAMESPACE_RE = Regex.concat(CLASS_NAME_RE, "(::\\w+)*");
+		Map<String, Object> RUBY_KEYWORDS = objectMap(
+			"variable.constant", list(
+				"__FILE__",
+				"__LINE__"),
+			"variable.language", list(
+				"self",
+				"super"),
+			"keyword", list(
+				"alias",
+				"and",
+				"attr_accessor",
+				"attr_reader",
+				"attr_writer",
+				"begin",
+				"BEGIN",
+				"break",
+				"case",
+				"class",
+				"defined",
+				"do",
+				"else",
+				"elsif",
+				"end",
+				"END",
+				"ensure",
+				"for",
+				"if",
+				"in",
+				"include",
+				"module",
+				"next",
+				"not",
+				"or",
+				"redo",
+				"require",
+				"rescue",
+				"retry",
+				"return",
+				"then",
+				"undef",
+				"unless",
+				"until",
+				"when",
+				"while",
+				"yield"),
+			"built_in", list(
+				"proc",
+				"lambda"),
+			"literal", list(
+				"true",
+				"false",
+				"nil"));
 		Mode YARDOCTAG = new Mode()
 			.className("doctag")
 			.begin("@[A-Za-z]+");
@@ -42,12 +92,11 @@ public final class Ruby implements LanguageDefinition {
 			.begin("#<")
 			.end(">");
 		List<Mode> COMMENT_MODES = list(
-			hljs.COMMENT("#", "$", new Mode()
-					.contains(YARDOCTAG)),
+			hljs.COMMENT("#", "$", new Mode().contains(YARDOCTAG)),
 			hljs.COMMENT("^=begin", "^=end", new Mode()
 					.contains(YARDOCTAG)
 					.relevance(10)),
-			hljs.COMMENT("^__END__", "\\n$"));
+			hljs.COMMENT("^__END__", hljs.MATCH_NOTHING_RE));
 		Mode SUBST = new Mode()
 			.className("subst")
 			.begin("#\\{")
@@ -94,18 +143,13 @@ public final class Ruby implements LanguageDefinition {
 					.end("\\|"),
 				// in the following expressions, \B in the beginning suppresses recognition of ?-sequences
 				// where ? is the last character of a preceding identifier, as in: `func?4`
-				new Mode()
-					.begin("\\B\\?(\\\\\\d{1,3})"),
-				new Mode()
-					.begin("\\B\\?(\\\\x[A-Fa-f0-9]{1,2})"),
-				new Mode()
-					.begin("\\B\\?(\\\\u\\{?[A-Fa-f0-9]{1,6}\\}?)"),
+				new Mode().begin("\\B\\?(\\\\\\d{1,3})"),
+				new Mode().begin("\\B\\?(\\\\x[A-Fa-f0-9]{1,2})"),
+				new Mode().begin("\\B\\?(\\\\u\\{?[A-Fa-f0-9]{1,6}\\}?)"),
 				new Mode()
 					.begin("\\B\\?(\\\\M-\\\\C-|\\\\M-\\\\c|\\\\c\\\\M-|\\\\M-|\\\\C-\\\\M-)[\\x20-\\x7e]"),
-				new Mode()
-					.begin("\\B\\?\\\\(c|C-)[\\x20-\\x7e]"),
-				new Mode()
-					.begin("\\B\\?\\\\?\\S"),
+				new Mode().begin("\\B\\?\\\\(c|C-)[\\x20-\\x7e]"),
+				new Mode().begin("\\B\\?\\\\?\\S"),
 				// heredocs
 				new Mode()
 					// this guard makes sure that we have an entire heredoc and not a false
@@ -133,56 +177,70 @@ public final class Ruby implements LanguageDefinition {
 					.begin("\\b(" + decimal + ")(\\.(" + digits + "))?([eE][+-]?(" + digits + ")|r)?i?\\b"),
 				// explicit decimal/binary/octal/hexadecimal integer,
 				// optionally rational and/or imaginary
-				new Mode()
-					.begin("\\b0[dD][0-9](_?[0-9])*r?i?\\b"),
-				new Mode()
-					.begin("\\b0[bB][0-1](_?[0-1])*r?i?\\b"),
-				new Mode()
-					.begin("\\b0[oO][0-7](_?[0-7])*r?i?\\b"),
-				new Mode()
-					.begin("\\b0[xX][0-9a-fA-F](_?[0-9a-fA-F])*r?i?\\b"),
+				new Mode().begin("\\b0[dD][0-9](_?[0-9])*r?i?\\b"),
+				new Mode().begin("\\b0[bB][0-1](_?[0-1])*r?i?\\b"),
+				new Mode().begin("\\b0[oO][0-7](_?[0-7])*r?i?\\b"),
+				new Mode().begin("\\b0[xX][0-9a-fA-F](_?[0-9a-fA-F])*r?i?\\b"),
 				// 0-prefixed implicit octal integer, optionally rational and/or imaginary
-				new Mode()
-					.begin("\\b0(_?[0-7])+r?i?\\b"));
+				new Mode().begin("\\b0(_?[0-7])+r?i?\\b"));
 
 		Mode PARAMS = new Mode()
-			.className("params")
-			.begin("\\(")
-			.end("\\)")
-			.endsParent(true)
+			.variants(
+				new Mode()
+					.match("\\(\\)"),
+				new Mode()
+					.className("params")
+					.begin("\\(")
+					.end("(?=\\))")
+					.excludeBegin(true)
+					.endsParent(true)
+					.keywords(RUBY_KEYWORDS));
+
+		Mode CLASS_DEFINITION = new Mode()
+			.variants(
+				new Mode()
+					.match(list(
+						"class\\s+",
+						CLASS_NAME_WITH_NAMESPACE_RE,
+						"\\s+<\\s+",
+						CLASS_NAME_WITH_NAMESPACE_RE)),
+				new Mode()
+					.match(list(
+						"class\\s+",
+						CLASS_NAME_WITH_NAMESPACE_RE)))
+			.scope(scopes(
+				2, "title.class",
+				4, "title.class.inherited"))
 			.keywords(RUBY_KEYWORDS);
+
+		Mode UPPER_CASE_CONSTANT = new Mode()
+			.relevance(0)
+			.match("\\b[A-Z][A-Z_0-9]+\\b")
+			.className("variable.constant");
+
+		Mode METHOD_DEFINITION = new Mode()
+			.match(list(
+				"def",
+				"\\s+",
+				RUBY_METHOD_RE))
+			.scope(scopes(
+				1, "keyword",
+				3, "title.function"))
+			.contains(PARAMS);
+
+		Mode OBJECT_CREATION = new Mode()
+			.relevance(0)
+			.match(list(
+				CLASS_NAME_WITH_NAMESPACE_RE,
+				"\\.new[ (]"))
+			.scope(scopes(1, "title.class"));
 
 		List<Mode> RUBY_DEFAULT_CONTAINS = Js.<Mode>concat(list(
 				STRING,
-				new Mode()
-					.className("class")
-					.beginKeywords("class module")
-					.end("$|;")
-					.illegal("=")
-					.contains(Js.<Mode>concat(list(
-							hljs.inherit(hljs.TITLE_MODE, new Mode()
-									.begin("[A-Za-z_]\\w*(::\\w+)*(\\?|!)?")),
-							new Mode()
-								.begin("<\\s*")
-								.contains(
-									new Mode()
-										.begin("(" + hljs.IDENT_RE + "::)?" + hljs.IDENT_RE)
-										// we already get points for <, we don't need poitns
-										// for the name also
-										.relevance(0))), COMMENT_MODES)),
-				new Mode()
-					.className("function")
-					// def method_name(
-					// def method_name;
-					// def method_name (end of line)
-					.begin(Regex.concat("def\\s+", Regex.lookahead(RUBY_METHOD_RE + "\\s*(\\(|;|$)")))
-					.relevance(0) // relevance comes from kewords
-					.keywords("def")
-					.end("$|;")
-					.contains(Js.<Mode>concat(list(
-							hljs.inherit(hljs.TITLE_MODE, new Mode()
-									.begin(RUBY_METHOD_RE)),
-							PARAMS), COMMENT_MODES)),
+				CLASS_DEFINITION,
+				OBJECT_CREATION,
+				UPPER_CASE_CONSTANT,
+				METHOD_DEFINITION,
 				new Mode()
 					// swallow namespace qualifiers before symbols
 					.begin(hljs.IDENT_RE + "::"),
@@ -195,8 +253,7 @@ public final class Ruby implements LanguageDefinition {
 					.begin(":(?!\\s)")
 					.contains(
 						STRING,
-						new Mode()
-							.begin(RUBY_METHOD_RE))
+						new Mode().begin(RUBY_METHOD_RE))
 					.relevance(0),
 				NUMBER,
 				new Mode()
@@ -208,6 +265,8 @@ public final class Ruby implements LanguageDefinition {
 					.className("params")
 					.begin("\\|")
 					.end("\\|")
+					.excludeBegin(true)
+					.excludeEnd(true)
 					.relevance(0) // this could be a lot of things (in other languages) other than params
 					.keywords(RUBY_KEYWORDS),
 				new Mode()
@@ -247,7 +306,7 @@ public final class Ruby implements LanguageDefinition {
 		String SIMPLE_PROMPT = "[>?]>";
 
 		// irb(main):001:0>
-		String DEFAULT_PROMPT = "[\\w#]+\\(\\w+\\):\\d+:\\d+>";
+		String DEFAULT_PROMPT = "[\\w#]+\\(\\w+\\):\\d+:\\d+[>*]";
 		String RVM_PROMPT = "(\\w+-)?\\d+\\.\\d+\\.\\d+(p\\d+)?[^\\d][^>]+>";
 
 		List<Mode> IRB_DEFAULT = list(
@@ -257,10 +316,11 @@ public final class Ruby implements LanguageDefinition {
 					.end("$")
 					.contains(RUBY_DEFAULT_CONTAINS)),
 			new Mode()
-				.className("meta")
+				.className("meta.prompt")
 				.begin("^(" + SIMPLE_PROMPT + "|" + DEFAULT_PROMPT + "|" + RVM_PROMPT + ")(?=[ ])")
 				.starts(new Mode()
 					.end("$")
+					.keywords(RUBY_KEYWORDS)
 					.contains(RUBY_DEFAULT_CONTAINS)));
 
 		COMMENT_MODES.add(0, IRB_OBJECT);
@@ -275,8 +335,6 @@ public final class Ruby implements LanguageDefinition {
 				"irb")
 			.keywords(RUBY_KEYWORDS)
 			.illegal("\\/\\*")
-			.contains(Js.<Mode>concat(Js.<Mode>concat(Js.<Mode>concat(list(
-							hljs.SHEBANG(new Mode()
-									.set("binary", "ruby"))), IRB_DEFAULT), COMMENT_MODES), RUBY_DEFAULT_CONTAINS));
+			.contains(Js.<Mode>concat(Js.<Mode>concat(Js.<Mode>concat(list(hljs.SHEBANG(new Mode().set("binary", "ruby"))), IRB_DEFAULT), COMMENT_MODES), RUBY_DEFAULT_CONTAINS));
 	}
 }

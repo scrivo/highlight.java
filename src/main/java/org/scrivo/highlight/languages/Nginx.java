@@ -27,12 +27,9 @@ public final class Nginx implements LanguageDefinition {
 		Mode VAR = new Mode()
 			.className("variable")
 			.variants(
-				new Mode()
-					.begin("\\$\\d+"),
-				new Mode()
-					.begin("\\$\\{\\w+\\}"),
-				new Mode()
-					.begin(Regex.concat("[$@]", hljs.UNDERSCORE_IDENT_RE)));
+				new Mode().begin("\\$\\d+"),
+				new Mode().begin("\\$\\{\\w+\\}"),
+				new Mode().begin(Regex.concat("[$@]", hljs.UNDERSCORE_IDENT_RE)));
 		List<String> LITERALS = list(
 			"on",
 			"off",
@@ -102,11 +99,9 @@ public final class Nginx implements LanguageDefinition {
 							.end("\\s|\\{|;")
 							.returnEnd(true),
 						// *.example.com
-						new Mode()
-							.begin("\\*(\\.[a-z\\-]+)+"),
+						new Mode().begin("\\*(\\.[a-z\\-]+)+"),
 						// sub.example.*
-						new Mode()
-							.begin("([a-z\\-]+\\.)+\\*")),
+						new Mode().begin("([a-z\\-]+\\.)+\\*")),
 				// IP
 				new Mode()
 					.className("number")

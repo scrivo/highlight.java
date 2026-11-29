@@ -23,14 +23,12 @@ public final class Taggerscript implements LanguageDefinition {
 			.begin("\\$noop\\(")
 			.end("\\)")
 			.contains(
-				new Mode()
-					.begin("\\\\[()]"),
+				new Mode().begin("\\\\[()]"),
 				new Mode()
 					.begin("\\(")
 					.end("\\)")
 					.contains(
-						new Mode()
-							.begin("\\\\[()]"),
+						new Mode().begin("\\\\[()]"),
 						Mode.SELF))
 			.relevance(10);
 

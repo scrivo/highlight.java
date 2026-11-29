@@ -26,10 +26,8 @@ public final class Ini implements LanguageDefinition {
 			.className("number")
 			.relevance(0)
 			.variants(
-				new Mode()
-					.begin("([+-]+)?[\\d]+_[\\d_]+"),
-				new Mode()
-					.begin(hljs.NUMBER_RE));
+				new Mode().begin("([+-]+)?[\\d]+_[\\d_]+"),
+				new Mode().begin(hljs.NUMBER_RE));
 		Mode COMMENTS = hljs.COMMENT(null, null);
 		COMMENTS.variants = list(
 			new Mode()
@@ -41,10 +39,8 @@ public final class Ini implements LanguageDefinition {
 		Mode VARIABLES = new Mode()
 			.className("variable")
 			.variants(
-				new Mode()
-					.begin("\\$[\\w\\d\"][\\w\\d_]*"),
-				new Mode()
-					.begin("\\$\\{(.*?)\\}"));
+				new Mode().begin("\\$[\\w\\d\"][\\w\\d_]*"),
+				new Mode().begin("\\$\\{(.*?)\\}"));
 		Mode LITERALS = new Mode()
 			.className("literal")
 			.begin("\\bon|off|true|false|yes|no\\b");

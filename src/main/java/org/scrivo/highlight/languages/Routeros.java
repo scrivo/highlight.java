@@ -43,10 +43,8 @@ public final class Routeros implements LanguageDefinition {
 		Mode VAR = new Mode()
 			.className("variable")
 			.variants(
-				new Mode()
-					.begin("\\$[\\w\\d#@][\\w\\d_]*"),
-				new Mode()
-					.begin("\\$\\{(.*?)\\}"));
+				new Mode().begin("\\$[\\w\\d#@][\\w\\d_]*"),
+				new Mode().begin("\\$\\{(.*?)\\}"));
 
 		Mode QUOTE_STRING = new Mode()
 			.className("string")
@@ -152,8 +150,7 @@ public final class Routeros implements LanguageDefinition {
 				new Mode()
 					.className("built_in")
 					.variants(
-						new Mode()
-							.begin("(\\.\\./|/|\\s)((" + join(split(OBJECTS, " "), "|") + ");?\\s)+"),
+						new Mode().begin("(\\.\\./|/|\\s)((" + join(split(OBJECTS, " "), "|") + ");?\\s)+"),
 						new Mode()
 							.begin("\\.\\.")
 							.relevance(0)));

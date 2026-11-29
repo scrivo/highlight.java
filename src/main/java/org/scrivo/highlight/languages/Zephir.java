@@ -23,10 +23,8 @@ public final class Zephir implements LanguageDefinition {
 			.className("string")
 			.contains(hljs.BACKSLASH_ESCAPE)
 			.variants(
-				hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-						.set("illegal", null)),
-				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-						.set("illegal", null)));
+				hljs.inherit(hljs.APOS_STRING_MODE, new Mode().set("illegal", null)),
+				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)));
 		Mode TITLE_MODE = hljs.UNDERSCORE_TITLE_MODE;
 		Mode NUMBER = new Mode()
 			.variants(
@@ -102,8 +100,7 @@ public final class Zephir implements LanguageDefinition {
 					.excludeEnd(true)
 					.illegal("[:($\"]")
 					.contains(
-						new Mode()
-							.beginKeywords("extends implements"),
+						new Mode().beginKeywords("extends implements"),
 						TITLE_MODE),
 				new Mode()
 					.beginKeywords("namespace")

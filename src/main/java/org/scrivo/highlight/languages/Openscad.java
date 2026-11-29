@@ -31,8 +31,7 @@ public final class Openscad implements LanguageDefinition {
 			.className("number")
 			.begin("\\b\\d+(\\.\\d+)?(e-?\\d+)?") // adds 1e5, 1e-10
 			.relevance(0);
-		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.set("illegal", null));
+		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
 		Mode PREPRO = new Mode()
 			.className("meta")
 			.keywords(map("keyword", "include use"))

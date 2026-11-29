@@ -36,8 +36,8 @@ public final class Llvm implements LanguageDefinition {
 		Mode NUMBER = new Mode()
 			.className("number")
 			.variants(
-				new Mode().begin("0[xX][a-fA-F0-9]+"),
-				new Mode().begin("-?\\d+(?:[.]\\d+)?(?:[eE][-+]?\\d+(?:[.]\\d+)?)?"))
+				new Mode().begin("[su]?0[xX][KMLHR]?[a-fA-F0-9]+"),
+				new Mode().begin("[-+]?\\d+(?:[.]\\d+)?(?:[eE][-+]?\\d+(?:[.]\\d+)?)?"))
 			.relevance(0);
 		Mode LABEL = new Mode()
 			.className("symbol")
@@ -108,12 +108,14 @@ public final class Llvm implements LanguageDefinition {
 				// another language than an actual comment
 				hljs.COMMENT(";\\s*$", null, new Mode().relevance(0)),
 				hljs.COMMENT(";", "$"),
-				hljs.QUOTE_STRING_MODE,
 				new Mode()
 					.className("string")
-					.variants(
-						// Double-quoted string
-						new Mode().begin("\"").end("[^\\\\]\"")),
+					.begin("\"")
+					.end("\"")
+					.contains(
+						new Mode()
+							.className("char.escape")
+							.match("\\\\\\d\\d")),
 				FUNCTION,
 				PUNCTUATION,
 				OPERATOR,

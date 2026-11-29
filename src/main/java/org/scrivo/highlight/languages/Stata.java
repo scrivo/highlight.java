@@ -33,14 +33,13 @@ public final class Stata implements LanguageDefinition {
 					.begin("`[a-zA-Z0-9_]+'"),
 				new Mode()
 					.className("variable")
-					.begin("\\$\\{?[a-zA-Z0-9_]+\\}?"),
+					.begin("\\$\\{?[a-zA-Z0-9_]+\\}?")
+					.relevance(0),
 				new Mode()
 					.className("string")
 					.variants(
-						new Mode()
-							.begin("`\"[^\r\n]*?\"'"),
-						new Mode()
-							.begin("\"[^\r\n\"]*\"")),
+						new Mode().begin("`\"[^\r\n]*?\"'"),
+						new Mode().begin("\"[^\r\n\"]*\"")),
 				new Mode()
 					.className("built_in")
 					.variants(

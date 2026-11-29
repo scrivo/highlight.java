@@ -60,10 +60,8 @@ public final class Reasonml implements LanguageDefinition {
 			.className("number")
 			.relevance(0)
 			.variants(
-				new Mode()
-					.begin(RE_NUMBER),
-				new Mode()
-					.begin("\\(-" + RE_NUMBER + "\\)"));
+				new Mode().begin(RE_NUMBER),
+				new Mode().begin("\\(-" + RE_NUMBER + "\\)"));
 
 		Mode OPERATOR_MODE = new Mode()
 			.className("operator")
@@ -133,12 +131,9 @@ public final class Reasonml implements LanguageDefinition {
 						new Mode()
 							.className("params")
 							.variants(
-								new Mode()
-									.begin(RE_IDENT),
-								new Mode()
-									.begin(RE_PARAM),
-								new Mode()
-									.begin("\\(\\s*\\)"))),
+								new Mode().begin(RE_IDENT),
+								new Mode().begin(RE_PARAM),
+								new Mode().begin("\\(\\s*\\)"))),
 				new Mode()
 					.begin("\\s\\(\\.?[^;\\|]*\\)\\s*=>")
 					.end("\\s=>")
@@ -149,8 +144,7 @@ public final class Reasonml implements LanguageDefinition {
 							.className("params")
 							.relevance(0)
 							.variants(PARAMS_MODE)),
-				new Mode()
-					.begin("\\(\\.\\s" + RE_IDENT + "\\)\\s*=>"));
+				new Mode().begin("\\(\\.\\s" + RE_IDENT + "\\)\\s*=>"));
 		MODULE_ACCESS_CONTENTS.add(FUNCTION_BLOCK_MODE);
 
 		Mode CONSTRUCTOR_MODE = new Mode()
@@ -186,8 +180,7 @@ public final class Reasonml implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			.returnBegin(true)
 			.variants(
-				new Mode()
-					.begin("\\b(" + RE_MODULE_IDENT + "\\.)+" + RE_IDENT),
+				new Mode().begin("\\b(" + RE_MODULE_IDENT + "\\.)+" + RE_IDENT),
 				new Mode()
 					.begin("\\b(" + RE_MODULE_IDENT + "\\.)+\\(")
 					.end("\\)")
@@ -212,8 +205,7 @@ public final class Reasonml implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			.illegal("(:-|:=|\\$\\{|\\+=)")
 			.contains(
-				hljs.COMMENT("/\\*", "\\*/", new Mode()
-						.illegal("^(#,\\/\\/)")),
+				hljs.COMMENT("/\\*", "\\*/", new Mode().illegal("^(#,\\/\\/)")),
 				new Mode()
 					.className("character")
 					.begin("'(\\\\[^']+|[^'])'")

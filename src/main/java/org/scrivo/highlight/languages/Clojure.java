@@ -79,20 +79,20 @@ public final class Clojure implements LanguageDefinition {
 				new Mode().match("\\\\o[0-3]?[0-7]{1,2}"), // Unicode Octal 0 - 377
 				new Mode().match("\\\\u[0-9a-fA-F]{4}"), // Unicode Hex 0000 - FFFF
 				new Mode().match("\\\\(newline|space|tab|formfeed|backspace|return)"), // special characters
-				new Mode().match("\\\\\\S").relevance(0)); // any non-whitespace char
+				new Mode()
+					.match("\\\\\\S")
+					.relevance(0)); // any non-whitespace char
 		Mode REGEX = new Mode()
 			.scope("regex")
 			.begin("#\"")
 			.end("\"")
 			.contains(hljs.BACKSLASH_ESCAPE);
-		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.set("illegal", null));
+		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
 		Mode COMMA = new Mode()
 			.scope("punctuation")
 			.match(",")
 			.relevance(0);
-		Mode COMMENT = hljs.COMMENT(";", "$", new Mode()
-				.relevance(0));
+		Mode COMMENT = hljs.COMMENT(";", "$", new Mode().relevance(0));
 		Mode LITERAL = new Mode()
 			.className("literal")
 			.begin("\\b(true|false|nil)\\b");
@@ -152,7 +152,9 @@ public final class Clojure implements LanguageDefinition {
 
 		return new Mode()
 			.name("Clojure")
-			.aliases("clj", "edn")
+			.aliases(
+				"clj",
+				"edn")
 			.illegal("\\S")
 			.contains(
 				COMMA,

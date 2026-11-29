@@ -39,7 +39,9 @@ public final class Typescript implements LanguageDefinition {
 			"string",
 			"object",
 			"never",
-			"enum");
+			"symbol",
+			"bigint",
+			"unknown");
 		Mode NAMESPACE = new Mode()
 			.beginKeywords("namespace")
 			.end("\\{")
@@ -60,7 +62,6 @@ public final class Typescript implements LanguageDefinition {
 		List<String> TS_SPECIFIC_KEYWORDS = list(
 			"type",
 			"namespace",
-			"typedef",
 			"interface",
 			"public",
 			"private",
@@ -68,7 +69,9 @@ public final class Typescript implements LanguageDefinition {
 			"implements",
 			"declare",
 			"abstract",
-			"readonly");
+			"readonly",
+			"enum",
+			"override");
 		Map<String, Object> KEYWORDS = objectMap(
 			"$pattern", Ecmascript.IDENT_RE,
 			"keyword", Js.<String>concat(Ecmascript.KEYWORDS, TS_SPECIFIC_KEYWORDS),
@@ -100,7 +103,9 @@ public final class Typescript implements LanguageDefinition {
 
 		tsLanguage
 			.name("TypeScript")
-			.aliases("ts", "tsx");
+			.aliases(
+				"ts",
+				"tsx");
 
 		return tsLanguage;
 	}

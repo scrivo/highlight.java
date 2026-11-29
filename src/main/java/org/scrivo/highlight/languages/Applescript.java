@@ -25,8 +25,7 @@ public final class Applescript implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.set("illegal", null));
+		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
 		Mode PARAMS = new Mode()
 			.className("params")
 			.begin("\\(")
@@ -105,7 +104,7 @@ public final class Applescript implements LanguageDefinition {
 						+ "activate beep count delay launch log offset read round "
 						+ "run say summarize write "
 						+ "character characters contents day frontmost id item length "
-						+ "month name paragraph paragraphs rest reverse running time version "
+						+ "month name|0 paragraph paragraphs rest reverse running time version "
 						+ "weekday word words year"))
 			.contains(Js.<Mode>concat(Js.<Mode>list(), STRING, hljs.C_NUMBER_MODE, new Mode()
 					.className("built_in")

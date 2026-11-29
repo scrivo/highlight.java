@@ -58,8 +58,12 @@ public final class Matlab implements LanguageDefinition {
 						new Mode()
 							.className("params")
 							.variants(
-								new Mode().begin("\\(").end("\\)"),
-								new Mode().begin("\\[").end("\\]"))),
+								new Mode()
+									.begin("\\(")
+									.end("\\)"),
+								new Mode()
+									.begin("\\[")
+									.end("\\]"))),
 				new Mode()
 					.className("built_in")
 					.begin("true|false")

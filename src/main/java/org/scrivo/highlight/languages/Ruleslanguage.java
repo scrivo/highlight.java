@@ -77,7 +77,6 @@ public final class Ruleslanguage implements LanguageDefinition {
 							// looks like #-comment
 							.begin("#\\s+")
 							.relevance(0),
-						new Mode()
-							.begin("#[a-zA-Z .]+")));
+						new Mode().begin("#[a-zA-Z .]+")));
 	}
 }

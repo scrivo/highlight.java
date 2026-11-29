@@ -56,8 +56,7 @@ public final class Crmsh implements LanguageDefinition {
 					.starts(new Mode()
 						.className("title")
 						.end("\\s*[\\$\\w_][\\w_-]*")
-						.starts(new Mode()
-							.end("\\s*@?[\\w_][\\w_\\.:-]*"))),
+						.starts(new Mode().end("\\s*@?[\\w_][\\w_\\.:-]*"))),
 				new Mode()
 					.begin("\\b(" + join(split(COMMANDS, " "), "|") + ")\\s+")
 					.keywords(COMMANDS)

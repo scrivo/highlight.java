@@ -61,7 +61,9 @@ public final class Protobuf implements LanguageDefinition {
 			.keywords(objectMap(
 				"keyword", KEYWORDS,
 				"type", TYPES,
-				"literal", list("true", "false")))
+				"literal", list(
+					"true",
+					"false")))
 			.contains(
 				hljs.QUOTE_STRING_MODE,
 				hljs.NUMBER_MODE,

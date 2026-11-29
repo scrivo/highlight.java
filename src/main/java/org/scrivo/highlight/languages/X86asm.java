@@ -81,8 +81,7 @@ public final class X86asm implements LanguageDefinition {
 						+ "__Infinity__ __QNaN__ __SNaN__ Inf NaN QNaN SNaN float8 float16 float32 float64 float80m float80e "
 						+ "float128l float128h __FLOAT_DAZ__ __FLOAT_ROUND__ __FLOAT__"))
 			.contains(
-				hljs.COMMENT(";", "$", new Mode()
-						.relevance(0)),
+				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				new Mode()
 					.className("number")
 					.variants(
@@ -119,11 +118,9 @@ public final class X86asm implements LanguageDefinition {
 					.className("symbol")
 					.variants(
 						// Global label and local label
-						new Mode()
-							.begin("^\\s*[A-Za-z._?][A-Za-z0-9_$#@~.?]*(:|\\s+label)"),
+						new Mode().begin("^\\s*[A-Za-z._?][A-Za-z0-9_$#@~.?]*(:|\\s+label)"),
 						// Macro-local label
-						new Mode()
-							.begin("^\\s*%%[A-Za-z0-9_$#@~.?]*:"))
+						new Mode().begin("^\\s*%%[A-Za-z0-9_$#@~.?]*:"))
 					.relevance(0),
 				// Macro parameter
 				new Mode()

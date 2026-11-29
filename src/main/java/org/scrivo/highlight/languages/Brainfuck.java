@@ -19,13 +19,17 @@ public final class Brainfuck implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Mode LITERAL = new Mode()
 			.className("literal")
-			.begin("[+-]")
+			.begin("[+-]+")
 			.relevance(0);
 		return new Mode()
 			.name("Brainfuck")
 			.aliases("bf")
 			.contains(
-				hljs.COMMENT("[^\\[\\]\\.,\\+\\-<> \r\n]", "[\\[\\]\\.,\\+\\-<> \r\n]", new Mode()
+				hljs.COMMENT("[^\\[\\]\\.,\\+\\-<> \\r\\n]", "[\\[\\]\\.,\\+\\-<> \\r\\n]", new Mode()
+						.contains(
+							new Mode()
+								.match("[ ]+[^\\[\\]\\.,\\+\\-<> \\r\\n]")
+								.relevance(0))
 						.returnEnd(true)
 						.relevance(0)),
 				new Mode()
@@ -38,7 +42,9 @@ public final class Brainfuck implements LanguageDefinition {
 					.relevance(0),
 				new Mode()
 					// this mode works as the only relevance counter
-					.begin("(?:\\+\\+|--)")
+					// it looks ahead to find the start of a run of literals
+					// so only the runs are counted as relevant
+					.begin("(?=\\+\\+|--)")
 					.contains(LITERAL),
 				LITERAL);
 	}

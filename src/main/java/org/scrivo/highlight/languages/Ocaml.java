@@ -46,8 +46,7 @@ public final class Ocaml implements LanguageDefinition {
 					.className("literal")
 					.begin("\\[(\\|\\|)?\\]|\\(\\)")
 					.relevance(0),
-				hljs.COMMENT("\\(\\*", "\\*\\)", new Mode()
-						.contains(Mode.SELF)),
+				hljs.COMMENT("\\(\\*", "\\*\\)", new Mode().contains(Mode.SELF)),
 				new Mode()
 					/* type variable*/
 					.className("symbol")
@@ -66,7 +65,9 @@ public final class Ocaml implements LanguageDefinition {
 					/* don't color identifiers, but safely catch all identifiers with '*/
 					.begin("[a-z_]\\w*'[\\w']*")
 					.relevance(0),
-				hljs.inherit(hljs.APOS_STRING_MODE, new Mode().className("string").relevance(0)),
+				hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
+						.className("string")
+						.relevance(0)),
 				hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)),
 				new Mode()
 					.className("number")

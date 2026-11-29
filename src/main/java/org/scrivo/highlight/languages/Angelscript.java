@@ -24,7 +24,7 @@ public final class Angelscript implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Mode builtInTypeMode = new Mode()
 			.className("built_in")
-			.begin("\\b(void|bool|int|int8|int16|int32|int64|uint|uint8|uint16|uint32|uint64|string|ref|array|double|float|auto|dictionary)");
+			.begin("\\b(void|bool|int8|int16|int32|int64|int|uint8|uint16|uint32|uint64|uint|string|ref|array|double|float|auto|dictionary)");
 
 		Mode objectHandleMode = new Mode()
 			.className("symbol")

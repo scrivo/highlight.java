@@ -25,8 +25,7 @@ public final class Elm implements LanguageDefinition {
 		Mode COMMENT = new Mode()
 			.variants(
 				hljs.COMMENT("--", "$"),
-				hljs.COMMENT("\\{-", "-\\}", new Mode()
-						.contains(Mode.SELF)));
+				hljs.COMMENT("\\{-", "-\\}", new Mode().contains(Mode.SELF)));
 
 		Mode CONSTRUCTOR = new Mode()
 			.className("type")
@@ -123,8 +122,7 @@ public final class Elm implements LanguageDefinition {
 				hljs.QUOTE_STRING_MODE,
 				hljs.C_NUMBER_MODE,
 				CONSTRUCTOR,
-				hljs.inherit(hljs.TITLE_MODE, new Mode()
-						.begin("^[_a-z][\\w']*")),
+				hljs.inherit(hljs.TITLE_MODE, new Mode().begin("^[_a-z][\\w']*")),
 				COMMENT,
 				new Mode()
 					// No markup, relevance booster

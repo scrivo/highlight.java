@@ -82,11 +82,9 @@ public final class Handlebars implements LanguageDefinition {
 		// identifier followed by a equal-sign (without the equal sign)
 		String HASH_PARAM_REGEX = Regex.concat("(", BRACKET_QUOTED_ID_REGEX, "|", PLAIN_ID_REGEX, ")(?==)");
 
-		Mode HELPER_NAME_OR_PATH_EXPRESSION = new Mode()
-			.begin(IDENTIFIER_REGEX);
+		Mode HELPER_NAME_OR_PATH_EXPRESSION = new Mode().begin(IDENTIFIER_REGEX);
 
-		Mode HELPER_PARAMETER = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode()
-				.keywords(LITERALS));
+		Mode HELPER_PARAMETER = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode().keywords(LITERALS));
 
 		Mode SUB_EXPRESSION = new Mode()
 			.begin("\\(")
@@ -136,16 +134,14 @@ public final class Handlebars implements LanguageDefinition {
 		Mode SUB_EXPRESSION_CONTENTS = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode()
 				.className("name")
 				.keywords(BUILT_INS)
-				.starts(hljs.inherit(HELPER_PARAMETERS, new Mode()
-						.end("\\)"))));
+				.starts(hljs.inherit(HELPER_PARAMETERS, new Mode().end("\\)"))));
 
 		SUB_EXPRESSION.contains = list(SUB_EXPRESSION_CONTENTS);
 
 		Mode OPENING_BLOCK_MUSTACHE_CONTENTS = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode()
 				.keywords(BUILT_INS)
 				.className("name")
-				.starts(hljs.inherit(HELPER_PARAMETERS, new Mode()
-						.end("\\}\\}"))));
+				.starts(hljs.inherit(HELPER_PARAMETERS, new Mode().end("\\}\\}"))));
 
 		Mode CLOSING_BLOCK_MUSTACHE_CONTENTS = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode()
 				.keywords(BUILT_INS)
@@ -154,8 +150,7 @@ public final class Handlebars implements LanguageDefinition {
 		Mode BASIC_MUSTACHE_CONTENTS = hljs.inherit(HELPER_NAME_OR_PATH_EXPRESSION, new Mode()
 				.className("name")
 				.keywords(BUILT_INS)
-				.starts(hljs.inherit(HELPER_PARAMETERS, new Mode()
-						.end("\\}\\}"))));
+				.starts(hljs.inherit(HELPER_PARAMETERS, new Mode().end("\\}\\}"))));
 
 		Mode ESCAPE_MUSTACHE_WITH_PRECEEDING_BACKSLASH = new Mode()
 			.begin("\\\\\\{\\{")

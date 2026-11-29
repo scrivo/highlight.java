@@ -28,9 +28,7 @@ public final class Dart implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Mode SUBST = new Mode()
 			.className("subst")
-			.variants(
-				new Mode()
-					.begin("\\$[A-Za-z0-9_]+"));
+			.variants(new Mode().begin("\\$[A-Za-z0-9_]+"));
 
 		Mode BRACED_SUBST = new Mode()
 			.className("subst")
@@ -225,8 +223,7 @@ public final class Dart implements LanguageDefinition {
 					.end("\\{")
 					.excludeEnd(true)
 					.contains(
-						new Mode()
-							.beginKeywords("extends implements"),
+						new Mode().beginKeywords("extends implements"),
 						hljs.UNDERSCORE_TITLE_MODE),
 				hljs.C_NUMBER_MODE,
 				new Mode()

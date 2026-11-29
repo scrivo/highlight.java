@@ -38,8 +38,7 @@ public final class Yaml implements LanguageDefinition {
 		Mode KEY = new Mode()
 			.className("attr")
 			.variants(
-				new Mode()
-					.begin("\\w[\\w :\\/.-]*:(?=[ \t]|$)"),
+				new Mode().begin("\\w[\\w :\\/.-]*:(?=[ \t]|$)"),
 				new Mode()
 					// double quoted keys
 					.begin("\"\\w[\\w :\\/.-]*\":(?=[ \t]|$)"),
@@ -68,8 +67,7 @@ public final class Yaml implements LanguageDefinition {
 				new Mode()
 					.begin("\"")
 					.end("\""),
-				new Mode()
-					.begin("\\S+"))
+				new Mode().begin("\\S+"))
 			.contains(
 				hljs.BACKSLASH_ESCAPE,
 				TEMPLATE_VARIABLES);
@@ -84,8 +82,7 @@ public final class Yaml implements LanguageDefinition {
 					new Mode()
 						.begin("\"")
 						.end("\""),
-					new Mode()
-						.begin("[^\\s,{}[\\]]+")));
+					new Mode().begin("[^\\s,{}[\\]]+")));
 
 		String DATE_RE = "[0-9]{4}(-[0-9][0-9]){0,2}";
 		String TIME_RE = "([Tt \\t][0-9][0-9]?(:[0-9][0-9]){2})?";

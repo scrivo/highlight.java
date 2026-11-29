@@ -109,8 +109,7 @@ public final class Mathematica implements LanguageDefinition {
 				"builtin-symbol", "built_in",
 				"message-name", "string"))
 			.contains(
-				hljs.COMMENT("\\(\\*", "\\*\\)", new Mode()
-						.contains(Mode.SELF)),
+				hljs.COMMENT("\\(\\*", "\\*\\)", new Mode().contains(Mode.SELF)),
 				PATTERNS,
 				SLOTS,
 				MESSAGES,

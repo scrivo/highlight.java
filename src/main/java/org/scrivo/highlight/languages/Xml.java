@@ -37,10 +37,8 @@ public final class Xml implements LanguageDefinition {
 		Mode XML_META_PAR_KEYWORDS = hljs.inherit(XML_META_KEYWORDS, new Mode()
 				.begin("\\(")
 				.end("\\)"));
-		Mode APOS_META_STRING_MODE = hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-				.className("string"));
-		Mode QUOTE_META_STRING_MODE = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode()
-				.className("string"));
+		Mode APOS_META_STRING_MODE = hljs.inherit(hljs.APOS_STRING_MODE, new Mode().className("string"));
+		Mode QUOTE_META_STRING_MODE = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().className("string"));
 		Mode TAG_INTERNALS = new Mode()
 			.endsWithParent(true)
 			.illegal("<")
@@ -66,8 +64,7 @@ public final class Xml implements LanguageDefinition {
 									.begin("'")
 									.end("'")
 									.contains(XML_ENTITIES),
-								new Mode()
-									.begin("[^\\s\"'=<>`]+"))));
+								new Mode().begin("[^\\s\"'=<>`]+"))));
 		return new Mode()
 			.name("HTML, XML")
 			.aliases(
@@ -106,18 +103,23 @@ public final class Xml implements LanguageDefinition {
 										XML_META_PAR_KEYWORDS,
 										QUOTE_META_STRING_MODE,
 										APOS_META_STRING_MODE))),
-				hljs.COMMENT("<!--", "-->", new Mode()
-						.relevance(10)),
+				hljs.COMMENT("<!--", "-->", new Mode().relevance(10)),
 				new Mode()
 					.begin("<!\\[CDATA\\[")
 					.end("\\]\\]>")
 					.relevance(10),
 				XML_ENTITIES,
+				// xml processing instructions
 				new Mode()
 					.className("meta")
-					.begin("<\\?xml")
 					.end("\\?>")
-					.relevance(10),
+					.variants(
+						new Mode()
+							.begin("<\\?xml")
+							.relevance(10)
+							.contains(QUOTE_META_STRING_MODE),
+						new Mode()
+							.begin("<\\?[a-z][a-z0-9]+")),
 				new Mode()
 					.className("tag")
 					/*

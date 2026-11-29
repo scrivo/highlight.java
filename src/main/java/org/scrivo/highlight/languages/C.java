@@ -27,10 +27,7 @@ public final class C implements LanguageDefinition {
 		// added for historic reasons because `hljs.C_LINE_COMMENT_MODE` does
 		// not include such support nor can we be sure all the grammars depending
 		// on it would desire this behavior
-		Mode C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", new Mode()
-				.contains(
-					new Mode()
-						.begin("\\\\\\n")));
+		Mode C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", new Mode().contains(new Mode().begin("\\\\\\n")));
 		String DECLTYPE_AUTO_RE = "decltype\\(auto\\)";
 		String NAMESPACE_RE = "[a-zA-Z_]\\w*::";
 		String TEMPLATE_ARGUMENT_RE = "<[^<>]+>";
@@ -68,8 +65,7 @@ public final class C implements LanguageDefinition {
 		Mode NUMBERS = new Mode()
 			.className("number")
 			.variants(
-				new Mode()
-					.begin("\\b(0b[01']+)"),
+				new Mode().begin("\\b(0b[01']+)"),
 				new Mode()
 					.begin("(-?)\\b([\\d']+(\\.[\\d']*)?|\\.[\\d']+)((ll|LL|l|L)(u|U)?|(u|U)(ll|LL|l|L)?|f|F|b|B)"),
 				new Mode()
@@ -87,8 +83,7 @@ public final class C implements LanguageDefinition {
 				new Mode()
 					.begin("\\\\\\n")
 					.relevance(0),
-				hljs.inherit(STRINGS, new Mode()
-						.className("string")),
+				hljs.inherit(STRINGS, new Mode().className("string")),
 				new Mode()
 					.className("string")
 					.begin("<.*?>"),
@@ -286,8 +281,7 @@ public final class C implements LanguageDefinition {
 						.beginKeywords("enum class struct union")
 						.end("[{;:<>=]")
 						.contains(
-							new Mode()
-								.beginKeywords("final class struct"),
+							new Mode().beginKeywords("final class struct"),
 							hljs.TITLE_MODE))))
 			.set("exports", objectMap(
 				"preprocessor", PREPROCESSOR,

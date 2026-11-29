@@ -305,86 +305,47 @@ public final class Pgsql implements LanguageDefinition {
 				new Mode()
 					.className("keyword")
 					.variants(
-						new Mode()
-							.begin("\\bTEXT\\s*SEARCH\\b"),
-						new Mode()
-							.begin("\\b(PRIMARY|FOREIGN|FOR(\\s+NO)?)\\s+KEY\\b"),
-						new Mode()
-							.begin("\\bPARALLEL\\s+(UNSAFE|RESTRICTED|SAFE)\\b"),
-						new Mode()
-							.begin("\\bSTORAGE\\s+(PLAIN|EXTERNAL|EXTENDED|MAIN)\\b"),
-						new Mode()
-							.begin("\\bMATCH\\s+(FULL|PARTIAL|SIMPLE)\\b"),
-						new Mode()
-							.begin("\\bNULLS\\s+(FIRST|LAST)\\b"),
-						new Mode()
-							.begin("\\bEVENT\\s+TRIGGER\\b"),
-						new Mode()
-							.begin("\\b(MAPPING|OR)\\s+REPLACE\\b"),
-						new Mode()
-							.begin("\\b(FROM|TO)\\s+(PROGRAM|STDIN|STDOUT)\\b"),
-						new Mode()
-							.begin("\\b(SHARE|EXCLUSIVE)\\s+MODE\\b"),
-						new Mode()
-							.begin("\\b(LEFT|RIGHT)\\s+(OUTER\\s+)?JOIN\\b"),
+						new Mode().begin("\\bTEXT\\s*SEARCH\\b"),
+						new Mode().begin("\\b(PRIMARY|FOREIGN|FOR(\\s+NO)?)\\s+KEY\\b"),
+						new Mode().begin("\\bPARALLEL\\s+(UNSAFE|RESTRICTED|SAFE)\\b"),
+						new Mode().begin("\\bSTORAGE\\s+(PLAIN|EXTERNAL|EXTENDED|MAIN)\\b"),
+						new Mode().begin("\\bMATCH\\s+(FULL|PARTIAL|SIMPLE)\\b"),
+						new Mode().begin("\\bNULLS\\s+(FIRST|LAST)\\b"),
+						new Mode().begin("\\bEVENT\\s+TRIGGER\\b"),
+						new Mode().begin("\\b(MAPPING|OR)\\s+REPLACE\\b"),
+						new Mode().begin("\\b(FROM|TO)\\s+(PROGRAM|STDIN|STDOUT)\\b"),
+						new Mode().begin("\\b(SHARE|EXCLUSIVE)\\s+MODE\\b"),
+						new Mode().begin("\\b(LEFT|RIGHT)\\s+(OUTER\\s+)?JOIN\\b"),
 						new Mode()
 							.begin("\\b(FETCH|MOVE)\\s+(NEXT|PRIOR|FIRST|LAST|ABSOLUTE|RELATIVE|FORWARD|BACKWARD)\\b"),
-						new Mode()
-							.begin("\\bPRESERVE\\s+ROWS\\b"),
-						new Mode()
-							.begin("\\bDISCARD\\s+PLANS\\b"),
-						new Mode()
-							.begin("\\bREFERENCING\\s+(OLD|NEW)\\b"),
-						new Mode()
-							.begin("\\bSKIP\\s+LOCKED\\b"),
-						new Mode()
-							.begin("\\bGROUPING\\s+SETS\\b"),
-						new Mode()
-							.begin("\\b(BINARY|INSENSITIVE|SCROLL|NO\\s+SCROLL)\\s+(CURSOR|FOR)\\b"),
-						new Mode()
-							.begin("\\b(WITH|WITHOUT)\\s+HOLD\\b"),
-						new Mode()
-							.begin("\\bWITH\\s+(CASCADED|LOCAL)\\s+CHECK\\s+OPTION\\b"),
-						new Mode()
-							.begin("\\bEXCLUDE\\s+(TIES|NO\\s+OTHERS)\\b"),
-						new Mode()
-							.begin("\\bFORMAT\\s+(TEXT|XML|JSON|YAML)\\b"),
-						new Mode()
-							.begin("\\bSET\\s+((SESSION|LOCAL)\\s+)?NAMES\\b"),
-						new Mode()
-							.begin("\\bIS\\s+(NOT\\s+)?UNKNOWN\\b"),
-						new Mode()
-							.begin("\\bSECURITY\\s+LABEL\\b"),
-						new Mode()
-							.begin("\\bSTANDALONE\\s+(YES|NO|NO\\s+VALUE)\\b"),
-						new Mode()
-							.begin("\\bWITH\\s+(NO\\s+)?DATA\\b"),
-						new Mode()
-							.begin("\\b(FOREIGN|SET)\\s+DATA\\b"),
-						new Mode()
-							.begin("\\bSET\\s+(CATALOG|CONSTRAINTS)\\b"),
-						new Mode()
-							.begin("\\b(WITH|FOR)\\s+ORDINALITY\\b"),
-						new Mode()
-							.begin("\\bIS\\s+(NOT\\s+)?DOCUMENT\\b"),
-						new Mode()
-							.begin("\\bXML\\s+OPTION\\s+(DOCUMENT|CONTENT)\\b"),
-						new Mode()
-							.begin("\\b(STRIP|PRESERVE)\\s+WHITESPACE\\b"),
-						new Mode()
-							.begin("\\bNO\\s+(ACTION|MAXVALUE|MINVALUE)\\b"),
-						new Mode()
-							.begin("\\bPARTITION\\s+BY\\s+(RANGE|LIST|HASH)\\b"),
-						new Mode()
-							.begin("\\bAT\\s+TIME\\s+ZONE\\b"),
-						new Mode()
-							.begin("\\bGRANTED\\s+BY\\b"),
-						new Mode()
-							.begin("\\bRETURN\\s+(QUERY|NEXT)\\b"),
-						new Mode()
-							.begin("\\b(ATTACH|DETACH)\\s+PARTITION\\b"),
-						new Mode()
-							.begin("\\bFORCE\\s+ROW\\s+LEVEL\\s+SECURITY\\b"),
+						new Mode().begin("\\bPRESERVE\\s+ROWS\\b"),
+						new Mode().begin("\\bDISCARD\\s+PLANS\\b"),
+						new Mode().begin("\\bREFERENCING\\s+(OLD|NEW)\\b"),
+						new Mode().begin("\\bSKIP\\s+LOCKED\\b"),
+						new Mode().begin("\\bGROUPING\\s+SETS\\b"),
+						new Mode().begin("\\b(BINARY|INSENSITIVE|SCROLL|NO\\s+SCROLL)\\s+(CURSOR|FOR)\\b"),
+						new Mode().begin("\\b(WITH|WITHOUT)\\s+HOLD\\b"),
+						new Mode().begin("\\bWITH\\s+(CASCADED|LOCAL)\\s+CHECK\\s+OPTION\\b"),
+						new Mode().begin("\\bEXCLUDE\\s+(TIES|NO\\s+OTHERS)\\b"),
+						new Mode().begin("\\bFORMAT\\s+(TEXT|XML|JSON|YAML)\\b"),
+						new Mode().begin("\\bSET\\s+((SESSION|LOCAL)\\s+)?NAMES\\b"),
+						new Mode().begin("\\bIS\\s+(NOT\\s+)?UNKNOWN\\b"),
+						new Mode().begin("\\bSECURITY\\s+LABEL\\b"),
+						new Mode().begin("\\bSTANDALONE\\s+(YES|NO|NO\\s+VALUE)\\b"),
+						new Mode().begin("\\bWITH\\s+(NO\\s+)?DATA\\b"),
+						new Mode().begin("\\b(FOREIGN|SET)\\s+DATA\\b"),
+						new Mode().begin("\\bSET\\s+(CATALOG|CONSTRAINTS)\\b"),
+						new Mode().begin("\\b(WITH|FOR)\\s+ORDINALITY\\b"),
+						new Mode().begin("\\bIS\\s+(NOT\\s+)?DOCUMENT\\b"),
+						new Mode().begin("\\bXML\\s+OPTION\\s+(DOCUMENT|CONTENT)\\b"),
+						new Mode().begin("\\b(STRIP|PRESERVE)\\s+WHITESPACE\\b"),
+						new Mode().begin("\\bNO\\s+(ACTION|MAXVALUE|MINVALUE)\\b"),
+						new Mode().begin("\\bPARTITION\\s+BY\\s+(RANGE|LIST|HASH)\\b"),
+						new Mode().begin("\\bAT\\s+TIME\\s+ZONE\\b"),
+						new Mode().begin("\\bGRANTED\\s+BY\\b"),
+						new Mode().begin("\\bRETURN\\s+(QUERY|NEXT)\\b"),
+						new Mode().begin("\\b(ATTACH|DETACH)\\s+PARTITION\\b"),
+						new Mode().begin("\\bFORCE\\s+ROW\\s+LEVEL\\s+SECURITY\\b"),
 						new Mode()
 							.begin("\\b(INCLUDING|EXCLUDING)\\s+(COMMENTS|CONSTRAINTS|DEFAULTS|IDENTITY|INDEXES|STATISTICS|STORAGE|ALL)\\b"),
 						new Mode()
@@ -398,8 +359,7 @@ public final class Pgsql implements LanguageDefinition {
 					.begin("\\bINCLUDE\\s*\\(")
 					.keywords("INCLUDE"),
 				// not highlight RANGE if not in frame_clause (not 100% correct, but seems satisfactory)
-				new Mode()
-					.begin("\\bRANGE(?!\\s*(BETWEEN|UNBOUNDED|CURRENT|[-0-9]+))"),
+				new Mode().begin("\\bRANGE(?!\\s*(BETWEEN|UNBOUNDED|CURRENT|[-0-9]+))"),
 				// disable highlighting in commands CREATE AGGREGATE/COLLATION/DATABASE/OPERTOR/TEXT SEARCH .../TYPE
 				// and in PL/pgSQL RAISE ... USING
 				new Mode()
@@ -473,16 +433,12 @@ public final class Pgsql implements LanguageDefinition {
 					.className("string")
 					.begin("'")
 					.end("'")
-					.contains(
-						new Mode()
-							.begin("''")),
+					.contains(new Mode().begin("''")),
 				new Mode()
 					.className("string")
 					.begin("(e|E|u&|U&)'")
 					.end("'")
-					.contains(
-						new Mode()
-							.begin("\\\\."))
+					.contains(new Mode().begin("\\\\."))
 					.relevance(10),
 				hljs.END_SAME_AS_BEGIN(new Mode()
 						.begin(DOLLAR_STRING)
@@ -510,9 +466,7 @@ public final class Pgsql implements LanguageDefinition {
 				new Mode()
 					.begin("\"")
 					.end("\"")
-					.contains(
-						new Mode()
-							.begin("\"\"")),
+					.contains(new Mode().begin("\"\"")),
 				// numbers
 				hljs.C_NUMBER_MODE,
 				// comments

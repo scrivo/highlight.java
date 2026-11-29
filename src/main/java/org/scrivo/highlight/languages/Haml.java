@@ -86,8 +86,7 @@ public final class Haml implements LanguageDefinition {
 										new Mode()
 											.begin("\\w+")
 											.relevance(0)))),
-				new Mode()
-					.begin("^\\s*[=~]\\s*"),
+				new Mode().begin("^\\s*[=~]\\s*"),
 				new Mode()
 					.begin("#\\{")
 					.end("\\}")

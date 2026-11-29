@@ -12,6 +12,7 @@ import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Java
@@ -158,7 +159,7 @@ public final class Java implements LanguageDefinition {
 					.scope("keyword"),
 				new Mode()
 					.begin(list(
-						JAVA_IDENT_RE,
+						Regex.concat("(?!else)", JAVA_IDENT_RE),
 						"\\s+",
 						JAVA_IDENT_RE,
 						"\\s+",

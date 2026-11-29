@@ -94,8 +94,7 @@ public final class Vbnet implements LanguageDefinition {
 
 		Mode COMMENT = hljs.COMMENT(null, "$", new Mode()
 				.variants(
-					new Mode()
-						.begin("'"),
+					new Mode().begin("'"),
 					new Mode()
 						// TODO: Use multi-class for leading spaces
 						.begin("([\\t ]|^)REM(?=\\s)")));

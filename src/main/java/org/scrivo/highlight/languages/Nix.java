@@ -64,7 +64,8 @@ public final class Nix implements LanguageDefinition {
 			.contains(
 				new Mode()
 					.className("attr")
-					.begin("\\S+"));
+					.begin("\\S+")
+					.relevance(0.2));
 		Mode STRING = new Mode()
 			.className("string")
 			.contains(ANTIQUOTE)

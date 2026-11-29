@@ -37,10 +37,8 @@ public final class Irpf90 implements LanguageDefinition {
 			.variants(
 				new Mode()
 					.begin(Regex.concat("\\b\\d+", "\\.(\\d*)", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)),
-				new Mode()
-					.begin(Regex.concat("\\b\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)),
-				new Mode()
-					.begin(Regex.concat("\\.\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)))
+				new Mode().begin(Regex.concat("\\b\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)),
+				new Mode().begin(Regex.concat("\\.\\d+", OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX)))
 			.relevance(0);
 
 		Map<String, String> F_KEYWORDS = map(
@@ -107,10 +105,8 @@ public final class Irpf90 implements LanguageDefinition {
 					.contains(
 						hljs.UNDERSCORE_TITLE_MODE,
 						PARAMS),
-				hljs.COMMENT("!", "$", new Mode()
-						.relevance(0)),
-				hljs.COMMENT("begin_doc", "end_doc", new Mode()
-						.relevance(10)),
+				hljs.COMMENT("!", "$", new Mode().relevance(0)),
+				hljs.COMMENT("begin_doc", "end_doc", new Mode().relevance(10)),
 				NUMBER);
 	}
 }

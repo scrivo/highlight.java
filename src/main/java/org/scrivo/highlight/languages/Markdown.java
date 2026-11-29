@@ -37,10 +37,8 @@ public final class Markdown implements LanguageDefinition {
 			.className("code")
 			.variants(
 				// TODO: fix to allow these to work with sublanguage also
-				new Mode()
-					.begin("(`{3,})[^`](.|\\n)*?\\1`*[ ]*"),
-				new Mode()
-					.begin("(~{3,})[^~](.|\\n)*?\\1~*[ ]*"),
+				new Mode().begin("(`{3,})[^`](.|\\n)*?\\1`*[ ]*"),
+				new Mode().begin("(~{3,})[^~](.|\\n)*?\\1~*[ ]*"),
 				// needed to allow markdown as a sublanguage to work
 				new Mode()
 					.begin("```")
@@ -48,8 +46,7 @@ public final class Markdown implements LanguageDefinition {
 				new Mode()
 					.begin("~~~")
 					.end("~~~+[ ]*$"),
-				new Mode()
-					.begin("`.+?`"),
+				new Mode().begin("`.+?`"),
 				new Mode()
 					.begin("(?=^( {4}|\\t))")
 					// use contains to gobble up multiple lines to allow the block to be whatever size
@@ -149,15 +146,26 @@ public final class Markdown implements LanguageDefinition {
 					.begin("_(?!_)")
 					.end("_")
 					.relevance(0));
-		BOLD.contains.add(ITALIC);
-		ITALIC.contains.add(BOLD);
+
+		// 3 level deep nesting is not allowed because it would create confusion
+		// in cases like `***testing***` because where we don't know if the last
+		// `***` is starting a new bold/italic or finishing the last one
+		Mode BOLD_WITHOUT_ITALIC = hljs.inherit(BOLD, new Mode().contains(new Mode[0]));
+		Mode ITALIC_WITHOUT_BOLD = hljs.inherit(ITALIC, new Mode().contains(new Mode[0]));
+		BOLD.contains.add(ITALIC_WITHOUT_BOLD);
+		ITALIC.contains.add(BOLD_WITHOUT_ITALIC);
 
 		List<Mode> CONTAINABLE = list(
 			INLINE_HTML,
 			LINK);
 
-		BOLD.contains = Js.<Mode>concat(BOLD.contains, CONTAINABLE);
-		ITALIC.contains = Js.<Mode>concat(ITALIC.contains, CONTAINABLE);
+		for (Mode m : list(
+			BOLD,
+			ITALIC,
+			BOLD_WITHOUT_ITALIC,
+			ITALIC_WITHOUT_BOLD)) {
+			m.contains = Js.<Mode>concat(m.contains, CONTAINABLE);
+		}
 
 		CONTAINABLE = Js.<Mode>concat(CONTAINABLE, BOLD, ITALIC);
 
@@ -171,8 +179,7 @@ public final class Markdown implements LanguageDefinition {
 				new Mode()
 					.begin("(?=^.+?\\n[=-]{2,}$)")
 					.contains(
-						new Mode()
-							.begin("^[=-]*$"),
+						new Mode().begin("^[=-]*$"),
 						new Mode()
 							.begin("^")
 							.end("\\n")

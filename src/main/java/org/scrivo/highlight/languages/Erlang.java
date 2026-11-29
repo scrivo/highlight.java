@@ -36,8 +36,7 @@ public final class Erlang implements LanguageDefinition {
 			.className("number")
 			.begin("\\b(\\d+(_\\d+)*#[a-fA-F0-9]+(_[a-fA-F0-9]+)*|\\d+(_\\d+)*(\\.\\d+(_\\d+)*)?([eE][-+]?\\d+)?)")
 			.relevance(0);
-		Mode NAMED_FUN = new Mode()
-			.begin("fun\\s+" + BASIC_ATOM_RE + "/\\d+");
+		Mode NAMED_FUN = new Mode().begin("fun\\s+" + BASIC_ATOM_RE + "/\\d+");
 		Mode FUNCTION_CALL = new Mode()
 			.begin(FUNCTION_NAME_RE + "\\(")
 			.end("\\)")
@@ -86,8 +85,7 @@ public final class Erlang implements LanguageDefinition {
 		BLOCK_STATEMENTS.contains = list(
 			COMMENT,
 			NAMED_FUN,
-			hljs.inherit(hljs.APOS_STRING_MODE, new Mode()
-					.className("")),
+			hljs.inherit(hljs.APOS_STRING_MODE, new Mode().className("")),
 			BLOCK_STATEMENTS,
 			FUNCTION_CALL,
 			hljs.QUOTE_STRING_MODE,
@@ -154,8 +152,7 @@ public final class Erlang implements LanguageDefinition {
 					.illegal("\\(|#|//|/\\*|\\\\|:|;")
 					.contains(
 						PARAMS,
-						hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.begin(BASIC_ATOM_RE)))
+						hljs.inherit(hljs.TITLE_MODE, new Mode().begin(BASIC_ATOM_RE)))
 					.starts(new Mode()
 						.end(";|\\.")
 						.keywords(ERLANG_RESERVED)
@@ -177,7 +174,6 @@ public final class Erlang implements LanguageDefinition {
 				VAR1,
 				VAR2,
 				TUPLE,
-				new Mode()
-					.begin("\\.$")); // relevance booster
+				new Mode().begin("\\.$")); // relevance booster
 	}
 }

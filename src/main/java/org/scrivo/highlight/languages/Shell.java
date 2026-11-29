@@ -21,10 +21,12 @@ public final class Shell implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		return new Mode()
 			.name("Shell Session")
-			.aliases("console", "shellsession")
+			.aliases(
+				"console",
+				"shellsession")
 			.contains(
 				new Mode()
-					.className("meta")
+					.className("meta.prompt")
 					// We cannot add \s (spaces) in the regular expression otherwise it will be too broad and produce unexpected result.
 					// For instance, in the following example, it would match "echo /path/to/home >" as a prompt:
 					// echo /path/to/home > t.exe

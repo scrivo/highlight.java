@@ -151,10 +151,8 @@ public final class Delphi implements LanguageDefinition {
 			"varargs");
 		List<Mode> COMMENT_MODES = list(
 			hljs.C_LINE_COMMENT_MODE,
-			hljs.COMMENT("\\{", "\\}", new Mode()
-					.relevance(0)),
-			hljs.COMMENT("\\(\\*", "\\*\\)", new Mode()
-					.relevance(10)));
+			hljs.COMMENT("\\{", "\\}", new Mode().relevance(0)),
+			hljs.COMMENT("\\(\\*", "\\*\\)", new Mode().relevance(10)));
 		Mode DIRECTIVE = new Mode()
 			.className("meta")
 			.variants(
@@ -168,9 +166,7 @@ public final class Delphi implements LanguageDefinition {
 			.className("string")
 			.begin("'")
 			.end("'")
-			.contains(
-				new Mode()
-					.begin("''"));
+			.contains(new Mode().begin("''"));
 		Mode NUMBER = new Mode()
 			.className("number")
 			.relevance(0)

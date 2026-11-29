@@ -62,8 +62,7 @@ public final class Lua implements LanguageDefinition {
 						.beginKeywords("function")
 						.end("\\)")
 						.contains(Js.<Mode>concat(list(
-								hljs.inherit(hljs.TITLE_MODE, new Mode()
-										.begin("([_a-zA-Z]\\w*\\.)*([_a-zA-Z]\\w*:)?[_a-zA-Z]\\w*")),
+								hljs.inherit(hljs.TITLE_MODE, new Mode().begin("([_a-zA-Z]\\w*\\.)*([_a-zA-Z]\\w*:)?[_a-zA-Z]\\w*")),
 								new Mode()
 									.className("params")
 									.begin("\\(")

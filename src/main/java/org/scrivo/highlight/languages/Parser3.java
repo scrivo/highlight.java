@@ -19,8 +19,7 @@ public final class Parser3 implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		Mode CURLY_SUBCOMMENT = hljs.COMMENT("\\{", "\\}", new Mode()
-				.contains(Mode.SELF));
+		Mode CURLY_SUBCOMMENT = hljs.COMMENT("\\{", "\\}", new Mode().contains(Mode.SELF));
 		return new Mode()
 			.name("Parser3")
 			.subLanguage("xml")

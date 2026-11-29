@@ -22,8 +22,7 @@ public final class Haskell implements LanguageDefinition {
 		Mode COMMENT = new Mode()
 			.variants(
 				hljs.COMMENT("--", "$"),
-				hljs.COMMENT("\\{-", "-\\}", new Mode()
-						.contains(Mode.SELF)));
+				hljs.COMMENT("\\{-", "-\\}", new Mode().contains(Mode.SELF)));
 
 		Mode PRAGMA = new Mode()
 			.className("meta")
@@ -50,8 +49,7 @@ public final class Haskell implements LanguageDefinition {
 				new Mode()
 					.className("type")
 					.begin("\\b[A-Z][\\w]*(\\((\\.\\.|,|\\w+)\\))?"),
-				hljs.inherit(hljs.TITLE_MODE, new Mode()
-						.begin("[_a-z][\\w']*")),
+				hljs.inherit(hljs.TITLE_MODE, new Mode().begin("[_a-z][\\w']*")),
 				COMMENT);
 
 		Mode RECORD = new Mode()
@@ -83,11 +81,9 @@ public final class Haskell implements LanguageDefinition {
 				new Mode()
 					.match("\\b0[xX]_*(" + hexDigits + ")(\\.(" + hexDigits + "))?" + "([pP][+-]?(" + decimalDigits + "))?\\b"),
 				// octal-literal
-				new Mode()
-					.match("\\b0[oO](" + octalDigits + ")\\b"),
+				new Mode().match("\\b0[oO](" + octalDigits + ")\\b"),
 				// binary-literal
-				new Mode()
-					.match("\\b0[bB](" + binaryDigits + ")\\b"));
+				new Mode().match("\\b0[bB](" + binaryDigits + ")\\b"));
 
 		return new Mode()
 			.name("Haskell")
@@ -168,8 +164,7 @@ public final class Haskell implements LanguageDefinition {
 				hljs.QUOTE_STRING_MODE,
 				NUMBER,
 				CONSTRUCTOR,
-				hljs.inherit(hljs.TITLE_MODE, new Mode()
-						.begin("^[_a-z][\\w']*")),
+				hljs.inherit(hljs.TITLE_MODE, new Mode().begin("^[_a-z][\\w']*")),
 				COMMENT,
 				new Mode()
 					// No markup, relevance booster

@@ -207,8 +207,7 @@ public final class Gauss implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			.relevance(0)
 			.contains(
-				new Mode()
-					.beginKeywords(KEYWORDS.get("keyword")),
+				new Mode().beginKeywords(KEYWORDS.get("keyword")),
 				BUILT_IN_REF,
 				new Mode()
 					// ambiguously named function calls get a relevance of 0
@@ -266,10 +265,8 @@ public final class Gauss implements LanguageDefinition {
 					// custom method guard
 					// excludes method names from keyword processing
 					.variants(
-						new Mode()
-							.begin(hljs.UNDERSCORE_IDENT_RE + "\\." + hljs.UNDERSCORE_IDENT_RE),
-						new Mode()
-							.begin(hljs.UNDERSCORE_IDENT_RE + "\\s*="))
+						new Mode().begin(hljs.UNDERSCORE_IDENT_RE + "\\." + hljs.UNDERSCORE_IDENT_RE),
+						new Mode().begin(hljs.UNDERSCORE_IDENT_RE + "\\s*="))
 					.relevance(0),
 				FUNCTION_REF,
 				STRUCT_TYPE);

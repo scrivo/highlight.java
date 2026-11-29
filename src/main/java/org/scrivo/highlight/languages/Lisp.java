@@ -29,7 +29,9 @@ public final class Lisp implements LanguageDefinition {
 		Mode NUMBER = new Mode()
 			.className("number")
 			.variants(
-				new Mode().begin(LISP_SIMPLE_NUMBER_RE).relevance(0),
+				new Mode()
+					.begin(LISP_SIMPLE_NUMBER_RE)
+					.relevance(0),
 				new Mode().begin("#(b|B)[0-1]+(/[0-1]+)?"),
 				new Mode().begin("#(o|O)[0-7]+(/[0-7]+)?"),
 				new Mode().begin("#(x|X)[0-9a-fA-F]+(/[0-9a-fA-F]+)?"),
@@ -37,8 +39,7 @@ public final class Lisp implements LanguageDefinition {
 					.begin("#(c|C)\\(" + LISP_SIMPLE_NUMBER_RE + " +" + LISP_SIMPLE_NUMBER_RE)
 					.end("\\)"));
 		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
-		Mode COMMENT = hljs.COMMENT(";", "$", new Mode()
-				.relevance(0));
+		Mode COMMENT = hljs.COMMENT(";", "$", new Mode().relevance(0));
 		Mode VARIABLE = new Mode()
 			.begin("\\*")
 			.end("\\*");
@@ -48,14 +49,24 @@ public final class Lisp implements LanguageDefinition {
 		Mode IDENT = new Mode()
 			.begin(LISP_IDENT_RE)
 			.relevance(0);
-		Mode MEC = new Mode()
-			.begin(MEC_RE);
+		Mode MEC = new Mode().begin(MEC_RE);
 		Mode QUOTED_LIST = new Mode()
 			.begin("\\(")
 			.end("\\)")
-			.contains(Mode.SELF, LITERAL, STRING, NUMBER, IDENT);
+			.contains(
+				Mode.SELF,
+				LITERAL,
+				STRING,
+				NUMBER,
+				IDENT);
 		Mode QUOTED = new Mode()
-			.contains(NUMBER, STRING, VARIABLE, KEYWORD, QUOTED_LIST, IDENT)
+			.contains(
+				NUMBER,
+				STRING,
+				VARIABLE,
+				KEYWORD,
+				QUOTED_LIST,
+				IDENT)
 			.variants(
 				new Mode()
 					.begin("['`]\\(")
@@ -64,8 +75,7 @@ public final class Lisp implements LanguageDefinition {
 					.begin("\\(quote ")
 					.end("\\)")
 					.keywords(map("name", "quote")),
-				new Mode()
-					.begin("'" + MEC_RE));
+				new Mode().begin("'" + MEC_RE));
 		Mode QUOTED_ATOM = new Mode()
 			.variants(
 				new Mode().begin("'" + LISP_IDENT_RE),
@@ -85,7 +95,18 @@ public final class Lisp implements LanguageDefinition {
 						.relevance(0),
 					new Mode().begin(MEC_RE)),
 			BODY);
-		BODY.contains = list(QUOTED, QUOTED_ATOM, LIST, LITERAL, NUMBER, STRING, COMMENT, VARIABLE, KEYWORD, MEC, IDENT);
+		BODY.contains = list(
+			QUOTED,
+			QUOTED_ATOM,
+			LIST,
+			LITERAL,
+			NUMBER,
+			STRING,
+			COMMENT,
+			VARIABLE,
+			KEYWORD,
+			MEC,
+			IDENT);
 
 		return new Mode()
 			.name("Lisp")

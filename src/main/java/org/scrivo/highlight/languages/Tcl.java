@@ -27,7 +27,9 @@ public final class Tcl implements LanguageDefinition {
 
 		Mode NUMBER = new Mode()
 			.className("number")
-			.variants(hljs.BINARY_NUMBER_MODE, hljs.C_NUMBER_MODE);
+			.variants(
+				hljs.BINARY_NUMBER_MODE,
+				hljs.C_NUMBER_MODE);
 
 		List<String> KEYWORDS = list(
 			"after",

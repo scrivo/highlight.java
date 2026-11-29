@@ -35,6 +35,7 @@ public final class Elixir implements LanguageDefinition {
 			"catch",
 			"cond",
 			"defstruct",
+			"defguard",
 			"do",
 			"else",
 			"end",
@@ -127,8 +128,7 @@ public final class Elixir implements LanguageDefinition {
 		Mode UPCASE_SIGIL = new Mode()
 			.className("string")
 			.begin("~[A-Z]" + "(?=" + SIGIL_DELIMITERS + ")")
-			.contains(map(SIGIL_DELIMITER_MODES, x -> hljs.inherit(x, new Mode()
-					.contains(escapeSigilEnd(x.end)))));
+			.contains(map(SIGIL_DELIMITER_MODES, x -> hljs.inherit(x, new Mode().contains(escapeSigilEnd(x.end)))));
 
 		Mode REGEX_SIGIL = new Mode()
 			.className("regex")
@@ -201,19 +201,22 @@ public final class Elixir implements LanguageDefinition {
 			hljs.HASH_COMMENT_MODE,
 			CLASS,
 			FUNCTION,
-			new Mode()
-				.begin("::"),
+			new Mode().begin("::"),
 			new Mode()
 				.className("symbol")
 				.begin(":(?![\\s:])")
 				.contains(
 					STRING,
-					new Mode()
-						.begin(ELIXIR_METHOD_RE))
+					new Mode().begin(ELIXIR_METHOD_RE))
 				.relevance(0),
 			new Mode()
 				.className("symbol")
 				.begin(ELIXIR_IDENT_RE + ":(?!:)")
+				.relevance(0),
+			new Mode()
+				// Usage of a module, struct, etc.
+				.className("title.class")
+				.begin("(\\b[A-Z][a-zA-Z0-9_]+)")
 				.relevance(0),
 			NUMBER,
 			new Mode()
@@ -224,7 +227,9 @@ public final class Elixir implements LanguageDefinition {
 
 		return new Mode()
 			.name("Elixir")
-			.aliases("ex", "exs")
+			.aliases(
+				"ex",
+				"exs")
 			.keywords(KWS)
 			.contains(ELIXIR_DEFAULT_CONTAINS);
 	}

@@ -7,7 +7,7 @@
 # Requires curl, node, a JDK (17+) and Maven.
 set -e
 
-HLJS_V="${1:-11.4.0}"
+HLJS_V="${1:-11.5.0}"
 HLJS_DL="https://api.github.com/repos/highlightjs/highlight.js/tarball/$HLJS_V"
 
 cd "$(dirname "$0")"
@@ -44,7 +44,8 @@ for f in "$TEST_RESOURCES"/detect/*/default.txt; do
 	cp "$f" "$DEMO_SNIPPETS/$(basename "$(dirname "$f")").txt"
 done
 
-# Build highlight.js, to generate the expected results of new tests with
-(cd lib_highlight && npm install && node tools/build.js -t browser)
+# Build highlight.js, to generate the expected results of new tests with (the
+# dev dependencies of some releases conflict, like eslint in 11.5.0)
+(cd lib_highlight && npm install --legacy-peer-deps && node tools/build.js -t browser)
 
 (cd "$ROOT" && mvn -q clean install)

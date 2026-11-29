@@ -29,7 +29,7 @@ public final class ErlangRepl implements LanguageDefinition {
 						+ "let not of or orelse|10 query receive rem try when xor"))
 			.contains(
 				new Mode()
-					.className("meta")
+					.className("meta.prompt")
 					.begin("^[0-9]+> ")
 					.relevance(10),
 				hljs.COMMENT("%", "$"),
@@ -43,12 +43,9 @@ public final class ErlangRepl implements LanguageDefinition {
 					.begin(Regex.concat("\\?(::)?", "([A-Z]\\w*)", "((::)[A-Z]\\w*)*")),
 					// at least one identifier
 					// perhaps more
-				new Mode()
-					.begin("->"),
-				new Mode()
-					.begin("ok"),
-				new Mode()
-					.begin("!"),
+				new Mode().begin("->"),
+				new Mode().begin("ok"),
+				new Mode().begin("!"),
 				new Mode()
 					.begin("(\\b[a-z'][a-zA-Z0-9_']*:[a-z'][a-zA-Z0-9_']*)|(\\b[a-z'][a-zA-Z0-9_']*)")
 					.relevance(0),

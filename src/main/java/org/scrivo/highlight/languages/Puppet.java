@@ -59,8 +59,7 @@ public final class Puppet implements LanguageDefinition {
 
 		String IDENT_RE = "([A-Za-z_]|::)(\\w|::)*";
 
-		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode()
-				.begin(IDENT_RE));
+		Mode TITLE = hljs.inherit(hljs.TITLE_MODE, new Mode().begin(IDENT_RE));
 
 		Mode VARIABLE = new Mode()
 			.className("variable")
@@ -108,7 +107,8 @@ public final class Puppet implements LanguageDefinition {
 					.contains(
 						new Mode()
 							.className("keyword")
-							.begin(hljs.IDENT_RE),
+							.begin(hljs.IDENT_RE)
+							.relevance(0.2),
 						new Mode()
 							.begin("\\{")
 							.end("\\}")
