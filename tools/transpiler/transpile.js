@@ -1170,7 +1170,11 @@ class Emitter {
         });
         this.scopes.push(scope);
         const savedFloor = this.commentFloor;
-        if (fn.start !== undefined) this.commentFloor = fn.start;
+        // the module level constants moved into the function keep their comments (see transpile)
+        if (fn.start !== undefined) {
+            const first = fn.body.type === 'BlockStatement' && fn.body.body.length ? fn.body.body[0].start : fn.start;
+            this.commentFloor = Math.min(fn.start, first);
+        }
         try {
             return cb();
         } finally {
@@ -2786,9 +2790,19 @@ function transpile(source, languageId, options) {
         // the parameter may have another name (like `_hljs`) when it is not used
         throw new TranspileError('Expected a single `hljs` parameter', fn);
     }
+    // module level constants (gherkin since 11.12.0): local variables at the start of the definition,
+    // in JavaScript the definitions share them, but within one definition they are the same
+    const moduleConstants = ast.body.filter(function (n) { return n.type === 'VariableDeclaration'; });
+    moduleConstants.forEach(function (n) {
+        if (n.kind !== 'const') throw new TranspileError('Unsupported module level ' + n.kind, n);
+        n.declarations.forEach(function (d) {
+            if (d.init && isFunction(d.init)) throw new TranspileError('Unsupported module level function constant', d);
+        });
+    });
+    fn.body.body.unshift(...moduleConstants);
     // module level functions, used by the definition
     const moduleFunctions = ast.body.filter(function (n) {
-        if (n === exported || n.type === 'ImportDeclaration') return false;
+        if (n === exported || n.type === 'ImportDeclaration' || n.type === 'VariableDeclaration') return false;
         if (n.type !== 'FunctionDeclaration') throw new TranspileError('Unsupported module level ' + n.type, n);
 
         return true;
@@ -2797,7 +2811,10 @@ function transpile(source, languageId, options) {
     const cm = new Comments(comments, source);
     const header = comments.find(function (c) { return c.type === 'Block' && c.end <= exported.start; });
     // comments before the export (other than the header) are dropped
-    comments.filter(function (c) { return c.end <= exported.start; }).forEach(function (c) { cm.used.add(c); });
+    // (except those of module level constants, which move into the definition)
+    const firstConstant = moduleConstants.length ? moduleConstants[0].start : exported.start;
+    comments.filter(function (c) { return c.end <= exported.start && (c.end <= firstConstant || c === header); })
+        .forEach(function (c) { cm.used.add(c); });
 
     const emitter = new Emitter(source, cm, languageId);
     emitter.unicodeRegex = /\bunicodeRegex:\s*true\b/.test(source);
