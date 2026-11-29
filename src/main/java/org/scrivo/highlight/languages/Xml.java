@@ -141,9 +141,7 @@ public final class Xml implements LanguageDefinition {
 					.starts(new Mode()
 						.end("<\\/style>")
 						.returnEnd(true)
-						.subLanguage(list(
-							"css",
-							"xml"))),
+						.subLanguage("css")),
 				new Mode()
 					.className("tag")
 					// See the comment in the <style tag about the lookahead pattern
@@ -154,10 +152,7 @@ public final class Xml implements LanguageDefinition {
 					.starts(new Mode()
 						.end("<\\/script>")
 						.returnEnd(true)
-						.subLanguage(list(
-							"javascript",
-							"handlebars",
-							"xml"))),
+						.subLanguage("javascript")),
 				// we need this for now for jSX
 				new Mode()
 					.className("tag")

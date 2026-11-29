@@ -30,9 +30,11 @@ public final class Markdown implements LanguageDefinition {
 			.end(">")
 			.subLanguage("xml")
 			.relevance(0);
-		Mode HORIZONTAL_RULE = new Mode()
-			.begin("^[-\\*]{3,}")
-			.end("$");
+
+		// https://spec.commonmark.org/0.31.2/#thematic-breaks
+		// three or more `-`, `*` or `_`, all the same character, optionally
+		// separated and followed by spaces or tabs, and nothing else on the line
+		Mode HORIZONTAL_RULE = new Mode().match("^ {0,3}([-*_])[ \\t]*(?:\\1[ \\t]*){2,}$");
 		Mode CODE = new Mode()
 			.className("code")
 			.variants(
@@ -206,11 +208,13 @@ public final class Markdown implements LanguageDefinition {
 				HEADER,
 				INLINE_HTML,
 				LIST,
+				// must come before BOLD/ITALIC so that a `***` or `___` thematic break
+				// isn't mistaken for the start of bold text
+				HORIZONTAL_RULE,
 				BOLD,
 				ITALIC,
 				BLOCKQUOTE,
 				CODE,
-				HORIZONTAL_RULE,
 				LINK,
 				LINK_REFERENCE,
 				ENTITY);

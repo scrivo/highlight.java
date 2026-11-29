@@ -127,6 +127,9 @@ public final class Go implements LanguageDefinition {
 							.match("-?\\b0[oO](_?[0-7])*i?") // leading 0o octal
 							.relevance(0),
 						new Mode()
+							.match("-?\\b0[bB](_?[01])*i?") // leading 0b binary
+							.relevance(0),
+						new Mode()
 							.match("-?\\.\\d(_?\\d)*([eE][+-]?\\d(_?\\d)*)?i?") // decimal without a present digit before . (making a digit afterwards required)
 							.relevance(0),
 						new Mode()

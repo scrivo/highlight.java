@@ -56,9 +56,13 @@ public final class Cpp implements LanguageDefinition {
 					.begin("(u8?|U|L)?'(" + CHARACTER_ESCAPES + "|.)")
 					.end("'")
 					.illegal("."),
+				// https://en.cppreference.com/w/cpp/language/string_literal
+				// a d-char-sequence never contains parentheses, backslashes or whitespace;
+				// quotes are excluded as well so the closing delimiter cannot swallow the
+				// quote that actually terminates the literal
 				hljs.END_SAME_AS_BEGIN(new Mode()
-						.begin("(?:u8?|U|L)?R\"([^()\\\\ ]{0,16})\\(")
-						.end("\\)([^()\\\\ ]{0,16})\"")));
+						.begin("(?:u8?|U|L)?R\"([^()\\\\\\s\"]{0,16})\\(")
+						.end("\\)([^()\\\\\\s\"]{0,16})\"")));
 
 		Mode NUMBERS = new Mode()
 			.className("number")
@@ -67,11 +71,11 @@ public final class Cpp implements LanguageDefinition {
 				new Mode()
 					.begin("[+-]?(?:"
 							+ "(?:"
-							+ "[0-9](?:'?[0-9])*\\.(?:[0-9](?:'?[0-9])*)?"
+							+ "\\b[0-9](?:'?[0-9])*\\.(?:[0-9](?:'?[0-9])*)?"
 							+ "|\\.[0-9](?:'?[0-9])*"
 							+ ")(?:[Ee][+-]?[0-9](?:'?[0-9])*)?"
-							+ "|[0-9](?:'?[0-9])*[Ee][+-]?[0-9](?:'?[0-9])*"
-							+ "|0[Xx](?:"
+							+ "|\\b[0-9](?:'?[0-9])*[Ee][+-]?[0-9](?:'?[0-9])*"
+							+ "|\\b0[Xx](?:"
 							+ "[0-9A-Fa-f](?:'?[0-9A-Fa-f])*(?:\\.(?:[0-9A-Fa-f](?:'?[0-9A-Fa-f])*)?)?"
 							+ "|\\.[0-9A-Fa-f](?:'?[0-9A-Fa-f])*"
 							+ ")[Pp][+-]?[0-9](?:'?[0-9])*"
@@ -111,6 +115,28 @@ public final class Cpp implements LanguageDefinition {
 					// literal highlight actually makes it stand out more.
 			.relevance(0);
 
+		// `#include` is the only preprocessor directive that takes an angle-bracket
+		// quoted header (`#include <header>`). Scoping that rule to `#include` keeps
+		// the greedy `<...>` match from eating a `>` that belongs to the body of
+		// another directive (e.g. `#define what do { cout << ">"; } while (0)`),
+		// which would otherwise leave an unbalanced `"` and break highlighting for
+		// the rest of the file. See issue #3505.
+		Mode PREPROCESSOR_INCLUDE = new Mode()
+			.scope("meta")
+			.begin("#\\s*include\\b")
+			.end("$")
+			.keywords(map("keyword", "include"))
+			.contains(
+				new Mode()
+					// the `\` at the end of a line signaling continuation
+					.begin("\\\\\\n"),
+				STRINGS,
+				new Mode()
+					.scope("string")
+					.begin("<.*?>"),
+				C_LINE_COMMENT_MODE,
+				hljs.C_BLOCK_COMMENT_MODE);
+
 		Mode PREPROCESSOR = new Mode()
 			.className("meta")
 			.begin("#\\s*[a-z]+\\b")
@@ -123,11 +149,12 @@ public final class Cpp implements LanguageDefinition {
 					.begin("\\\\\\n")
 					.relevance(0),
 				hljs.inherit(STRINGS, new Mode().className("string")),
-				new Mode()
-					.className("string")
-					.begin("<.*?>"),
 				C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE);
+
+		List<Mode> PREPROCESSORS = list(
+			PREPROCESSOR_INCLUDE,
+			PREPROCESSOR);
 
 		Mode TITLE_MODE = new Mode()
 			.className("title")
@@ -135,6 +162,12 @@ public final class Cpp implements LanguageDefinition {
 			.relevance(0);
 
 		String FUNCTION_TITLE = Regex.optional(NAMESPACE_RE) + hljs.IDENT_RE + "\\s*\\(";
+
+		// Bounded on purpose: an unbounded quantifier here consumes an arbitrarily
+		// long run of words, and when no function title follows it the engine retries
+		// the title at every token boundary of that run - quadratic in the size of
+		// the document.  See #4362.
+		Integer MAX_FUNCTION_TYPE_TOKENS = 12;
 
 		// https://en.cppreference.com/w/cpp/keyword
 		List<String> RESERVED_KEYWORDS = list(
@@ -431,14 +464,7 @@ public final class Cpp implements LanguageDefinition {
 				"_hint", FUNCTION_HINTS))
 			.begin(Regex.concat("\\b", "(?!" + join(RESERVED_KEYWORDS, "|") + ")", hljs.IDENT_RE, Regex.lookahead("(<[^<>]+>|)\\s*\\(")));
 
-		List<Mode> EXPRESSION_CONTAINS = list(
-			FUNCTION_DISPATCH,
-			PREPROCESSOR,
-			CPP_PRIMITIVE_TYPES,
-			C_LINE_COMMENT_MODE,
-			hljs.C_BLOCK_COMMENT_MODE,
-			NUMBERS,
-			STRINGS);
+		List<Mode> EXPRESSION_CONTAINS = Js.<Mode>concat(Js.<Mode>list(), FUNCTION_DISPATCH, PREPROCESSORS, CPP_PRIMITIVE_TYPES, C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, NUMBERS, STRINGS);
 
 		Mode EXPRESSION_CONTEXT = new Mode()
 			// This mode covers expression context where we can't expect a function
@@ -466,41 +492,30 @@ public final class Cpp implements LanguageDefinition {
 
 		Mode FUNCTION_DECLARATION = new Mode()
 			.className("function")
-			.begin("(" + FUNCTION_TYPE_RE + "[\\*&\\s]+)+" + FUNCTION_TITLE)
+			.begin("(" + FUNCTION_TYPE_RE + "[\\*&\\s]+){1," + MAX_FUNCTION_TYPE_TOKENS + "}" + FUNCTION_TITLE)
 			.returnBegin(true)
 			.end("[{;=]")
 			.excludeEnd(true)
 			.keywords(CPP_KEYWORDS)
 			.illegal("[^\\w\\s\\*&:<>.]")
-			.contains(
-				new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), new Mode()
 					// to prevent it from being confused as the function title
 					.begin(DECLTYPE_AUTO_RE)
 					.keywords(CPP_KEYWORDS)
-					.relevance(0),
-				new Mode()
+					.relevance(0), new Mode()
 					.begin(FUNCTION_TITLE)
 					.returnBegin(true)
 					.contains(TITLE_MODE)
-					.relevance(0),
-				// needed because we do not have look-behind on the below rule
-				// to prevent it from grabbing the final : in a :: pair
-				new Mode()
+					.relevance(0), new Mode()
 					.begin("::")
-					.relevance(0),
-				// initializers
-				new Mode()
+					.relevance(0), new Mode()
 					.begin(":")
 					.endsWithParent(true)
 					.contains(
 						STRINGS,
-						NUMBERS),
-				// allow for multiple declarations, e.g.:
-				// extern void f(int), g(char);
-				new Mode()
+						NUMBERS), new Mode()
 					.relevance(0)
-					.match(","),
-				new Mode()
+					.match(","), new Mode()
 					.className("params")
 					.begin("\\(")
 					.end("\\)")
@@ -524,11 +539,12 @@ public final class Cpp implements LanguageDefinition {
 								hljs.C_BLOCK_COMMENT_MODE,
 								STRINGS,
 								NUMBERS,
-								CPP_PRIMITIVE_TYPES)),
-				CPP_PRIMITIVE_TYPES,
-				C_LINE_COMMENT_MODE,
-				hljs.C_BLOCK_COMMENT_MODE,
-				PREPROCESSOR);
+								CPP_PRIMITIVE_TYPES)), CPP_PRIMITIVE_TYPES, C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, PREPROCESSORS));
+			// needed because we do not have look-behind on the below rule
+			// to prevent it from grabbing the final : in a :: pair
+			// initializers
+			// allow for multiple declarations, e.g.:
+			// extern void f(int), g(char);
 
 		return new Mode()
 			.name("C++")
@@ -543,20 +559,16 @@ public final class Cpp implements LanguageDefinition {
 			.keywords(CPP_KEYWORDS)
 			.illegal("</")
 			.classNameAliases(map("function.dispatch", "built_in"))
-			.contains(Js.<Mode>concat(Js.<Mode>list(), EXPRESSION_CONTEXT, FUNCTION_DECLARATION, FUNCTION_DISPATCH, EXPRESSION_CONTAINS, list(
-					PREPROCESSOR,
-					new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), EXPRESSION_CONTEXT, FUNCTION_DECLARATION, FUNCTION_DISPATCH, EXPRESSION_CONTAINS, Js.<Mode>concat(Js.<Mode>list(), PREPROCESSORS, new Mode()
 						// containers: ie, `vector <int> rooms (9);`
 						.begin("\\b(deque|list|queue|priority_queue|pair|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array|tuple|optional|variant|function|flat_map|flat_set)\\s*<(?!<)")
 						.end(">")
 						.keywords(CPP_KEYWORDS)
 						.contains(
 							Mode.SELF,
-							CPP_PRIMITIVE_TYPES),
-					new Mode()
+							CPP_PRIMITIVE_TYPES), new Mode()
 						.begin(hljs.IDENT_RE + "::")
-						.keywords(CPP_KEYWORDS),
-					new Mode()
+						.keywords(CPP_KEYWORDS), new Mode()
 						.match(list(
 							// extra complexity to deal with `enum class` and `enum struct`
 							"\\b(?:enum(?:\\s+(?:class|struct))?|class|struct|union)",

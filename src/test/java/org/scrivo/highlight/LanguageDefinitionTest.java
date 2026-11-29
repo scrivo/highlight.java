@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.scrivo.highlight.languages.Registry;
 
 class LanguageDefinitionTest {
@@ -72,6 +73,32 @@ class LanguageDefinitionTest {
 				"<span class=\"hljs-keyword\">hello</span> <span class=\"hljs-string\">&quot;world&quot;</span>",
 				hl.highlight("tst", "hello \"world\"").getValue());
 		Highlighter.registerAllLanguages();
+	}
+
+	/**
+	 * A long line of plain words highlights in linear time: the run of type
+	 * tokens in front of a function name is bounded
+	 * (test/parser/function-declaration-backtracking.js, highlight.js 11.12.0).
+	 * The budget is looser than the 1 second of highlight.js, for a cold JVM.
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "c", "cpp", "arduino" })
+	void functionDeclarationInLinearTime(String language) {
+		// other tests may have unregistered the bundled languages
+		Highlighter.registerAllLanguages();
+		var attack = "a ".repeat(16 * 1024);
+		var hl = new Highlighter();
+
+		Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> hl.highlight(language, attack, true));
+	}
+
+	@Test
+	void functionTitleAfterManyTypeTokens() {
+		Highlighter.registerAllLanguages();
+		var declaration = "static const volatile unsigned long long int * const * restrict fn(void);";
+
+		Assertions.assertTrue(new Highlighter().highlight("c", declaration).getValue()
+				.contains("<span class=\"hljs-title function_\">fn</span>"));
 	}
 
 	/**

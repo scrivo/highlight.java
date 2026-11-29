@@ -23,7 +23,6 @@ public final class Dns implements LanguageDefinition {
 	@Override
 	public Mode define(Hljs hljs) {
 		List<String> KEYWORDS = list(
-			"IN",
 			"A",
 			"AAAA",
 			"AFSDB",
@@ -61,25 +60,71 @@ public final class Dns implements LanguageDefinition {
 			"TLSA",
 			"TSIG",
 			"TXT");
+
+		// RFC 1035: \DDD, or \X where X is not a digit (disjoint → safe under +)
+		String ESCAPE_RE = "\\\\(?:\\d{3}|[^\\d\\n])";
+		Mode ESCAPE = new Mode()
+			.scope("char.escape")
+			.match(ESCAPE_RE);
+
+		Mode PUNCTUATION = new Mode()
+			.scope("punctuation")
+			.match("[()]");
+
+		Mode STRING = new Mode()
+			.scope("string")
+			.begin("\"")
+			.end("\"")
+			.illegal("\\n")
+			.contains(ESCAPE);
+
+		String CAA_PROPERTY_TAG = "\\b(?:issuewild|issue|iodef|contactemail|contactphone|issuevmc|issuemail)\\b";
+
 		return new Mode()
 			.name("DNS Zone")
 			.aliases(
 				"bind",
 				"zone")
+			.case_insensitive(true)
 			.keywords(KEYWORDS)
 			.contains(
 				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				new Mode()
+					.match(list(
+						"\\bCAA\\b",
+						"[ \\t]+",
+						"\\d+",
+						"[ \\t]+",
+						CAA_PROPERTY_TAG))
+					.scope(scopes(
+						1, "keyword",
+						3, "number",
+						5, "attr")),
+				STRING,
+				new Mode()
+					.match(list(
+						"\\bTXT\\b",
+						"\\s+",
+						// one unquoted token (stopgap; multi-string / full RDATA mode later)
+						"(?!\")(?:\\\\(?:\\d{3}|[^\\d\\n])|[^\\s;\"()\\\\])+"))
+					.scope(scopes(
+						1, "keyword",
+						3, "string")),
+				new Mode()
 					.className("meta")
 					.begin("^\\$(TTL|GENERATE|INCLUDE|ORIGIN)\\b"),
-				// IPv6
+				PUNCTUATION,
+				new Mode()
+					.scope("type")
+					.match("\\b(?:IN|CH|HS)\\b"),
+				// IPv6 (lookahead: no word-boundary after trailing :)
 				new Mode()
 					.className("number")
-					.begin("((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:)))\\b"),
+					.begin("(?:(?:[0-9A-Fa-f]{1,4}:){7}(?:[0-9A-Fa-f]{1,4}|:)|(?:[0-9A-Fa-f]{1,4}:){6}(?::[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)|(?:[0-9A-Fa-f]{1,4}:){5}(?:(?::[0-9A-Fa-f]{1,4}){1,2}|:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)|(?:[0-9A-Fa-f]{1,4}:){4}(?:(?::[0-9A-Fa-f]{1,4}){1,3}|(?::[0-9A-Fa-f]{1,4})?:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)|(?:[0-9A-Fa-f]{1,4}:){3}(?:(?::[0-9A-Fa-f]{1,4}){1,4}|(?::[0-9A-Fa-f]{1,4}){0,2}:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)|(?:[0-9A-Fa-f]{1,4}:){2}(?:(?::[0-9A-Fa-f]{1,4}){1,5}|(?::[0-9A-Fa-f]{1,4}){0,3}:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)|(?:[0-9A-Fa-f]{1,4}:)(?:(?::[0-9A-Fa-f]{1,4}){1,6}|(?::[0-9A-Fa-f]{1,4}){0,4}:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)|(?::(?:(?::[0-9A-Fa-f]{1,4}){1,7}|(?::[0-9A-Fa-f]{1,4}){0,5}:(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:)))(?![0-9A-Fa-f:])"),
 				// IPv4
 				new Mode()
 					.className("number")
-					.begin("((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]).){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\b"),
+					.begin("(?:(?:25[0-5]|(?:2[0-4]|1?\\d)?\\d)\\.){3}(?:25[0-5]|(?:2[0-4]|1?\\d)?\\d)\\b"),
 				hljs.inherit(hljs.NUMBER_MODE, new Mode().begin("\\b\\d+[dhwm]?")));
 	}
 }

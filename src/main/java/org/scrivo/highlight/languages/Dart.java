@@ -11,6 +11,7 @@ import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Dart
@@ -210,6 +211,16 @@ public final class Dart implements LanguageDefinition {
 					"window")),
 			"$pattern", "[A-Za-z][A-Za-z0-9_]*\\??");
 
+		String CLASS_NAME_RE = Regex.concat("\\b_?", Regex.either("(?:[A-Z]+[a-z0-9]+)+", "(?:[A-Z]+[a-z0-9]+)+[A-Z]+"), "(?![A-Za-z0-9_])");
+
+		Mode CLASS_REFERENCE = new Mode()
+			.match(CLASS_NAME_RE)
+			.scope("title.class");
+
+		Mode FUNCTION_REFERENCE = new Mode()
+			.match("\\b(?!(?:assert|catch|for|if|switch|while)\\b)[a-z_][A-Za-z0-9_]*(?=\\()")
+			.scope("title.function");
+
 		return new Mode()
 			.name("Dart")
 			.keywords(KEYWORDS)
@@ -235,11 +246,11 @@ public final class Dart implements LanguageDefinition {
 					.contains(
 						new Mode().beginKeywords("extends implements"),
 						hljs.UNDERSCORE_TITLE_MODE),
+				CLASS_REFERENCE,
+				FUNCTION_REFERENCE,
 				NUMBER,
 				new Mode()
 					.className("meta")
-					.begin("@[A-Za-z]+"),
-				new Mode()
-					.begin("=>")); // No markup, just a relevance booster
+					.begin("@[A-Za-z]+"));
 	}
 }

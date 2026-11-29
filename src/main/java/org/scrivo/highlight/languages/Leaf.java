@@ -9,6 +9,7 @@ import java.util.List;
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Leaf
@@ -40,7 +41,7 @@ public final class Leaf implements LanguageDefinition {
 					.end("\""),
 				new Mode()
 					.scope("keyword")
-					.match(join(LITERALS, "|")),
+					.match("\\b" + Regex.either(LITERALS.toArray(new String[0])) + "\\b"),
 				new Mode()
 					.scope("variable")
 					.match("[A-Za-z_][A-Za-z_0-9]*"),

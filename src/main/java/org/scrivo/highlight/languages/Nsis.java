@@ -78,8 +78,13 @@ public final class Nsis implements LanguageDefinition {
 			"FILE_ATTRIBUTE_READONLY",
 			"FILE_ATTRIBUTE_SYSTEM",
 			"FILE_ATTRIBUTE_TEMPORARY",
+			"HKCC",
 			"HKCR",
+			"HKCR32",
+			"HKCR64",
 			"HKCU",
+			"HKCU32",
+			"HKCU64",
 			"HKDD",
 			"HKEY_CLASSES_ROOT",
 			"HKEY_CURRENT_CONFIG",
@@ -89,6 +94,8 @@ public final class Nsis implements LanguageDefinition {
 			"HKEY_PERFORMANCE_DATA",
 			"HKEY_USERS",
 			"HKLM",
+			"HKLM32",
+			"HKLM64",
 			"HKPD",
 			"HKU",
 			"IDABORT",
@@ -116,23 +123,33 @@ public final class Nsis implements LanguageDefinition {
 			"MB_TOPMOST",
 			"MB_USERICON",
 			"MB_YESNO",
-			"NORMAL",
+			"MB_YESNOCANCEL",
 			"OFFLINE",
 			"READONLY",
 			"SHCTX",
 			"SHELL_CONTEXT",
-			"SYSTEM|TEMPORARY");
+			"SW_HIDE",
+			"SW_SHOW",
+			"SW_SHOWMAXIMIZED",
+			"SW_SHOWMINIMIZED",
+			"SW_SHOWNORMAL");
 
 		List<String> COMPILER_FLAGS = list(
 			"addincludedir",
 			"addplugindir",
 			"appendfile",
+			"appendmemfile",
 			"assert",
 			"cd",
 			"define",
 			"delfile",
 			"echo",
 			"else",
+			"elseif",
+			"elseifdef",
+			"elseifmacrodef",
+			"elseifmacrondef",
+			"elseifndef",
 			"endif",
 			"error",
 			"execute",
@@ -148,8 +165,10 @@ public final class Nsis implements LanguageDefinition {
 			"insertmacro",
 			"macro",
 			"macroend",
+			"macroundef",
 			"makensis",
 			"packhdr",
+			"pragma",
 			"searchparse",
 			"searchreplace",
 			"system",
@@ -182,12 +201,12 @@ public final class Nsis implements LanguageDefinition {
 		Mode PARAMETERS = new Mode()
 			// command parameters
 			.className("params")
-			.begin(Regex.either(PARAM_NAMES.toArray(new String[0])));
+			.begin(Regex.concat(Regex.either(PARAM_NAMES.toArray(new String[0])), "\\b"));
 
 		Mode COMPILER = new Mode()
 			// !compiler_flags
 			.className("keyword")
-			.begin(Regex.concat("!", Regex.either(COMPILER_FLAGS.toArray(new String[0]))));
+			.begin(Regex.concat("!", Regex.either(COMPILER_FLAGS.toArray(new String[0])), "\\b"));
 
 		Mode ESCAPE_CHARS = new Mode()
 			// $\n, $\r, $\t, $$
@@ -239,6 +258,7 @@ public final class Nsis implements LanguageDefinition {
 			"CompletedText",
 			"ComponentText",
 			"CopyFiles",
+			"CPU",
 			"CRCCheck",
 			"CreateDirectory",
 			"CreateFont",
@@ -294,12 +314,15 @@ public final class Nsis implements LanguageDefinition {
 			"GetInstDirError",
 			"GetKnownFolderPath",
 			"GetLabelAddress",
+			"GetRegView",
+			"GetShellVarContext",
 			"GetTempFileName",
 			"GetWinVer",
 			"Goto",
 			"HideWindow",
 			"Icon",
 			"IfAbort",
+			"IfAltRegView",
 			"IfErrors",
 			"IfFileExists",
 			"IfRebootFlag",
@@ -337,7 +360,11 @@ public final class Nsis implements LanguageDefinition {
 			"LockWindow",
 			"LogSet",
 			"LogText",
+			"ManifestAppendCustomString",
+			"ManifestDisableWindowFiltering",
 			"ManifestDPIAware",
+			"ManifestDPIAwareness",
+			"ManifestGdiScaling",
 			"ManifestLongPathAware",
 			"ManifestMaxVersionTested",
 			"ManifestSupportedOS",
@@ -357,6 +384,7 @@ public final class Nsis implements LanguageDefinition {
 			"Quit",
 			"ReadEnvStr",
 			"ReadINIStr",
+			"ReadMemory",
 			"ReadRegDWORD",
 			"ReadRegStr",
 			"Reboot",
@@ -382,6 +410,7 @@ public final class Nsis implements LanguageDefinition {
 			"SetCompress",
 			"SetCompressor",
 			"SetCompressorDictSize",
+			"SetCompressionLevel",
 			"SetCtlColors",
 			"SetCurInstType",
 			"SetDatablockOptimize",
@@ -410,7 +439,9 @@ public final class Nsis implements LanguageDefinition {
 			"StrCpy",
 			"StrLen",
 			"SubCaption",
+			"Target",
 			"Unicode",
+			"UnsafeStrCpy",
 			"UninstallButtonText",
 			"UninstallCaption",
 			"UninstallIcon",
@@ -523,7 +554,8 @@ public final class Nsis implements LanguageDefinition {
 				hljs.COMMENT(";", "$", new Mode().relevance(0)),
 				VARIABLE_DEFINITION,
 				FUNCTION_DEFINITION,
-				new Mode().beginKeywords("Function PageEx Section SectionGroup FunctionEnd SectionEnd"),
+				new Mode()
+					.beginKeywords("Function PageEx Section SectionGroup FunctionEnd PageExEnd SectionEnd SectionGroupEnd"),
 				STRING,
 				COMPILER,
 				DEFINES,
@@ -531,6 +563,6 @@ public final class Nsis implements LanguageDefinition {
 				LANGUAGES,
 				PARAMETERS,
 				PLUGINS,
-				hljs.NUMBER_MODE);
+				hljs.C_NUMBER_MODE);
 	}
 }

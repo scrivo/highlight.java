@@ -88,7 +88,7 @@ class HighlightUtilitiesTest {
 		var split = HighlightUtilities.splitCodeIntoArray(this.hl.highlight("java", raw).getValue());
 
 		Assertions.assertEquals(List.of(
-				"<span class=\"hljs-keyword\">public</span> <span class=\"hljs-title function_\">QuoteEntity</span><span class=\"hljs-params\">(</span>",
+				"<span class=\"hljs-type\">public</span> <span class=\"hljs-title function_\">QuoteEntity</span><span class=\"hljs-params\">(</span>",
 				"<span class=\"hljs-params\">)</span>"), split);
 	}
 

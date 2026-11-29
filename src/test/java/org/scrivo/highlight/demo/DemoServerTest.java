@@ -63,7 +63,7 @@ class DemoServerTest {
 
 	@Test
 	void detection() throws Exception {
-		DemoServerTest.assertContains(DemoServerTest.getOk("/detect/java", "text/html"), "Result: Passed",
+		DemoServerTest.assertContains(DemoServerTest.getOk("/detect/python", "text/html"), "Result: Passed",
 				"<span class=\"hljs-keyword\">");
 	}
 

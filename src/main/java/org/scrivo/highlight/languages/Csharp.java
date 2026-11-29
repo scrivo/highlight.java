@@ -172,13 +172,20 @@ public final class Csharp implements LanguageDefinition {
 			"built_in", BUILT_IN_KEYWORDS,
 			"literal", LITERAL_KEYWORDS);
 		Mode TITLE_MODE = hljs.inherit(hljs.TITLE_MODE, new Mode().begin("[a-zA-Z](\\.?\\w)*"));
+
+		// https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types
+		// https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/floating-point-numeric-types
+		// `_` separators sit between digits, and may also follow the `0x`/`0b` prefix
+		String DIGITS = "\\d(_*\\d)*";
+		String INTEGER_SUFFIX = "([uU][lL]?|[lL][uU]?)?";
+		String REAL_SUFFIX = "([fFdDmM]|[uU][lL]?|[lL][uU]?)?";
 		Mode NUMBERS = new Mode()
 			.className("number")
 			.variants(
-				new Mode().begin("\\b(0b[01']+)"),
-				new Mode().begin("(-?)\\b([\\d']+(\\.[\\d']*)?|\\.[\\d']+)(u|U|l|L|ul|UL|f|F|b|B)"),
+				new Mode().begin("\\b0[bB]_*[01](_*[01])*" + INTEGER_SUFFIX),
+				new Mode().begin("(-?)\\b0[xX]_*[a-fA-F0-9](_*[a-fA-F0-9])*" + INTEGER_SUFFIX),
 				new Mode()
-					.begin("(-?)(\\b0[xX][a-fA-F0-9'_]+|(\\b[\\d'_]+(\\.[\\d'_]*)?|\\.[\\d'_]+)([eE][-+]?[\\d'_]+)?)"))
+					.begin("(-?)(\\b" + DIGITS + "(\\.(" + DIGITS + ")?)?|\\." + DIGITS + ")([eE][-+]?" + DIGITS + ")?" + REAL_SUFFIX))
 			.relevance(0);
 		Mode RAW_STRING = new Mode()
 			.className("string")

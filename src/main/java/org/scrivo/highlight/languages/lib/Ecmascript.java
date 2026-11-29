@@ -173,6 +173,7 @@ public final class Ecmascript {
 		"localStorage",
 		"sessionStorage",
 		"module",
+		"self",
 		"global")); // Node.js
 
 	public static final List<String> BUILT_INS = List.copyOf(Js.<String>concat(Js.<String>list(), BUILT_IN_GLOBALS, TYPES, ERROR_TYPES));

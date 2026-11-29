@@ -37,11 +37,15 @@ public final class C implements LanguageDefinition {
 				+ "[a-zA-Z_]\\w*" + Regex.optional(TEMPLATE_ARGUMENT_RE)
 				+ ")";
 
+		// C11 <stdatomic.h> atomic type names. This is an explicit whitelist so that
+		// C11 atomic *functions* (atomic_init, atomic_store, atomic_load,
+		// atomic_fetch_add, ...) are not mistakenly highlighted as types. See #3837.
+		String ATOMIC_TYPES = Regex.concat("\\batomic_", Regex.either("bool", "char", "schar", "uchar", "short", "ushort", "int", "uint", "long", "ulong", "llong", "ullong", "char16_t", "char32_t", "wchar_t", "int_least8_t", "uint_least8_t", "int_least16_t", "uint_least16_t", "int_least32_t", "uint_least32_t", "int_least64_t", "uint_least64_t", "int_fast8_t", "uint_fast8_t", "int_fast16_t", "uint_fast16_t", "int_fast32_t", "uint_fast32_t", "int_fast64_t", "uint_fast64_t", "intptr_t", "uintptr_t", "size_t", "ptrdiff_t", "intmax_t", "uintmax_t"), "\\b");
 		Mode TYPES = new Mode()
 			.className("type")
 			.variants(
 				new Mode().begin("\\b[a-z\\d_]*_t\\b"),
-				new Mode().match("\\batomic_[a-z]{3,6}\\b"));
+				new Mode().match(ATOMIC_TYPES));
 
 		// https://en.cppreference.com/w/cpp/language/escape
 		// \\ \x \xFF \\u2837 \\u00323747 \374
@@ -58,9 +62,13 @@ public final class C implements LanguageDefinition {
 					.begin("(u8?|U|L)?'(" + CHARACTER_ESCAPES + "|.)")
 					.end("'")
 					.illegal("."),
+				// https://en.cppreference.com/w/cpp/language/string_literal
+				// a d-char-sequence never contains parentheses, backslashes or whitespace;
+				// quotes are excluded as well so the closing delimiter cannot swallow the
+				// quote that actually terminates the literal
 				hljs.END_SAME_AS_BEGIN(new Mode()
-						.begin("(?:u8?|U|L)?R\"([^()\\\\ ]{0,16})\\(")
-						.end("\\)([^()\\\\ ]{0,16})\"")));
+						.begin("(?:u8?|U|L)?R\"([^()\\\\\\s\"]{0,16})\\(")
+						.end("\\)([^()\\\\\\s\"]{0,16})\"")));
 
 		Mode NUMBERS = new Mode()
 			.className("number")
@@ -72,6 +80,28 @@ public final class C implements LanguageDefinition {
 					.match("(-?)\\b(0[xX][a-fA-F0-9]+(?:'[a-fA-F0-9]+)*(?:\\.[a-fA-F0-9]*(?:'[a-fA-F0-9]*)*)?(?:[pP][-+]?[0-9]+)?(l|L)?(u|U)?)"),
 				new Mode().match("(-?)\\b\\d+(?:'\\d+)*(?:\\.\\d*(?:'\\d*)*)?(?:[eE][-+]?\\d+)?"))
 			.relevance(0);
+
+		// `#include` is the only preprocessor directive that takes an angle-bracket
+		// quoted header (`#include <header>`). Scoping that rule to `#include` keeps
+		// the greedy `<...>` match from eating a `>` that belongs to the body of
+		// another directive (e.g. `#define what do { cout << ">"; } while (0)`),
+		// which would otherwise leave an unbalanced `"` and break highlighting for
+		// the rest of the file. See issue #3505.
+		Mode PREPROCESSOR_INCLUDE = new Mode()
+			.scope("meta")
+			.begin("#\\s*include\\b")
+			.end("$")
+			.keywords(map("keyword", "include"))
+			.contains(
+				new Mode()
+					// the `\` at the end of a line signaling continuation
+					.begin("\\\\\\n"),
+				STRINGS,
+				new Mode()
+					.scope("string")
+					.begin("<.*?>"),
+				C_LINE_COMMENT_MODE,
+				hljs.C_BLOCK_COMMENT_MODE);
 
 		Mode PREPROCESSOR = new Mode()
 			.className("meta")
@@ -85,11 +115,12 @@ public final class C implements LanguageDefinition {
 					.begin("\\\\\\n")
 					.relevance(0),
 				hljs.inherit(STRINGS, new Mode().className("string")),
-				new Mode()
-					.className("string")
-					.begin("<.*?>"),
 				C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE);
+
+		List<Mode> PREPROCESSORS = list(
+			PREPROCESSOR_INCLUDE,
+			PREPROCESSOR);
 
 		Mode TITLE_MODE = new Mode()
 			.className("title")
@@ -97,6 +128,12 @@ public final class C implements LanguageDefinition {
 			.relevance(0);
 
 		String FUNCTION_TITLE = Regex.optional(NAMESPACE_RE) + hljs.IDENT_RE + "\\s*\\(";
+
+		// Bounded on purpose: an unbounded quantifier here consumes an arbitrarily
+		// long run of words, and when no function title follows it the engine retries
+		// the title at every token boundary of that run - quadratic in the size of
+		// the document.  See #4362.
+		Integer MAX_FUNCTION_TYPE_TOKENS = 12;
 
 		List<String> C_KEYWORDS = list(
 			"asm",
@@ -193,13 +230,7 @@ public final class C implements LanguageDefinition {
 					+ "strcpy strcspn strlen strncat strncmp strncpy strpbrk strrchr strspn strstr tanh tan "
 					+ "vfprintf vprintf vsprintf endl initializer_list unique_ptr");
 
-		List<Mode> EXPRESSION_CONTAINS = list(
-			PREPROCESSOR,
-			TYPES,
-			C_LINE_COMMENT_MODE,
-			hljs.C_BLOCK_COMMENT_MODE,
-			NUMBERS,
-			STRINGS);
+		List<Mode> EXPRESSION_CONTAINS = Js.<Mode>concat(Js.<Mode>list(), PREPROCESSORS, TYPES, C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, NUMBERS, STRINGS);
 
 		Mode EXPRESSION_CONTEXT = new Mode()
 			// This mode covers expression context where we can't expect a function
@@ -226,29 +257,23 @@ public final class C implements LanguageDefinition {
 			.relevance(0);
 
 		Mode FUNCTION_DECLARATION = new Mode()
-			.begin("(" + FUNCTION_TYPE_RE + "[\\*&\\s]+)+" + FUNCTION_TITLE)
+			.begin("(" + FUNCTION_TYPE_RE + "[\\*&\\s]+){1," + MAX_FUNCTION_TYPE_TOKENS + "}" + FUNCTION_TITLE)
 			.returnBegin(true)
 			.end("[{;=]")
 			.excludeEnd(true)
 			.keywords(KEYWORDS)
 			.illegal("[^\\w\\s\\*&:<>.]")
-			.contains(
-				new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), new Mode()
 					// to prevent it from being confused as the function title
 					.begin(DECLTYPE_AUTO_RE)
 					.keywords(KEYWORDS)
-					.relevance(0),
-				new Mode()
+					.relevance(0), new Mode()
 					.begin(FUNCTION_TITLE)
 					.returnBegin(true)
 					.contains(hljs.inherit(TITLE_MODE, new Mode().className("title.function")))
-					.relevance(0),
-				// allow for multiple declarations, e.g.:
-				// extern void f(int), g(char);
-				new Mode()
+					.relevance(0), new Mode()
 					.relevance(0)
-					.match(","),
-				new Mode()
+					.match(","), new Mode()
 					.className("params")
 					.begin("\\(")
 					.end("\\)")
@@ -272,11 +297,9 @@ public final class C implements LanguageDefinition {
 								hljs.C_BLOCK_COMMENT_MODE,
 								STRINGS,
 								NUMBERS,
-								TYPES)),
-				TYPES,
-				C_LINE_COMMENT_MODE,
-				hljs.C_BLOCK_COMMENT_MODE,
-				PREPROCESSOR);
+								TYPES)), TYPES, C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, PREPROCESSORS));
+			// allow for multiple declarations, e.g.:
+			// extern void f(int), g(char);
 
 		return new Mode()
 			.name("C")
@@ -286,12 +309,9 @@ public final class C implements LanguageDefinition {
 			// not be auto-detected to avoid auto-detect conflicts between C and C++
 			.disableAutodetect(true)
 			.illegal("</")
-			.contains(Js.<Mode>concat(Js.<Mode>list(), EXPRESSION_CONTEXT, FUNCTION_DECLARATION, EXPRESSION_CONTAINS, list(
-					PREPROCESSOR,
-					new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), EXPRESSION_CONTEXT, FUNCTION_DECLARATION, EXPRESSION_CONTAINS, Js.<Mode>concat(Js.<Mode>list(), PREPROCESSORS, new Mode()
 						.begin(hljs.IDENT_RE + "::")
-						.keywords(KEYWORDS),
-					new Mode()
+						.keywords(KEYWORDS), new Mode()
 						.className("class")
 						.beginKeywords("enum class struct union")
 						.end("[{;:<>=]")

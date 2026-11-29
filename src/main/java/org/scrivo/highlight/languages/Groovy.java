@@ -24,6 +24,8 @@ public final class Groovy implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		Mode NUMERIC = org.scrivo.highlight.languages.lib.Java.NUMERIC();
+
 		String IDENT_RE = "[A-Za-z0-9_$]+";
 		Mode COMMENT = variants(list(
 				hljs.C_LINE_COMMENT_MODE,
@@ -42,9 +44,10 @@ public final class Groovy implements LanguageDefinition {
 			.className("regexp")
 			.begin("~?\\/[^\\/\\n]+\\/")
 			.contains(hljs.BACKSLASH_ESCAPE);
-		Mode NUMBER = variants(list(
-				hljs.BINARY_NUMBER_MODE,
-				hljs.C_NUMBER_MODE), new Mode());
+
+		// Groovy uses the same numeric literal grammar as Java, including
+		// underscores as digit separators (e.g. 1_000, 0xFF_EC, 0b1010_0101).
+		Mode NUMBER = NUMERIC;
 		Mode STRING = variants(list(
 				new Mode()
 					.begin("\"\"\"")

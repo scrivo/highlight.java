@@ -28,9 +28,25 @@ public final class Java implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Mode NUMBER = org.scrivo.highlight.languages.lib.Java.NUMERIC();
 
+		// A Java identifier consisting of letters, digits, underscore or dollar sign, not beginning with a digit
 		String JAVA_IDENT_RE = "[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*";
-		String GENERIC_IDENT_RE = JAVA_IDENT_RE
-				+ recurRegex("(?:<" + JAVA_IDENT_RE + "~~~(?:\\s*,\\s*" + JAVA_IDENT_RE + "~~~)*>)?", new Js.RegExp("~~~", "g"), 2);
+
+		// Optional 1..n pairs of square brackets identifying an array type
+		String ARRAY_BRACKETS_OPTIONAL_RE = "(?:(?:\\s*\\[\\s*])+)?";
+
+		// A simple Java type: a type name, optionally followed by type arguments and/or array brackets
+		// '<@@@>' is replaced with the pattern for optional type arguments by recurRegex below.
+		String SIMPLE_TYPE_RE = JAVA_IDENT_RE + "<@@@>" + ARRAY_BRACKETS_OPTIONAL_RE;
+
+		// A bounded (? extends Number) or unbounded (?) wildcard type
+		String WILDCARD_TYPE_RE = "\\?(?:\\s+(?:extends|super)\\s+" + SIMPLE_TYPE_RE + ")?";
+
+		// A Java type argument, consisting of a wildcard or simple type
+		String TYPE_ARG_RE = "(?:" + WILDCARD_TYPE_RE + "|" + SIMPLE_TYPE_RE + ")";
+
+		// Pattern for optional generic type arguments in angle brackets with up to 2 levels of nested type arguments
+		String TYPE_ARGS_OPTIONAL_RE = recurRegex("(?:\\s*<\\s*" + TYPE_ARG_RE + "(?:\\s*,\\s*" + TYPE_ARG_RE + ")*\\s*>)?", new Js.RegExp("<@@@>", "g"), 2);
+
 		List<String> MAIN_KEYWORDS = list(
 			"synchronized",
 			"abstract",
@@ -162,16 +178,22 @@ public final class Java implements LanguageDefinition {
 					.match("non-sealed")
 					.scope("keyword"),
 				new Mode()
+					// Expression keywords prevent keyword-led expressions from being
+					// recognized as variable or method declarations.
+					.beginKeywords("new throw return else yield assert")
+					.relevance(0),
+				new Mode()
 					.begin(list(
-						Regex.concat("(?!else)", JAVA_IDENT_RE),
-						"\\s+",
 						JAVA_IDENT_RE,
-						"\\s+",
+						Regex.concat(TYPE_ARGS_OPTIONAL_RE, ARRAY_BRACKETS_OPTIONAL_RE, "\\s+"),
+						JAVA_IDENT_RE,
+						ARRAY_BRACKETS_OPTIONAL_RE,
+						"\\s*",
 						"=(?!=)"))
 					.className(scopes(
 						1, "type",
 						3, "variable",
-						5, "operator")),
+						6, "operator")),
 				new Mode()
 					.begin(list(
 						"record",
@@ -185,16 +207,14 @@ public final class Java implements LanguageDefinition {
 						hljs.C_LINE_COMMENT_MODE,
 						hljs.C_BLOCK_COMMENT_MODE),
 				new Mode()
-					// Expression keywords prevent 'keyword Name(...)' from being
-					// recognized as a function definition
-					.beginKeywords("new throw return else")
-					.relevance(0),
-				new Mode()
 					.begin(list(
-						"(?:" + GENERIC_IDENT_RE + "\\s+)",
-						hljs.UNDERSCORE_IDENT_RE,
+						JAVA_IDENT_RE,
+						Regex.concat(TYPE_ARGS_OPTIONAL_RE, ARRAY_BRACKETS_OPTIONAL_RE, "\\s+"),
+						JAVA_IDENT_RE,
 						"\\s*(?=\\()"))
-					.className(scopes(2, "title.function"))
+					.className(scopes(
+						1, "type",
+						3, "title.function"))
 					.keywords(KEYWORDS)
 					.contains(
 						new Mode()

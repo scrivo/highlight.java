@@ -239,8 +239,8 @@ public final class Ruby implements LanguageDefinition {
 				CLASS_REFERENCE,
 				METHOD_DEFINITION,
 				new Mode()
-					// swallow namespace qualifiers before symbols
-					.begin(hljs.IDENT_RE + "::"),
+					// swallow the scope resolution operator so `::` is not read as a symbol
+					.begin("::"),
 				new Mode()
 					.className("symbol")
 					.begin(hljs.UNDERSCORE_IDENT_RE + "(!|\\?)?:")

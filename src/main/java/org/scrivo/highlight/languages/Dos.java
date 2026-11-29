@@ -141,6 +141,7 @@ public final class Dos implements LanguageDefinition {
 			.name("Batch file (DOS)")
 			.aliases(
 				"bat",
+				"batch",
 				"cmd")
 			.case_insensitive(true)
 			.illegal("\\/\\*")

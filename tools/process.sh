@@ -7,7 +7,7 @@
 # Requires curl, node, a JDK (17+) and Maven.
 set -e
 
-HLJS_V="${1:-11.11.2}"
+HLJS_V="${1:-11.12.0}"
 HLJS_DL="https://api.github.com/repos/highlightjs/highlight.js/tarball/$HLJS_V"
 
 cd "$(dirname "$0")"

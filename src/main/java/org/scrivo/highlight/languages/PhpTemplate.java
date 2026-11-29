@@ -11,6 +11,9 @@ import org.scrivo.highlight.Mode;
  * Requires: xml.js, php.js
  * Author: Josh Goebel &lt;hello&#64;joshgoebel.com&gt;
  * Website: https://www.php.net
+ * Description: Use this for HTML (or other markup) with embedded PHP, i.e. code
+ * that includes the `&lt;?php ... ?&gt;` (or `&lt;?= ... ?&gt;`) tags. For
+ * plain PHP code without the surrounding tags, use `php` instead.
  * Category: common
  */
 public final class PhpTemplate implements LanguageDefinition {

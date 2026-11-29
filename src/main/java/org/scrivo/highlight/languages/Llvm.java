@@ -113,6 +113,7 @@ public final class Llvm implements LanguageDefinition {
 				// another language than an actual comment
 				hljs.COMMENT(";\\s*$", null, new Mode().relevance(0)),
 				hljs.COMMENT(";", "$"),
+				hljs.C_BLOCK_COMMENT_MODE,
 				new Mode()
 					.className("string")
 					.begin("\"")

@@ -32,10 +32,10 @@ public final class Rust implements LanguageDefinition {
 
 		// ============================================
 		Mode FUNCTION_INVOKE = new Mode()
-			.className("title.function.invoke")
+			.scope("title.function.invoke")
 			.relevance(0)
-			.begin(Regex.concat("\\b", "(?!let|for|while|if|else|match\\b)", IDENT_RE, Regex.lookahead("\\s*\\(")));
-		String NUMBER_SUFFIX = "([ui](8|16|32|64|128|size)|f(32|64))?";
+			.begin(Regex.concat("\\b", "(?!(?:let|for|while|if|else|match)\\b)", IDENT_RE, Regex.lookahead("\\s*\\(")));
+		String NUMBER_SUFFIX = "([ui](8|16|32|64|128|size)|f(16|32|64|128))?";
 		List<String> KEYWORDS = list(
 			"abstract",
 			"as",
@@ -69,6 +69,7 @@ public final class Rust implements LanguageDefinition {
 			"override",
 			"priv",
 			"pub",
+			"raw",
 			"ref",
 			"return",
 			"self",
@@ -176,8 +177,10 @@ public final class Rust implements LanguageDefinition {
 			"u64",
 			"u128",
 			"usize",
+			"f16",
 			"f32",
 			"f64",
+			"f128",
 			"str",
 			"char",
 			"bool",
@@ -203,7 +206,7 @@ public final class Rust implements LanguageDefinition {
 						.begin("b?\"")
 						.set("illegal", null)),
 				new Mode()
-					.className("symbol")
+					.scope("symbol")
 					// negative lookahead to avoid matching `'`
 					.begin("'[a-zA-Z_][a-zA-Z0-9_]*(?!')"),
 				new Mode()
@@ -216,9 +219,9 @@ public final class Rust implements LanguageDefinition {
 							.contains(
 								new Mode()
 									.scope("char.escape")
-									.match("\\\\('|\\w|x\\w{2}|u\\w{4}|U\\w{8})"))),
+									.match("\\\\('|\"|\\\\|\\w|x\\w{2}|u\\w{4}|U\\w{8})"))),
 				new Mode()
-					.className("number")
+					.scope("number")
 					.variants(
 						new Mode().begin("\\b0b([01_]+)" + NUMBER_SUFFIX),
 						new Mode().begin("\\b0o([0-7_]+)" + NUMBER_SUFFIX),
@@ -229,19 +232,27 @@ public final class Rust implements LanguageDefinition {
 					.relevance(0),
 				new Mode()
 					.begin(list(
+						"\\bsafe",
+						"\\s+",
+						"extern"))
+					.scope(scopes(
+						1, "keyword",
+						3, "keyword")),
+				new Mode()
+					.begin(list(
 						"fn",
 						"\\s+",
 						UNDERSCORE_IDENT_RE))
-					.className(scopes(
+					.scope(scopes(
 						1, "keyword",
 						3, "title.function")),
 				new Mode()
-					.className("meta")
+					.scope("meta")
 					.begin("#!?\\[")
 					.end("\\]")
 					.contains(
 						new Mode()
-							.className("string")
+							.scope("string")
 							.begin("\"")
 							.end("\"")
 							.contains(hljs.BACKSLASH_ESCAPE)),
@@ -251,7 +262,7 @@ public final class Rust implements LanguageDefinition {
 						"\\s+",
 						"(?:mut\\s+)?",
 						UNDERSCORE_IDENT_RE))
-					.className(scopes(
+					.scope(scopes(
 						1, "keyword",
 						3, "keyword",
 						4, "variable")),
@@ -263,7 +274,7 @@ public final class Rust implements LanguageDefinition {
 						UNDERSCORE_IDENT_RE,
 						"\\s+",
 						"in"))
-					.className(scopes(
+					.scope(scopes(
 						1, "keyword",
 						3, "variable",
 						5, "keyword")),
@@ -272,7 +283,7 @@ public final class Rust implements LanguageDefinition {
 						"type",
 						"\\s+",
 						UNDERSCORE_IDENT_RE))
-					.className(scopes(
+					.scope(scopes(
 						1, "keyword",
 						3, "title.class")),
 				new Mode()
@@ -280,7 +291,7 @@ public final class Rust implements LanguageDefinition {
 						"(?:trait|enum|struct|union|impl|for)",
 						"\\s+",
 						UNDERSCORE_IDENT_RE))
-					.className(scopes(
+					.scope(scopes(
 						1, "keyword",
 						3, "title.class")),
 				new Mode()
@@ -290,7 +301,7 @@ public final class Rust implements LanguageDefinition {
 						"built_in", BUILTINS,
 						"type", TYPES)),
 				new Mode()
-					.className("punctuation")
+					.scope("punctuation")
 					.begin("->"),
 				FUNCTION_INVOKE);
 	}

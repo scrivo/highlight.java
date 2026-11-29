@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.11.2";
+	public static final String HIGHLIGHT_JS_VERSION = "11.12.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -75,7 +75,7 @@ public final class Registry {
 		add(languages, aliases, classes, "django", Django.class, Django::new, "jinja");
 		add(languages, aliases, classes, "dns", Dns.class, Dns::new, "bind", "zone");
 		add(languages, aliases, classes, "dockerfile", Dockerfile.class, Dockerfile::new, "docker");
-		add(languages, aliases, classes, "dos", Dos.class, Dos::new, "bat", "cmd");
+		add(languages, aliases, classes, "dos", Dos.class, Dos::new, "bat", "batch", "cmd");
 		add(languages, aliases, classes, "dsconfig", Dsconfig.class, Dsconfig::new);
 		add(languages, aliases, classes, "dts", Dts.class, Dts::new);
 		add(languages, aliases, classes, "dust", Dust.class, Dust::new, "dst");
@@ -89,6 +89,7 @@ public final class Registry {
 		add(languages, aliases, classes, "fix", Fix.class, Fix::new);
 		add(languages, aliases, classes, "flix", Flix.class, Flix::new);
 		add(languages, aliases, classes, "fortran", Fortran.class, Fortran::new, "f90", "f95");
+		add(languages, aliases, classes, "freedesktop", Freedesktop.class, Freedesktop::new, "desktop", "systemd");
 		add(languages, aliases, classes, "fsharp", Fsharp.class, Fsharp::new, "fs", "f#");
 		add(languages, aliases, classes, "gams", Gams.class, Gams::new, "gms");
 		add(languages, aliases, classes, "gauss", Gauss.class, Gauss::new, "gss");
@@ -118,7 +119,7 @@ public final class Registry {
 		add(languages, aliases, classes, "json", Json.class, Json::new, "jsonc", "json5");
 		add(languages, aliases, classes, "julia", Julia.class, Julia::new);
 		add(languages, aliases, classes, "julia-repl", JuliaRepl.class, JuliaRepl::new, "jldoctest");
-		add(languages, aliases, classes, "kotlin", Kotlin.class, Kotlin::new, "kt", "kts");
+		add(languages, aliases, classes, "kotlin", Kotlin.class, Kotlin::new, "kt", "kts", "ktm", "ktx");
 		add(languages, aliases, classes, "lasso", Lasso.class, Lasso::new, "ls", "lassoscript");
 		add(languages, aliases, classes, "latex", Latex.class, Latex::new, "tex");
 		add(languages, aliases, classes, "ldif", Ldif.class, Ldif::new);

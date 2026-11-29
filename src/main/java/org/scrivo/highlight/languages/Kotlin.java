@@ -117,7 +117,9 @@ public final class Kotlin implements LanguageDefinition {
 			.name("Kotlin")
 			.aliases(
 				"kt",
-				"kts")
+				"kts",
+				"ktm",
+				"ktx")
 			.keywords(KEYWORDS)
 			.contains(
 				hljs.COMMENT("/\\*\\*", "\\*/", new Mode()

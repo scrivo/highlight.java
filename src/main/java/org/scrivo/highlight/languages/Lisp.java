@@ -41,8 +41,8 @@ public final class Lisp implements LanguageDefinition {
 		Mode STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null));
 		Mode COMMENT = hljs.COMMENT(";", "$", new Mode().relevance(0));
 		Mode VARIABLE = new Mode()
-			.begin("\\*")
-			.end("\\*");
+			.scope("variable")
+			.match("\\*[^\\s()*]+\\*");
 		Mode KEYWORD = new Mode()
 			.className("symbol")
 			.begin("[:&]" + LISP_IDENT_RE);

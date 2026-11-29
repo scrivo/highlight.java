@@ -49,6 +49,7 @@ public final class Python implements LanguageDefinition {
 			"in",
 			"is",
 			"lambda",
+			"lazy",
 			"match",
 			"nonlocal|10",
 			"not",
@@ -64,7 +65,9 @@ public final class Python implements LanguageDefinition {
 		List<String> BUILT_INS = list(
 			"__import__",
 			"abs",
+			"aiter",
 			"all",
+			"anext",
 			"any",
 			"ascii",
 			"bin",
@@ -87,6 +90,7 @@ public final class Python implements LanguageDefinition {
 			"filter",
 			"float",
 			"format",
+			"frozendict",
 			"frozenset",
 			"getattr",
 			"globals",
@@ -119,6 +123,7 @@ public final class Python implements LanguageDefinition {
 			"repr",
 			"reversed",
 			"round",
+			"sentinel",
 			"set",
 			"setattr",
 			"slice",
@@ -199,7 +204,7 @@ public final class Python implements LanguageDefinition {
 						PROMPT)
 					.relevance(10),
 				new Mode()
-					.begin("([fF][rR]|[rR][fF]|[fF])'''")
+					.begin("([fFtT][rR]|[rR][fFtT]|[fFtT])'''")
 					.end("'''")
 					.contains(
 						hljs.BACKSLASH_ESCAPE,
@@ -207,7 +212,7 @@ public final class Python implements LanguageDefinition {
 						LITERAL_BRACKET,
 						SUBST),
 				new Mode()
-					.begin("([fF][rR]|[rR][fF]|[fF])\"\"\"")
+					.begin("([fFtT][rR]|[rR][fFtT]|[fFtT])\"\"\"")
 					.end("\"\"\"")
 					.contains(
 						hljs.BACKSLASH_ESCAPE,
@@ -229,14 +234,14 @@ public final class Python implements LanguageDefinition {
 					.begin("([bB]|[bB][rR]|[rR][bB])\"")
 					.end("\""),
 				new Mode()
-					.begin("([fF][rR]|[rR][fF]|[fF])'")
+					.begin("([fFtT][rR]|[rR][fFtT]|[fFtT])'")
 					.end("'")
 					.contains(
 						hljs.BACKSLASH_ESCAPE,
 						LITERAL_BRACKET,
 						SUBST),
 				new Mode()
-					.begin("([fF][rR]|[rR][fF]|[fF])\"")
+					.begin("([fFtT][rR]|[rR][fFtT]|[fFtT])\"")
 					.end("\"")
 					.contains(
 						hljs.BACKSLASH_ESCAPE,

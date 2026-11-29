@@ -2,6 +2,8 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -18,34 +20,85 @@ public final class Gherkin implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		Mode VARIABLE = new Mode()
+			.scope("variable")
+			.begin("<[^>\\s]+>");
+
+		// Leading indent is part of multi-match (unscoped); Gherkin keywords are line-head only.
+		// https://cucumber.io/docs/gherkin/reference/
+		String LINE_START = "^[ \\t]*";
+
+		Mode STEP_KEYWORDS = new Mode()
+			.begin(list(
+				LINE_START,
+				"\\b(?:Given|When|Then|And|But)\\b"))
+			.beginScope(scopes(2, "keyword"))
+			.end("$")
+			.contains(
+				VARIABLE,
+				hljs.QUOTE_STRING_MODE);
+
+		Mode STAR_STEP = new Mode()
+			.begin(list(
+				LINE_START,
+				"\\*(?=[ \\t])"))
+			.beginScope(scopes(2, "keyword"))
+			.end("$")
+			.contains(
+				VARIABLE,
+				hljs.QUOTE_STRING_MODE);
+
 		return new Mode()
 			.name("Gherkin")
 			.aliases("feature")
-			.keywords("Feature Background Ability Business Need Scenario Scenarios Scenario Outline Scenario Template Examples Given And Then But When")
+			// No global keywords — they are line-head structural tokens only
 			.contains(
 				new Mode()
-					.className("symbol")
-					.begin("\\*")
-					.relevance(0),
+					.scope("comment")
+					.begin("^[ \\t]*#")
+					.end("$"),
 				new Mode()
-					.className("meta")
-					.begin("@[^@\\s]+"),
+					// One or more tags on a line (after optional indent)
+					.begin(list(
+						LINE_START,
+						"@[^@\\s]+(?:[ \\t]+@[^@\\s]+)*"))
+					.beginScope(scopes(2, "meta")),
 				new Mode()
-					.begin("\\|")
-					.end("\\|\\w*$")
-					.contains(
+					.scope("string")
+					.variants(
 						new Mode()
-							.className("string")
-							.begin("[^|]+")),
+							// Optional content type after opener, e.g. """markdown
+							// Closer must be alone on the line (indent + delimiter only).
+							.begin("^[ \\t]*\"\"\"\\w*")
+							.end("^[ \\t]*\"\"\"[ \\t]*$"),
+						new Mode()
+							.begin("^[ \\t]*```\\w*")
+							.end("^[ \\t]*```[ \\t]*$")),
 				new Mode()
-					.className("variable")
-					.begin("<")
-					.end(">"),
-				hljs.HASH_COMMENT_MODE,
+					// "Business Need" and "Ability" are English dialect aliases, not primary keywords:
+					// https://cucumber.io/docs/gherkin/languages/#gherkin-dialect-en-content
+					.begin(list(
+						LINE_START,
+						"(Feature|Business Need|Ability|Rule|Examples?|Scenario(?:s| Outline| Template)?|Background)",
+						":"))
+					.beginScope(scopes(
+						2, "keyword",
+						3, "punctuation"))
+					.end("$")
+					.contains(
+						VARIABLE,
+						hljs.QUOTE_STRING_MODE),
+				STEP_KEYWORDS,
+				STAR_STEP,
 				new Mode()
-					.className("string")
-					.begin("\"\"\"")
-					.end("\"\"\""),
-				hljs.QUOTE_STRING_MODE);
+					// Data tables: line-head `| … |` rows (Gherkin secondary keyword)
+					.begin("^[ \\t]*\\|")
+					.end("$")
+					.contains(
+						VARIABLE,
+						new Mode()
+							// Text runs between pipes; `<vars>` matched first above
+							.scope("string")
+							.match("[^|<\\n]+")));
 	}
 }

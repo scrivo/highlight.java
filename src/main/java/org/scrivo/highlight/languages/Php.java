@@ -19,6 +19,10 @@ import org.scrivo.highlight.Regex;
  * Author: Victor Karamzin &lt;Victor.Karamzin&#64;enterra-inc.com&gt;
  * Contributors: Evgeny Stepanischev &lt;imbolk&#64;gmail.com&gt;, Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
  * Website: https://www.php.net
+ * Description: Use this for plain PHP code, i.e. code that does not include the
+ * surrounding `&lt;?php ... ?&gt;` tags. If your snippet mixes PHP with
+ * HTML markup and the opening/closing tags, use `php-template`
+ * instead.
  * Category: common
  */
 public final class Php implements LanguageDefinition {
