@@ -77,7 +77,7 @@ class HighlightUtilitiesTest {
 		var split = HighlightUtilities.splitCodeIntoArray(this.hl.highlight("php", raw).getValue());
 
 		Assertions.assertEquals(List.of("<span class=\"hljs-comment\">// ✅ ...</span>",
-				"<span class=\"hljs-variable\">$user</span> = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">\\stdClass</span>();",
+				"<span class=\"hljs-variable\">$user</span> = <span class=\"hljs-keyword\">new</span> \\<span class=\"hljs-built_in\">stdClass</span>();",
 				"<span class=\"hljs-variable\">$isUserPending</span> = <span class=\"hljs-variable\">$user</span>-&gt;<span class=\"hljs-title function_ invoke__\">isStatus</span>(<span class=\"hljs-string\">&#x27;pending&#x27;</span>);"),
 				split);
 	}
@@ -102,7 +102,7 @@ class HighlightUtilitiesTest {
 		var split = HighlightUtilities.splitCodeIntoArray(this.hl.highlight("xml", raw).getValue());
 
 		Assertions.assertEquals(List.of(
-				"<span class=\"hljs-meta\">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;</span>",
+				"<span class=\"hljs-meta\">&lt;?xml version=<span class=\"hljs-string\">&quot;1.0&quot;</span> encoding=<span class=\"hljs-string\">&quot;utf-8&quot;</span> ?&gt;</span>",
 				"               <span class=\"hljs-tag\">&lt;<span class=\"hljs-name\">tag</span> <span class=\"hljs-attr\">a</span>=<span class=\"hljs-string\">&quot;t&quot;</span></span>",
 				"<span class=\"hljs-tag\">                        <span class=\"hljs-attr\">b</span>=<span class=\"hljs-string\">&quot;t&quot;</span>&gt;</span>",
 				"                 <span class=\"hljs-tag\">&lt;/<span class=\"hljs-name\">tag</span>&gt;</span>"),
@@ -121,7 +121,7 @@ class HighlightUtilitiesTest {
 		var split = HighlightUtilities.splitCodeIntoArray(this.hl.highlight("xml", raw).getValue());
 
 		Assertions.assertEquals(List.of(
-				"<span class=\"hljs-meta\">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;</span>",
+				"<span class=\"hljs-meta\">&lt;?xml version=<span class=\"hljs-string\">&quot;1.0&quot;</span> encoding=<span class=\"hljs-string\">&quot;utf-8&quot;</span> ?&gt;</span>",
 				"<span class=\"hljs-tag\">&lt;<span class=\"hljs-name\">nlog</span> <span class=\"hljs-attr\">xmlns</span>=<span class=\"hljs-string\">&quot;http://www.nlog-project.org/schemas/NLog.xsd&quot;</span></span>",
 				"<span class=\"hljs-tag\">      <span class=\"hljs-attr\">xmlns:xsi</span>=<span class=\"hljs-string\">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span></span>",
 				"<span class=\"hljs-tag\">      <span class=\"hljs-attr\">xsi:schemaLocation</span>=<span class=\"hljs-string\">&quot;http://www.nlog-project.org/schemas/NLog.xsd NLog.xsd&quot;</span></span>",
