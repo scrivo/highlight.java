@@ -90,10 +90,10 @@ class LanguageDefinitionTest {
 				() -> hl.highlight("zero-width-illegal", "foo bar\nfoo", true));
 
 		// the character after the zero width match is skipped; since highlight.js
-		// 11.11.0 a newline is kept in its place, also for the match at the end of the
-		// code
+		// 11.11.0 a newline is kept in its place, but not for the match at the end of
+		// the code (since 11.11.2)
 		Assertions.assertEquals(
-				"<span class=\"hljs-keyword\">foo</span> bar\n<span class=\"hljs-keyword\">foo</span>\n",
+				"<span class=\"hljs-keyword\">foo</span> bar\n<span class=\"hljs-keyword\">foo</span>",
 				result.getValue());
 	}
 
