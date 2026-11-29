@@ -151,4 +151,5 @@ class CodePages {
 				</html>
 				""", Map.of("title", Html.escape(title), "head", head, "body", body));
 	}
+
 }

@@ -403,7 +403,8 @@ public final class JsRegex {
 				out.append(inClass ? "B" : JsRegex.NOT_WORD_BOUNDARY);
 				return i + 1;
 			case 'p', 'P': {
-				var close = i + 2 < this.length && this.source.charAt(i + 2) == '{' ? this.source.indexOf('}', i + 3) : -1;
+				var close = i + 2 < this.length && this.source.charAt(i + 2) == '{' ? this.source.indexOf('}', i + 3)
+						: -1;
 				if (!this.unicode || close < 0) {
 					out.append(next);
 					return i + 1;

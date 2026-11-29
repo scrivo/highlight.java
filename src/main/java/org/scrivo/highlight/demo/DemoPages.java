@@ -404,4 +404,5 @@ class DemoPages {
 		return value == Math.rint(value) && !Double.isInfinite(value) ? String.valueOf((long) value)
 				: String.valueOf(value);
 	}
+
 }

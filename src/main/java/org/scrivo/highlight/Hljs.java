@@ -92,11 +92,8 @@ public final class Hljs {
 		this.C_NUMBER_MODE = new Mode().scope("number").begin(this.C_NUMBER_RE).relevance(0);
 		this.BINARY_NUMBER_MODE = new Mode().scope("number").begin(this.BINARY_NUMBER_RE).relevance(0);
 		// one mode since highlight.js 11.9.0, without an illegal newline
-		this.REGEXP_MODE = new Mode().scope("regexp")
-				.begin("\\/(?=[^/\\n]*\\/)")
-				.end("\\/[gimuy]*")
-				.contains(this.BACKSLASH_ESCAPE,
-						new Mode().begin("\\[").end("\\]").relevance(0).contains(this.BACKSLASH_ESCAPE));
+		this.REGEXP_MODE = new Mode().scope("regexp").begin("\\/(?=[^/\\n]*\\/)").end("\\/[gimuy]*").contains(
+				this.BACKSLASH_ESCAPE, new Mode().begin("\\[").end("\\]").relevance(0).contains(this.BACKSLASH_ESCAPE));
 		this.TITLE_MODE = new Mode().scope("title").begin(this.IDENT_RE).relevance(0);
 		this.UNDERSCORE_TITLE_MODE = new Mode().scope("title").begin(this.UNDERSCORE_IDENT_RE).relevance(0);
 		this.METHOD_GUARD = new Mode()

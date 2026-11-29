@@ -82,8 +82,8 @@ public class Mode {
 	public Boolean case_insensitive;
 
 	/**
-	 * Whether the regular expressions of the language use the JavaScript
-	 * {@code u} flag, for Unicode property escapes like {@code \p{L}}.
+	 * Whether the regular expressions of the language use the JavaScript {@code u}
+	 * flag, for Unicode property escapes like {@code \p{L}}.
 	 */
 	public Boolean unicodeRegex;
 
@@ -663,11 +663,11 @@ public class Mode {
 				|| this.extra != null && this.extra.containsKey(key);
 	}
 
-	private static final List<String> PROPERTIES = List.of("name", "aliases", "case_insensitive", "unicodeRegex", "disableAutodetect",
-			"supersetOf", "classNameAliases", "compilerExtensions", "className", "scope", "beginScope", "endScope",
-			"match", "beforeMatch", "begin", "end", "beginKeywords", "endsWithParent", "endsParent", "keywords",
-			"illegal", "excludeBegin", "excludeEnd", "returnBegin", "returnEnd", "contains", "starts", "variants",
-			"relevance", "subLanguage", "skip", "on:begin", "on:end");
+	private static final List<String> PROPERTIES = List.of("name", "aliases", "case_insensitive", "unicodeRegex",
+			"disableAutodetect", "supersetOf", "classNameAliases", "compilerExtensions", "className", "scope",
+			"beginScope", "endScope", "match", "beforeMatch", "begin", "end", "beginKeywords", "endsWithParent",
+			"endsParent", "keywords", "illegal", "excludeBegin", "excludeEnd", "returnBegin", "returnEnd", "contains",
+			"starts", "variants", "relevance", "subLanguage", "skip", "on:begin", "on:end");
 
 	/**
 	 * Removes a property, like {@code delete mode[key]} in JavaScript: unlike
