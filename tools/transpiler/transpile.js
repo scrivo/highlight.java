@@ -956,7 +956,7 @@ class Emitter {
             if (method === 'has' && objType === 'stringset') return 'boolean';
             if (method === 'slice') return objType === 'string' ? 'string' : objType;
             if (method === 'reverse') return objType;
-            if (['join', 'trim', 'replace', 'toString', 'substr', 'toLowerCase', 'toUpperCase'].includes(method)) return 'string';
+            if (['join', 'trim', 'replace', 'toString', 'substr', 'substring', 'toLowerCase', 'toUpperCase'].includes(method)) return 'string';
         }
         if (callee.type === 'Identifier') {
             const imp = !this.lookup(callee.name) && this.imports_.get(callee.name);
@@ -2439,11 +2439,12 @@ class Emitter {
                 this.use('Js');
 
                 return call('reverse', [self()], indent);
-            case 'substr': {
-                if (objType !== 'string') throw new TranspileError('Unsupported substr', node);
+            case 'substr':
+            case 'substring': {
+                if (objType !== 'string') throw new TranspileError('Unsupported ' + method, node);
                 this.use('Js');
 
-                return call('substr', [self()].concat(args.map((a) => this.emitValue(a, indent, 'number'))), indent);
+                return call(method, [self()].concat(args.map((a) => this.emitValue(a, indent, 'number'))), indent);
             }
             case 'slice': {
                 if (objType === 'string') {
