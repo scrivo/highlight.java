@@ -26,16 +26,16 @@ public final class Sql implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Mode COMMENT_MODE = hljs.COMMENT("--", "$");
 		Mode STRING = new Mode()
-			.className("string")
+			.scope("string")
 			.variants(
 				new Mode()
 					.begin("'")
 					.end("'")
-					.contains(new Mode().begin("''")));
+					.contains(new Mode().match("''")));
 		Mode QUOTED_IDENTIFIER = new Mode()
 			.begin("\"")
 			.end("\"")
-			.contains(new Mode().begin("\"\""));
+			.contains(new Mode().match("\"\""));
 
 		List<String> LITERALS = list(
 			"true",
@@ -591,18 +591,23 @@ public final class Sql implements LanguageDefinition {
 		List<String> KEYWORDS = filter(Js.<String>concat(Js.<String>list(), RESERVED_WORDS, NON_RESERVED_WORDS), keyword -> !RESERVED_FUNCTIONS.contains(keyword));
 
 		Mode VARIABLE = new Mode()
-			.className("variable")
-			.begin("@[a-z0-9][a-z0-9_]*");
+			.scope("variable")
+			.match("@[a-z0-9][a-z0-9_]*");
 
 		Mode OPERATOR = new Mode()
-			.className("operator")
-			.begin("[-+*/=%^~]|&&?|\\|\\|?|!=?|<(?:=>?|<|>)?|>[>=]?")
+			.scope("operator")
+			.match("[-+*/=%^~]|&&?|\\|\\|?|!=?|<(?:=>?|<|>)?|>[>=]?")
 			.relevance(0);
 
 		Mode FUNCTION_CALL = new Mode()
-			.begin(Regex.concat("\\b", Regex.either(FUNCTIONS.toArray(new String[0])), "\\s*\\("))
+			.match(Regex.concat("\\b", Regex.either(FUNCTIONS.toArray(new String[0])), "\\s*\\("))
 			.relevance(0)
 			.keywords(objectMap("built_in", FUNCTIONS));
+
+		Mode MULTI_WORD_KEYWORDS = new Mode()
+			.scope("keyword")
+			.match(kws_to_regex(COMBOS))
+			.relevance(0);
 
 		return new Mode()
 			.name("SQL")
@@ -617,16 +622,9 @@ public final class Sql implements LanguageDefinition {
 				"built_in", POSSIBLE_WITHOUT_PARENS))
 			.contains(
 				new Mode()
-					.begin(Regex.either(COMBOS.toArray(new String[0])))
-					.relevance(0)
-					.keywords(objectMap(
-						"$pattern", "[\\w\\.]+",
-						"keyword", Js.<String>concat(KEYWORDS, COMBOS),
-						"literal", LITERALS,
-						"type", TYPES)),
-				new Mode()
-					.className("type")
-					.begin(Regex.either(MULTI_WORD_TYPES.toArray(new String[0]))),
+					.scope("type")
+					.match(kws_to_regex(MULTI_WORD_TYPES)),
+				MULTI_WORD_KEYWORDS,
 				FUNCTION_CALL,
 				VARIABLE,
 				STRING,
@@ -635,6 +633,14 @@ public final class Sql implements LanguageDefinition {
 				hljs.C_BLOCK_COMMENT_MODE,
 				COMMENT_MODE,
 				OPERATOR);
+	}
+
+	// turns a multi-word keyword combo into a regex that doesn't
+	// care about extra whitespace etc.
+	// input: "START QUERY"
+	// output: /\bSTART\s+QUERY\b/
+	private static String kws_to_regex(List<String> list) {
+		return Regex.concat("\\b", Regex.either(map(list, kw -> replaceRegex(kw, "\\s+", "\\s+", false)).toArray(new String[0])), "\\b");
 	}
 
 	// keywords with less than 3 letters are reduced in relevancy

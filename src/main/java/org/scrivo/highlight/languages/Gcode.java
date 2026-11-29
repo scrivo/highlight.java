@@ -6,11 +6,14 @@ import static org.scrivo.highlight.Js.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.scrivo.highlight.Hljs;
-import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
+import org.scrivo.highlight.Match;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
+import org.scrivo.highlight.Response;
 
 /**
  * Language: G-code (ISO 6983)
@@ -25,48 +28,122 @@ public final class Gcode implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
-		String GCODE_IDENT_RE = "[A-Z_][A-Z0-9_.]*";
-		String GCODE_CLOSE_RE = "%";
-		Map<String, String> GCODE_KEYWORDS = map(
-			"$pattern", GCODE_IDENT_RE,
-			"keyword", "IF DO WHILE ENDWHILE CALL ENDIF SUB ENDSUB GOTO REPEAT ENDREPEAT "
-					+ "EQ LT GT NE GE LE OR XOR");
-		Mode GCODE_START = new Mode()
-			.className("meta")
-			.begin("([O])([0-9]+)");
-		Mode NUMBER = hljs.inherit(hljs.C_NUMBER_MODE, new Mode().begin("([-+]?((\\.\\d+)|(\\d+)(\\.\\d*)?))|" + hljs.C_NUMBER_RE));
+		Map<String, Object> GCODE_KEYWORDS = objectMap(
+			"$pattern", "[A-Z]+|%",
+			"keyword", list(
+				// conditions
+				"THEN",
+				"ELSE",
+				"ENDIF",
+				"IF",
+				// controls
+				"GOTO",
+				"DO",
+				"WHILE",
+				"WH",
+				"END",
+				"CALL",
+				// scoping
+				"SUB",
+				"ENDSUB",
+				// comparisons
+				"EQ",
+				"NE",
+				"LT",
+				"GT",
+				"LE",
+				"GE",
+				"AND",
+				"OR",
+				"XOR",
+				// start/end of program
+				"%"),
+			"built_in", list(
+				"ATAN",
+				"ABS",
+				"ACOS",
+				"ASIN",
+				"COS",
+				"EXP",
+				"FIX",
+				"FUP",
+				"ROUND",
+				"LN",
+				"SIN",
+				"SQRT",
+				"TAN",
+				"EXISTS"));
+
+		// TODO: post v12 lets use look-behind, until then \b and a callback filter will be used
+		// const LETTER_BOUNDARY_RE = /(?<![A-Z])/;
+		String LETTER_BOUNDARY_RE = "\\b";
+
+		String NUMBER_RE = "[+-]?((\\.\\d+)|(\\d+)(\\.\\d*)?)";
+
+		String GENERAL_MISC_FUNCTION_RE = "[GM]\\s*\\d+(\\.\\d+)?";
+		String TOOLS_RE = "T\\s*\\d+";
+		String SUBROUTINE_RE = "O\\s*\\d+";
+		String SUBROUTINE_NAMED_RE = "O<.+>";
+		String AXES_RE = "[ABCUVWXYZ]\\s*";
+		String PARAMETERS_RE = "[FHIJKPQRS]\\s*";
+
 		List<Mode> GCODE_CODE = list(
-			hljs.C_LINE_COMMENT_MODE,
-			hljs.C_BLOCK_COMMENT_MODE,
+			// comments
 			hljs.COMMENT("\\(", "\\)"),
-			NUMBER,
-			hljs.inherit(hljs.APOS_STRING_MODE, new Mode().set("illegal", null)),
-			hljs.inherit(hljs.QUOTE_STRING_MODE, new Mode().set("illegal", null)),
+			hljs.COMMENT(";", "$"),
+			hljs.APOS_STRING_MODE,
+			hljs.QUOTE_STRING_MODE,
+			hljs.C_NUMBER_MODE,
+			// gcodes
 			new Mode()
-				.className("name")
-				.begin("([G])([0-9]+\\.?[0-9]?)"),
-			new Mode()
-				.className("name")
-				.begin("([M])([0-9]+\\.?[0-9]?)"),
-			new Mode()
-				.className("attr")
-				.begin("(VC|VS|#)")
-				.end("(\\d+)"),
-			new Mode()
-				.className("attr")
-				.begin("(VZOFX|VZOFY|VZOFZ)"),
-			new Mode()
-				.className("built_in")
-				.begin("(ATAN|ABS|ACOS|ASIN|SIN|COS|EXP|FIX|FUP|ROUND|LN|TAN)(\\[)")
-				.contains(NUMBER)
-				.end("\\]"),
-			new Mode()
-				.className("symbol")
+				.scope("title.function")
 				.variants(
+					// G General functions: G0, G5.1, G5.2, …
+					// M Misc functions: M0, M55.6, M199, …
+					new Mode().match(Regex.concat(LETTER_BOUNDARY_RE, GENERAL_MISC_FUNCTION_RE)),
 					new Mode()
-						.begin("N")
-						.end("\\d+")
-						.illegal("\\W")));
+						.begin(GENERAL_MISC_FUNCTION_RE)
+						.onBegin((match_, response_) -> LETTER_BOUNDARY_CALLBACK(match_, response_)),
+					// T Tools
+					new Mode().match(Regex.concat(LETTER_BOUNDARY_RE, TOOLS_RE)),
+					new Mode()
+						.begin(TOOLS_RE)
+						.onBegin((match_, response_) -> LETTER_BOUNDARY_CALLBACK(match_, response_))),
+			new Mode()
+				.scope("symbol")
+				.variants(
+					// O Subroutine ID: O100, O110, …
+					new Mode().match(Regex.concat(LETTER_BOUNDARY_RE, SUBROUTINE_RE)),
+					new Mode()
+						.begin(SUBROUTINE_RE)
+						.onBegin((match_, response_) -> LETTER_BOUNDARY_CALLBACK(match_, response_)),
+					// O Subroutine name: O<some>, …
+					new Mode().match(Regex.concat(LETTER_BOUNDARY_RE, SUBROUTINE_NAMED_RE)),
+					new Mode()
+						.begin(SUBROUTINE_NAMED_RE)
+						.onBegin((match_, response_) -> LETTER_BOUNDARY_CALLBACK(match_, response_)),
+					// Checksum at end of line: *71, *199, …
+					new Mode().match("\\*\\s*\\d+\\s*$")),
+			new Mode()
+				.scope("operator") // N Line number: N1, N2, N1020, …
+				.match("^N\\s*\\d+"),
+			new Mode()
+				.scope("variable")
+				.match("-?#\\s*\\d+"),
+			new Mode()
+				.scope("property") // Physical axes,
+				.variants(
+					new Mode().match(Regex.concat(LETTER_BOUNDARY_RE, AXES_RE, NUMBER_RE)),
+					new Mode()
+						.begin(Regex.concat(AXES_RE, NUMBER_RE))
+						.onBegin((match_, response_) -> LETTER_BOUNDARY_CALLBACK(match_, response_))),
+			new Mode()
+				.scope("params") // Different types of parameters
+				.variants(
+					new Mode().match(Regex.concat(LETTER_BOUNDARY_RE, PARAMETERS_RE, NUMBER_RE)),
+					new Mode()
+						.begin(Regex.concat(PARAMETERS_RE, NUMBER_RE))
+						.onBegin((match_, response_) -> LETTER_BOUNDARY_CALLBACK(match_, response_))));
 
 		return new Mode()
 			.name("G-code (ISO 6983)")
@@ -74,11 +151,26 @@ public final class Gcode implements LanguageDefinition {
 			// Some implementations (CNC controls) of G-code are interoperable with uppercase and lowercase letters seamlessly.
 			// However, most prefer all uppercase and uppercase is customary.
 			.case_insensitive(true)
+			// TODO: post v12 with the use of look-behind this can be enabled
+			.disableAutodetect(true)
 			.keywords(GCODE_KEYWORDS)
-			.contains(Js.<Mode>concat(list(
-					new Mode()
-						.className("meta")
-						.begin(GCODE_CLOSE_RE),
-					GCODE_START), GCODE_CODE));
+			.contains(GCODE_CODE);
+	}
+
+	private static void LETTER_BOUNDARY_CALLBACK(Match matchdata, Response response) {
+		if (Objects.equals(matchdata.index(), 0)) {
+			return;
+		}
+
+		String charBeforeMatch = charAt(matchdata.input(), matchdata.index() - 1);
+		if (ge(charBeforeMatch, "0") && le(charBeforeMatch, "9")) {
+			return;
+		}
+
+		if (Objects.equals(charBeforeMatch, "_")) {
+			return;
+		}
+
+		response.ignoreMatch();
 	}
 }

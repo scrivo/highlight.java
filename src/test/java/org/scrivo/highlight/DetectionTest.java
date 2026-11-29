@@ -21,12 +21,17 @@ class DetectionTest {
 	/**
 	 * Samples highlight.js itself no longer detects as their language, with the
 	 * language it detects instead (since 11.10.0, which disabled its detection
-	 * test): these must be detected the same.
+	 * test): these must be detected the same. The xml samples are not among them,
+	 * as xml wins ties here (see {@link Highlighter#listBundledLanguages()}).
 	 */
 	private static final Map<String, String> AS_HIGHLIGHT_JS = Map.of(
 			// the larger GML keyword list of highlight.js 11.10.0
 			"javascript/sample1.txt", "gml",
-			"vala/default.txt", "csharp");
+			"vala/default.txt", "csharp",
+			// the new nix grammar of highlight.js 11.11.0
+			"smalltalk/default.txt", "nix",
+			// the flexible spacing of sql keyword combinations in highlight.js 11.11.0
+			"sql/default.txt", "pgsql");
 
 	@TestFactory
 	Stream<DynamicTest> automaticDetection() throws IOException {

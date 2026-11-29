@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.scrivo.highlight.Hljs;
+import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 
 /**
  * Language: Nix
@@ -26,71 +28,316 @@ public final class Nix implements LanguageDefinition {
 	public Mode define(Hljs hljs) {
 		Map<String, Object> KEYWORDS = objectMap(
 			"keyword", list(
-				"rec",
-				"with",
-				"let",
+				"assert",
+				"else",
+				"if",
 				"in",
 				"inherit",
-				"assert",
-				"if",
-				"else",
-				"then"),
+				"let",
+				"or",
+				"rec",
+				"then",
+				"with"),
 			"literal", list(
 				"true",
 				"false",
-				"or",
-				"and",
 				"null"),
 			"built_in", list(
-				"import",
+				// toplevel builtins
 				"abort",
 				"baseNameOf",
-				"dirOf",
-				"isNull",
 				"builtins",
+				"derivation",
+				"derivationStrict",
+				"dirOf",
+				"fetchGit",
+				"fetchMercurial",
+				"fetchTarball",
+				"fetchTree",
+				"fromTOML",
+				"import",
+				"isNull",
 				"map",
+				"placeholder",
 				"removeAttrs",
+				"scopedImport",
 				"throw",
-				"toString",
-				"derivation"));
-		Mode ANTIQUOTE = new Mode()
-			.className("subst")
-			.begin("\\$\\{")
-			.end("\\}")
-			.keywords(KEYWORDS);
-		Mode ESCAPED_DOLLAR = new Mode()
-			.className("char.escape")
-			.begin("''\\$");
+				"toString"));
+
+		Mode BUILTINS = new Mode()
+			.scope("built_in")
+			.match(Regex.either(map(list(
+					"abort",
+					"add",
+					"addDrvOutputDependencies",
+					"addErrorContext",
+					"all",
+					"any",
+					"appendContext",
+					"attrNames",
+					"attrValues",
+					"baseNameOf",
+					"bitAnd",
+					"bitOr",
+					"bitXor",
+					"break",
+					"builtins",
+					"catAttrs",
+					"ceil",
+					"compareVersions",
+					"concatLists",
+					"concatMap",
+					"concatStringsSep",
+					"convertHash",
+					"currentSystem",
+					"currentTime",
+					"deepSeq",
+					"derivation",
+					"derivationStrict",
+					"dirOf",
+					"div",
+					"elem",
+					"elemAt",
+					"false",
+					"fetchGit",
+					"fetchMercurial",
+					"fetchTarball",
+					"fetchTree",
+					"fetchurl",
+					"filter",
+					"filterSource",
+					"findFile",
+					"flakeRefToString",
+					"floor",
+					"foldl'",
+					"fromJSON",
+					"fromTOML",
+					"functionArgs",
+					"genList",
+					"genericClosure",
+					"getAttr",
+					"getContext",
+					"getEnv",
+					"getFlake",
+					"groupBy",
+					"hasAttr",
+					"hasContext",
+					"hashFile",
+					"hashString",
+					"head",
+					"import",
+					"intersectAttrs",
+					"isAttrs",
+					"isBool",
+					"isFloat",
+					"isFunction",
+					"isInt",
+					"isList",
+					"isNull",
+					"isPath",
+					"isString",
+					"langVersion",
+					"length",
+					"lessThan",
+					"listToAttrs",
+					"map",
+					"mapAttrs",
+					"match",
+					"mul",
+					"nixPath",
+					"nixVersion",
+					"null",
+					"parseDrvName",
+					"parseFlakeRef",
+					"partition",
+					"path",
+					"pathExists",
+					"placeholder",
+					"readDir",
+					"readFile",
+					"readFileType",
+					"removeAttrs",
+					"replaceStrings",
+					"scopedImport",
+					"seq",
+					"sort",
+					"split",
+					"splitVersion",
+					"storeDir",
+					"storePath",
+					"stringLength",
+					"sub",
+					"substring",
+					"tail",
+					"throw",
+					"toFile",
+					"toJSON",
+					"toPath",
+					"toString",
+					"toXML",
+					"trace",
+					"traceVerbose",
+					"true",
+					"tryEval",
+					"typeOf",
+					"unsafeDiscardOutputDependency",
+					"unsafeDiscardStringContext",
+					"unsafeGetAttrPos",
+					"warn",
+					"zipAttrsWith"), b -> "builtins\\." + b).toArray(new String[0])))
+			.relevance(10);
+
+		String IDENTIFIER_REGEX = "[A-Za-z_][A-Za-z0-9_'-]*";
+
+		Mode LOOKUP_PATH = new Mode()
+			.scope("symbol")
+			.match(regExpSource("<" + IDENTIFIER_REGEX + "(/" + IDENTIFIER_REGEX + ")*>"));
+
+		String PATH_PIECE = "[A-Za-z0-9_\\+\\.-]+";
+		Mode PATH = new Mode()
+			.scope("symbol")
+			.match(regExpSource("(\\.\\.|\\.|~)?/(" + PATH_PIECE + ")?(/" + PATH_PIECE + ")*(?=[\\s;])"));
+
+		String OPERATOR_WITHOUT_MINUS_REGEX = Regex.either(list(
+				"==",
+				"=",
+				"\\+\\+",
+				"\\+",
+				"<=",
+				"<\\|",
+				"<",
+				">=",
+				">",
+				"->",
+				"//",
+				"/",
+				"!=",
+				"!",
+				"\\|\\|",
+				"\\|>",
+				"\\?",
+				"\\*",
+				"&&").toArray(new String[0]));
+
+		Mode OPERATOR = new Mode()
+			.scope("operator")
+			.match(Regex.concat(OPERATOR_WITHOUT_MINUS_REGEX, "(?!-)"))
+			.relevance(0);
+
+		// '-' is being handled by itself to ensure we are able to tell the difference
+		// between a dash in an identifier and a minus operator
+		Mode NUMBER = new Mode()
+			.scope("number")
+			.match(regExpSource(hljs.NUMBER_RE + "(?!-)"))
+			.relevance(0);
+		Mode MINUS_OPERATOR = new Mode()
+			.variants(
+				new Mode()
+					.scope("operator")
+					.beforeMatch("\\s")
+					// The (?!>) is used to ensure this doesn't collide with the '->' operator
+					.begin("-(?!>)"),
+				new Mode()
+					.begin(list(
+						regExpSource(hljs.NUMBER_RE),
+						"-",
+						"(?!>)"))
+					.beginScope(scopes(
+						1, "number",
+						2, "operator")),
+				new Mode()
+					.begin(list(
+						OPERATOR_WITHOUT_MINUS_REGEX,
+						"-",
+						"(?!>)"))
+					.beginScope(scopes(
+						1, "operator",
+						2, "operator")))
+			.relevance(0);
+
 		Mode ATTRS = new Mode()
-			.begin("[a-zA-Z0-9-_]+(\\s*=)")
+			.beforeMatch("(^|\\{|;)\\s*")
+			.begin(regExpSource(IDENTIFIER_REGEX + "(\\." + IDENTIFIER_REGEX + ")*\\s*=(?!=)"))
 			.returnBegin(true)
 			.relevance(0)
 			.contains(
 				new Mode()
-					.className("attr")
-					.begin("\\S+")
+					.scope("attr")
+					.match(regExpSource(IDENTIFIER_REGEX + "(\\." + IDENTIFIER_REGEX + ")*(?=\\s*=)"))
 					.relevance(0.2));
+
+		Mode NORMAL_ESCAPED_DOLLAR = new Mode()
+			.scope("char.escape")
+			.match("\\\\\\$");
+		Mode INDENTED_ESCAPED_DOLLAR = new Mode()
+			.scope("char.escape")
+			.match("''\\$");
+		Mode ANTIQUOTE = new Mode()
+			.scope("subst")
+			.begin("\\$\\{")
+			.end("\\}")
+			.keywords(KEYWORDS);
+		Mode ESCAPED_DOUBLEQUOTE = new Mode()
+			.scope("char.escape")
+			.match("'''");
+		Mode ESCAPED_LITERAL = new Mode()
+			.scope("char.escape")
+			.match("\\\\(?!\\$).");
 		Mode STRING = new Mode()
-			.className("string")
-			.contains(ESCAPED_DOLLAR, ANTIQUOTE)
+			.scope("string")
 			.variants(
 				new Mode()
 					.begin("''")
-					.end("''"),
+					.end("''")
+					.contains(
+						INDENTED_ESCAPED_DOLLAR,
+						ANTIQUOTE,
+						ESCAPED_DOUBLEQUOTE,
+						ESCAPED_LITERAL),
 				new Mode()
 					.begin("\"")
-					.end("\""));
+					.end("\"")
+					.contains(
+						NORMAL_ESCAPED_DOLLAR,
+						ANTIQUOTE,
+						ESCAPED_LITERAL));
+
+		Mode FUNCTION_PARAMS = new Mode()
+			.scope("params")
+			.match(regExpSource(IDENTIFIER_REGEX + "\\s*:(?=\\s)"));
+
 		List<Mode> EXPRESSIONS = list(
-			hljs.NUMBER_MODE,
+			NUMBER,
 			hljs.HASH_COMMENT_MODE,
 			hljs.C_BLOCK_COMMENT_MODE,
+			hljs.COMMENT("\\/\\*\\*(?!\\/)", "\\*\\/", new Mode()
+					.subLanguage("markdown")
+					.relevance(0)),
+			BUILTINS,
 			STRING,
-			ATTRS);
+			LOOKUP_PATH,
+			PATH,
+			FUNCTION_PARAMS,
+			ATTRS,
+			MINUS_OPERATOR,
+			OPERATOR);
+
 		ANTIQUOTE.contains = EXPRESSIONS;
+
+		List<Mode> REPL = list(
+			new Mode()
+				.scope("meta.prompt")
+				.match("^nix-repl>(?=\\s)")
+				.relevance(10),
+			new Mode()
+				.scope("meta")
+				.beforeMatch("\\s+")
+				.begin(":([a-z]+|\\?)"));
+
 		return new Mode()
 			.name("Nix")
 			.aliases("nixos")
 			.keywords(KEYWORDS)
-			.contains(EXPRESSIONS);
+			.contains(Js.<Mode>concat(EXPRESSIONS, REPL));
 	}
 }

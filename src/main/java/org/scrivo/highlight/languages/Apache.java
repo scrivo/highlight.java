@@ -81,6 +81,9 @@ public final class Apache implements LanguageDefinition {
 						.keywords(map("literal", "on off all deny allow"))
 						.contains(
 							new Mode()
+								.scope("punctuation")
+								.match("\\\\\\n"),
+							new Mode()
 								.className("meta")
 								.begin("\\s\\[")
 								.end("\\]$"),

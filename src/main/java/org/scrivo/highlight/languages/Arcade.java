@@ -16,7 +16,6 @@ import org.scrivo.highlight.Regex;
 /**
  * Language: ArcGIS Arcade
  * Category: scripting
- * Author: John Foster &lt;jfoster&#64;esri.com&gt;
  * Website: https://developers.arcgis.com/arcade/
  * Description: ArcGIS Arcade is an expression language used in many Esri ArcGIS products such as Pro, Online, Server, Runtime, JavaScript, and Python
  */
@@ -43,6 +42,7 @@ public final class Arcade implements LanguageDefinition {
 				"import",
 				"in",
 				"new",
+				"of",
 				"return",
 				"switch",
 				"try",
@@ -111,6 +111,7 @@ public final class Arcade implements LanguageDefinition {
 				"Disjoint",
 				"Distance",
 				"DistanceGeodetic",
+				"DistanceToCoordinate",
 				"Distinct",
 				"Domain",
 				"DomainCode",
@@ -122,6 +123,7 @@ public final class Arcade implements LanguageDefinition {
 				"Expects",
 				"Extent",
 				"Feature",
+				"FeatureInFilter",
 				"FeatureSet",
 				"FeatureSetByAssociation",
 				"FeatureSetById",
@@ -130,6 +132,7 @@ public final class Arcade implements LanguageDefinition {
 				"FeatureSetByRelationshipClass",
 				"FeatureSetByRelationshipName",
 				"Filter",
+				"FilterBySubtypeCode",
 				"Find",
 				"First|0",
 				"Floor",
@@ -164,6 +167,7 @@ public final class Arcade implements LanguageDefinition {
 				"IsNan",
 				"IsSelfIntersecting",
 				"IsSimple",
+				"KnowledgeGraphByPortalItem",
 				"Left|0",
 				"Length",
 				"Length3D",
@@ -173,6 +177,7 @@ public final class Arcade implements LanguageDefinition {
 				"Map",
 				"Max",
 				"Mean",
+				"MeasureToCoordinate",
 				"Mid",
 				"Millisecond",
 				"Min",
@@ -190,6 +195,7 @@ public final class Arcade implements LanguageDefinition {
 				"OrderBy",
 				"Overlaps",
 				"Point",
+				"PointToCoordinate",
 				"Polygon",
 				"Polyline",
 				"Pop",
@@ -197,6 +203,7 @@ public final class Arcade implements LanguageDefinition {
 				"Pow",
 				"Proper",
 				"Push",
+				"QueryGraph",
 				"Random",
 				"Reduce",
 				"Relate",
@@ -217,6 +224,7 @@ public final class Arcade implements LanguageDefinition {
 				"Splice",
 				"Split",
 				"Sqrt",
+				"StandardizeFilename",
 				"StandardizeGuid",
 				"Stdev",
 				"SubtypeCode",
@@ -277,6 +285,7 @@ public final class Arcade implements LanguageDefinition {
 			"feedfeature",
 			"fencefeature",
 			"fencenotificationtype",
+			"graph",
 			"join",
 			"layer",
 			"locationupdate",
@@ -294,7 +303,9 @@ public final class Arcade implements LanguageDefinition {
 			"targetdatastore",
 			"targetfeature",
 			"targetlayer",
+			"userInput",
 			"value",
+			"variables",
 			"view");
 		Mode SYMBOL = new Mode()
 			.className("symbol")

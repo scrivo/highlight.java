@@ -74,7 +74,8 @@ public final class Java implements LanguageDefinition {
 			"sealed",
 			"yield",
 			"permits",
-			"goto");
+			"goto",
+			"when");
 
 		List<String> BUILT_INS = list(
 			"super",

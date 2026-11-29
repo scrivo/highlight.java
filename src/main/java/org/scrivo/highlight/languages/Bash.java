@@ -113,6 +113,7 @@ public final class Bash implements LanguageDefinition {
 			"else",
 			"elif",
 			"fi",
+			"time",
 			"for",
 			"while",
 			"until",
@@ -121,6 +122,7 @@ public final class Bash implements LanguageDefinition {
 			"done",
 			"case",
 			"esac",
+			"coproc",
 			"function",
 			"select");
 

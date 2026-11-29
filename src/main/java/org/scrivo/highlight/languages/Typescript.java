@@ -12,6 +12,7 @@ import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.Js;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
+import org.scrivo.highlight.Regex;
 import org.scrivo.highlight.languages.lib.Ecmascript;
 
 /**
@@ -88,6 +89,7 @@ public final class Typescript implements LanguageDefinition {
 			"literal", Ecmascript.LITERALS,
 			"built_in", Js.<String>concat(Ecmascript.BUILT_INS, TYPES),
 			"variable.language", Ecmascript.BUILT_IN_VARIABLES);
+
 		Mode DECORATOR = new Mode()
 			.className("meta")
 			.begin("@" + IDENT_RE);
@@ -99,14 +101,21 @@ public final class Typescript implements LanguageDefinition {
 		Js.<Mode>asList(Js.get(tsLanguage.get("exports"), "PARAMS_CONTAINS")).add(DECORATOR);
 
 		// highlight the function params
-		Mode ATTRIBUTE_HIGHLIGHT = Js.find(tsLanguage.contains, c -> Objects.equals(c.className, "attr"));
+		Mode ATTRIBUTE_HIGHLIGHT = Js.find(tsLanguage.contains, c -> Objects.equals(c.scope, "attr"));
+
+		// take default attr rule and extend it to support optionals
+		Mode OPTIONAL_KEY_OR_ARGUMENT = Js.assign(new Mode(), ATTRIBUTE_HIGHLIGHT, new Mode().match(Regex.concat(IDENT_RE, Regex.lookahead("\\s*\\?:"))));
 		Js.<Mode>asList(Js.get(tsLanguage.get("exports"), "PARAMS_CONTAINS")).addAll(list(
 				((Mode) Js.get(tsLanguage.get("exports"), "CLASS_REFERENCE")), // class reference for highlighting the params types
-				ATTRIBUTE_HIGHLIGHT)); // highlight the params key
+				ATTRIBUTE_HIGHLIGHT, // highlight the params key
+				OPTIONAL_KEY_OR_ARGUMENT)); // Added for optional property assignment highlighting
+
+		// Add the optional property assignment highlighting for objects or classes
 		tsLanguage.contains = Js.<Mode>concat(tsLanguage.contains, list(
 				DECORATOR,
 				NAMESPACE,
-				INTERFACE));
+				INTERFACE,
+				OPTIONAL_KEY_OR_ARGUMENT)); // Added for optional property assignment highlighting
 
 		// TS gets a simpler shebang rule than JS
 		swapMode(tsLanguage, "shebang", hljs.SHEBANG());

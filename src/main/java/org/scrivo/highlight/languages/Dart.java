@@ -38,6 +38,13 @@ public final class Dart implements LanguageDefinition {
 					.end("\\}"))
 			.keywords("true false null this is new super");
 
+		Mode NUMBER = new Mode()
+			.className("number")
+			.relevance(0)
+			.variants(
+				new Mode().match("\\b[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?\\b"),
+				new Mode().match("\\b0[xX][0-9A-Fa-f][0-9A-Fa-f_]*\\b"));
+
 		Mode STRING = new Mode()
 			.className("string")
 			.variants(
@@ -86,7 +93,7 @@ public final class Dart implements LanguageDefinition {
 						SUBST,
 						BRACED_SUBST));
 		BRACED_SUBST.contains = list(
-			hljs.C_NUMBER_MODE,
+			NUMBER,
 			STRING);
 
 		List<String> BUILT_IN_TYPES = list(
@@ -228,7 +235,7 @@ public final class Dart implements LanguageDefinition {
 					.contains(
 						new Mode().beginKeywords("extends implements"),
 						hljs.UNDERSCORE_TITLE_MODE),
-				hljs.C_NUMBER_MODE,
+				NUMBER,
 				new Mode()
 					.className("meta")
 					.begin("@[A-Za-z]+"),

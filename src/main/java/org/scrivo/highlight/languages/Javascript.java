@@ -387,8 +387,8 @@ public final class Javascript implements LanguageDefinition {
 				NUMBER,
 				CLASS_REFERENCE,
 				new Mode()
-					.className("attr")
-					.begin(IDENT_RE + Regex.lookahead(":"))
+					.scope("attr")
+					.match(IDENT_RE + Regex.lookahead(":"))
 					.relevance(0),
 				FUNCTION_VARIABLE,
 				new Mode()

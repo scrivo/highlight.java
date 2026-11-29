@@ -319,6 +319,27 @@ public final class Swift implements LanguageDefinition {
 			.keywords(Js.<String>concat(Js.<String>list(), KwsSwift.precedencegroupKeywords, KwsSwift.literals))
 			.end("}");
 
+		Mode CLASS_FUNC_DECLARATION = new Mode()
+			.match(list(
+				"class\\b",
+				"\\s+",
+				"func\\b",
+				"\\s+",
+				"\\b[A-Za-z_][A-Za-z0-9_]*\\b"))
+			.scope(scopes(
+				1, "keyword",
+				3, "keyword",
+				5, "title.function"));
+
+		Mode CLASS_VAR_DECLARATION = new Mode()
+			.match(list(
+				"class\\b",
+				"\\s+",
+				"var\\b"))
+			.scope(scopes(
+				1, "keyword",
+				3, "keyword"));
+
 		Mode TYPE_DECLARATION = new Mode()
 			.begin(list(
 				"(struct|protocol|class|extension|enum|actor)",
@@ -354,7 +375,7 @@ public final class Swift implements LanguageDefinition {
 		return new Mode()
 			.name("Swift")
 			.keywords(KEYWORDS)
-			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION_OR_MACRO, INIT_SUBSCRIPT, TYPE_DECLARATION, OPERATOR_DECLARATION, PRECEDENCEGROUP, new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION_OR_MACRO, INIT_SUBSCRIPT, CLASS_FUNC_DECLARATION, CLASS_VAR_DECLARATION, TYPE_DECLARATION, OPERATOR_DECLARATION, PRECEDENCEGROUP, new Mode()
 					.beginKeywords("import")
 					.end("$")
 					.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS))

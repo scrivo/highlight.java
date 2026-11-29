@@ -59,7 +59,9 @@ public final class Ecmascript {
 		"import",
 		"from",
 		"export",
-		"extends"));
+		"extends",
+		// It's reached stage 3, which is "recommended for implementation":
+		"using"));
 
 	public static final List<String> LITERALS = List.copyOf(list(
 		"true",

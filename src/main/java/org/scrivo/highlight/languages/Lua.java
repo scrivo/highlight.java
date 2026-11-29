@@ -37,6 +37,7 @@ public final class Lua implements LanguageDefinition {
 					.relevance(10)));
 		return new Mode()
 			.name("Lua")
+			.aliases("pluto")
 			.keywords(map(
 				"$pattern", hljs.UNDERSCORE_IDENT_RE,
 				"literal", "true false nil",

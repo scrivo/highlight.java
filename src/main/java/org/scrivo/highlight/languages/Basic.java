@@ -211,7 +211,12 @@ public final class Basic implements LanguageDefinition {
 				"$pattern", "[a-zA-Z][a-zA-Z0-9_$%!#]*",
 				"keyword", KEYWORDS))
 			.contains(
-				hljs.QUOTE_STRING_MODE,
+				new Mode()
+					// Match strings that start with " and end with " or a line break
+					.scope("string")
+					.begin("\"")
+					.end("\"|$")
+					.contains(hljs.BACKSLASH_ESCAPE),
 				hljs.COMMENT("REM", "$", new Mode().relevance(10)),
 				hljs.COMMENT("'", "$", new Mode().relevance(0)),
 				new Mode()

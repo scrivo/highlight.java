@@ -45,7 +45,7 @@ public final class Latex implements LanguageDefinition {
 				"(?:[Ss]igma|varsigma|tau|[Uu]psilon|[Pp]hi|varphi|chi|[Pp]si|[Oo]mega)",
 				"(?:frac|sum|prod|lim|infty|times|sqrt|leq|geq|left|right|middle|[bB]igg?)",
 				"(?:[lr]angle|q?quad|[lcvdi]?dots|d?dot|hat|tilde|bar)"), word -> word + "(?![a-zA-Z@:_])").toArray(new String[0]));
-		String L3_REGEX = join(map(list(
+		String L3_REGEX = regExpSource(join(map(list(
 			// A function \module_function_name:signature or \__module_function_name:signature,
 			// where both module and function_name need at least two characters and
 			// function_name may contain single underscores.
@@ -65,7 +65,7 @@ public final class Latex implements LanguageDefinition {
 			"(?:if|cs|exp):w",
 			"(?:hbox|vbox):n",
 			"::[a-zA-Z]_unbraced",
-			"::[a-zA-Z:]"), pattern -> pattern + "(?![a-zA-Z:_])"), "|");
+			"::[a-zA-Z:]"), pattern -> pattern + "(?![a-zA-Z:_])"), "|"));
 		List<Mode> L2_VARIANTS = list(
 			new Mode().begin("[a-zA-Z@]+"), // control word
 			new Mode().begin("[^a-zA-Z@]?")); // control symbol

@@ -28,7 +28,7 @@ public final class Erlang implements LanguageDefinition {
 		String FUNCTION_NAME_RE = "(" + BASIC_ATOM_RE + ":" + BASIC_ATOM_RE + "|" + BASIC_ATOM_RE + ")";
 		Map<String, String> ERLANG_RESERVED = map(
 			"keyword", "after and andalso|10 band begin bnot bor bsl bzr bxor case catch cond div end fun if "
-					+ "let not of orelse|10 query receive rem try when xor",
+					+ "let not of orelse|10 query receive rem try when xor maybe else",
 			"literal", "false true");
 
 		Mode COMMENT = hljs.COMMENT("%", "$");
@@ -80,9 +80,28 @@ public final class Erlang implements LanguageDefinition {
 		Mode CHAR_LITERAL = new Mode()
 			.scope("string")
 			.match("\\$(\\\\([^0-9]|[0-9]{1,3}|)|.)");
+		Mode TRIPLE_QUOTE = new Mode()
+			.scope("string")
+			.match("\"\"\"(\"*)(?!\")[\\s\\S]*?\"\"\"\\1");
+
+		Mode SIGIL = new Mode()
+			.scope("string")
+			.contains(hljs.BACKSLASH_ESCAPE)
+			.variants(
+				new Mode().match("~\\w?\"\"\"(\"*)(?!\")[\\s\\S]*?\"\"\"\\1"),
+				new Mode().begin("~\\w?\\(").end("\\)"),
+				new Mode().begin("~\\w?\\[").end("\\]"),
+				new Mode().begin("~\\w?{").end("}"),
+				new Mode().begin("~\\w?<").end(">"),
+				new Mode().begin("~\\w?\\/").end("\\/"),
+				new Mode().begin("~\\w?\\|").end("\\|"),
+				new Mode().begin("~\\w?'").end("'"),
+				new Mode().begin("~\\w?\"").end("\""),
+				new Mode().begin("~\\w?`").end("`"),
+				new Mode().begin("~\\w?#").end("#"));
 
 		Mode BLOCK_STATEMENTS = new Mode()
-			.beginKeywords("fun receive if try case")
+			.beginKeywords("fun receive if try case maybe")
 			.end("end")
 			.keywords(ERLANG_RESERVED);
 		BLOCK_STATEMENTS.contains = list(
@@ -91,6 +110,8 @@ public final class Erlang implements LanguageDefinition {
 			hljs.inherit(hljs.APOS_STRING_MODE, new Mode().className("")),
 			BLOCK_STATEMENTS,
 			FUNCTION_CALL,
+			SIGIL,
+			TRIPLE_QUOTE,
 			hljs.QUOTE_STRING_MODE,
 			NUMBER,
 			TUPLE,
@@ -104,6 +125,8 @@ public final class Erlang implements LanguageDefinition {
 			NAMED_FUN,
 			BLOCK_STATEMENTS,
 			FUNCTION_CALL,
+			SIGIL,
+			TRIPLE_QUOTE,
 			hljs.QUOTE_STRING_MODE,
 			NUMBER,
 			TUPLE,
@@ -125,6 +148,7 @@ public final class Erlang implements LanguageDefinition {
 			"-author",
 			"-copyright",
 			"-doc",
+			"-moduledoc",
 			"-vsn",
 			"-import",
 			"-include",
@@ -136,7 +160,9 @@ public final class Erlang implements LanguageDefinition {
 			"-file",
 			"-behaviour",
 			"-behavior",
-			"-spec");
+			"-spec",
+			"-on_load",
+			"-nifs");
 
 		Mode PARAMS = new Mode()
 			.className("params")
@@ -173,8 +199,14 @@ public final class Erlang implements LanguageDefinition {
 					.keywords(map(
 						"$pattern", "-" + hljs.IDENT_RE,
 						"keyword", join(map(DIRECTIVES, x -> x + "|1.5"), " ")))
-					.contains(PARAMS),
+					.contains(
+						PARAMS,
+						SIGIL,
+						TRIPLE_QUOTE,
+						hljs.QUOTE_STRING_MODE),
 				NUMBER,
+				SIGIL,
+				TRIPLE_QUOTE,
 				hljs.QUOTE_STRING_MODE,
 				RECORD_ACCESS,
 				VAR1,

@@ -257,6 +257,8 @@ public final class Cpp implements LanguageDefinition {
 			"counting_semaphore",
 			"deque",
 			"false_type",
+			"flat_map",
+			"flat_set",
 			"future",
 			"imaginary",
 			"initializer_list",
@@ -545,7 +547,7 @@ public final class Cpp implements LanguageDefinition {
 					PREPROCESSOR,
 					new Mode()
 						// containers: ie, `vector <int> rooms (9);`
-						.begin("\\b(deque|list|queue|priority_queue|pair|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array|tuple|optional|variant|function)\\s*<(?!<)")
+						.begin("\\b(deque|list|queue|priority_queue|pair|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array|tuple|optional|variant|function|flat_map|flat_set)\\s*<(?!<)")
 						.end(">")
 						.keywords(CPP_KEYWORDS)
 						.contains(

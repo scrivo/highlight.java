@@ -34,6 +34,7 @@ public final class Php implements LanguageDefinition {
 
 		// Will not detect camelCase classes
 		String PASCAL_CASE_CLASS_NAME_RE = Regex.concat("(\\\\?[A-Z][a-z0-9_\\x7f-\\xff]+|\\\\?[A-Z]+(?=[A-Z][a-z0-9_\\x7f-\\xff])){1,}", NOT_PERL_ETC);
+		String UPCASE_NAME_RE = Regex.concat("[A-Z]+", NOT_PERL_ETC);
 		Mode VARIABLE = new Mode()
 			.scope("variable")
 			.match("\\$+" + IDENT_RE);
@@ -386,7 +387,7 @@ public final class Php implements LanguageDefinition {
 			CONSTRUCTOR_CALL);
 
 		Mode ATTRIBUTES = new Mode()
-			.begin(Regex.concat("#\\[\\s*", PASCAL_CASE_CLASS_NAME_RE))
+			.begin(Regex.concat("#\\[\\s*\\\\?", Regex.either(PASCAL_CASE_CLASS_NAME_RE, UPCASE_NAME_RE)))
 			.beginScope("meta")
 			.end("]")
 			.endScope("meta")
@@ -405,7 +406,9 @@ public final class Php implements LanguageDefinition {
 							"array")))
 					.contains(Js.<Mode>concat(Js.<Mode>list(), Mode.SELF, ATTRIBUTE_CONTAINS)), ATTRIBUTE_CONTAINS, new Mode()
 					.scope("meta")
-					.match(PASCAL_CASE_CLASS_NAME_RE)));
+					.variants(
+						new Mode().match(PASCAL_CASE_CLASS_NAME_RE),
+						new Mode().match(UPCASE_NAME_RE))));
 
 		return new Mode()
 			.case_insensitive(false)
@@ -468,6 +471,7 @@ public final class Php implements LanguageDefinition {
 							.keywords(KEYWORDS)
 							.contains(
 								Mode.SELF,
+								ATTRIBUTES,
 								VARIABLE,
 								LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
 								hljs.C_BLOCK_COMMENT_MODE,

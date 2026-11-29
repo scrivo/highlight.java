@@ -203,10 +203,16 @@ public final class Rust implements LanguageDefinition {
 						.begin("b?\"")
 						.set("illegal", null)),
 				new Mode()
-					.className("string")
+					.scope("string")
 					.variants(
 						new Mode().begin("b?r(#*)\"(.|\\n)*?\"\\1(?!#)"),
-						new Mode().begin("b?'\\\\?(x\\w{2}|u\\w{4}|U\\w{8}|.)'")),
+						new Mode()
+							.begin("b?'")
+							.end("'")
+							.contains(
+								new Mode()
+									.scope("char.escape")
+									.match("\\\\(\\w|x\\w{2}|u\\w{4}|U\\w{8})"))),
 				new Mode()
 					.className("symbol")
 					.begin("'[a-zA-Z_][a-zA-Z0-9_]*"),

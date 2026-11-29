@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.10.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.11.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -129,7 +129,7 @@ public final class Registry {
 		add(languages, aliases, classes, "livescript", Livescript.class, Livescript::new, "ls");
 		add(languages, aliases, classes, "llvm", Llvm.class, Llvm::new);
 		add(languages, aliases, classes, "lsl", Lsl.class, Lsl::new);
-		add(languages, aliases, classes, "lua", Lua.class, Lua::new);
+		add(languages, aliases, classes, "lua", Lua.class, Lua::new, "pluto");
 		add(languages, aliases, classes, "makefile", Makefile.class, Makefile::new, "mk", "mak", "make");
 		add(languages, aliases, classes, "markdown", Markdown.class, Markdown::new, "md", "mkdown", "mkd");
 		add(languages, aliases, classes, "mathematica", Mathematica.class, Mathematica::new, "mma", "wl");

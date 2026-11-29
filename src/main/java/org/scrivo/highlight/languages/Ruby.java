@@ -260,7 +260,7 @@ public final class Ruby implements LanguageDefinition {
 					.begin("(\\$\\W)|((\\$|@@?)(\\w+))(?=[^@$?])" + "(?![A-Za-z])(?![@$?'])"),
 				new Mode()
 					.className("params")
-					.begin("\\|")
+					.begin("\\|(?!=)")
 					.end("\\|")
 					.excludeBegin(true)
 					.excludeEnd(true)

@@ -38,14 +38,14 @@ public final class Yaml implements LanguageDefinition {
 		Mode KEY = new Mode()
 			.className("attr")
 			.variants(
-				// added brackets support
-				new Mode().begin("\\w[\\w :()\\./-]*:(?=[ \\t]|$)"),
+				// added brackets support and special char support
+				new Mode().begin("[\\w*@][\\w*@ :()\\./-]*:(?=[ \\t]|$)"),
 				new Mode()
-					// double quoted keys - with brackets
-					.begin("\"\\w[\\w :()\\./-]*\":(?=[ \\t]|$)"),
+					// double quoted keys - with brackets and special char support
+					.begin("\"[\\w*@][\\w*@ :()\\./-]*\":(?=[ \\t]|$)"),
 				new Mode()
-					// single quoted keys - with brackets
-					.begin("'\\w[\\w :()\\./-]*':(?=[ \\t]|$)"));
+					// single quoted keys - with brackets and special char support
+					.begin("'[\\w*@][\\w*@ :()\\./-]*':(?=[ \\t]|$)"));
 
 		Mode TEMPLATE_VARIABLES = new Mode()
 			.className("template-variable")
@@ -58,13 +58,22 @@ public final class Yaml implements LanguageDefinition {
 					// Ruby i18n
 					.begin("%\\{")
 					.end("\\}"));
+
+		Mode SINGLE_QUOTE_STRING = new Mode()
+			.className("string")
+			.relevance(0)
+			.begin("'")
+			.end("'")
+			.contains(
+				new Mode()
+					.match("''")
+					.scope("char.escape")
+					.relevance(0));
+
 		Mode STRING = new Mode()
 			.className("string")
 			.relevance(0)
 			.variants(
-				new Mode()
-					.begin("'")
-					.end("'"),
 				new Mode()
 					.begin("\"")
 					.end("\""),
@@ -79,7 +88,11 @@ public final class Yaml implements LanguageDefinition {
 				.variants(
 					new Mode()
 						.begin("'")
-						.end("'"),
+						.end("'")
+						.contains(
+							new Mode()
+								.begin("''")
+								.relevance(0)),
 					new Mode()
 						.begin("\"")
 						.end("\""),
@@ -178,6 +191,7 @@ public final class Yaml implements LanguageDefinition {
 				.relevance(0),
 			OBJECT,
 			ARRAY,
+			SINGLE_QUOTE_STRING,
 			STRING);
 
 		List<Mode> VALUE_MODES = Js.<Mode>concat(Js.<Mode>list(), MODES);

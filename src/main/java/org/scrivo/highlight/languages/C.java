@@ -65,11 +65,12 @@ public final class C implements LanguageDefinition {
 		Mode NUMBERS = new Mode()
 			.className("number")
 			.variants(
-				new Mode().begin("\\b(0b[01']+)"),
+				new Mode().match("\\b(0b[01']+)"),
 				new Mode()
-					.begin("(-?)\\b([\\d']+(\\.[\\d']*)?|\\.[\\d']+)((ll|LL|l|L)(u|U)?|(u|U)(ll|LL|l|L)?|f|F|b|B)"),
+					.match("(-?)\\b([\\d']+(\\.[\\d']*)?|\\.[\\d']+)((ll|LL|l|L)(u|U)?|(u|U)(ll|LL|l|L)?|f|F|b|B)"),
 				new Mode()
-					.begin("(-?)(\\b0[xX][a-fA-F0-9']+|(\\b[\\d']+(\\.[\\d']*)?|\\.[\\d']+)([eE][-+]?[\\d']+)?)"))
+					.match("(-?)\\b(0[xX][a-fA-F0-9]+(?:'[a-fA-F0-9]+)*(?:\\.[a-fA-F0-9]*(?:'[a-fA-F0-9]*)*)?(?:[pP][-+]?[0-9]+)?(l|L)?(u|U)?)"),
+				new Mode().match("(-?)\\b\\d+(?:'\\d+)*(?:\\.\\d*(?:'\\d*)*)?(?:[eE][-+]?\\d+)?"))
 			.relevance(0);
 
 		Mode PREPROCESSOR = new Mode()
