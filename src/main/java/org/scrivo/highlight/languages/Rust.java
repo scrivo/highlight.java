@@ -203,6 +203,10 @@ public final class Rust implements LanguageDefinition {
 						.begin("b?\"")
 						.set("illegal", null)),
 				new Mode()
+					.className("symbol")
+					// negative lookahead to avoid matching `'`
+					.begin("'[a-zA-Z_][a-zA-Z0-9_]*(?!')"),
+				new Mode()
 					.scope("string")
 					.variants(
 						new Mode().begin("b?r(#*)\"(.|\\n)*?\"\\1(?!#)"),
@@ -212,10 +216,7 @@ public final class Rust implements LanguageDefinition {
 							.contains(
 								new Mode()
 									.scope("char.escape")
-									.match("\\\\(\\w|x\\w{2}|u\\w{4}|U\\w{8})"))),
-				new Mode()
-					.className("symbol")
-					.begin("'[a-zA-Z_][a-zA-Z0-9_]*"),
+									.match("\\\\('|\\w|x\\w{2}|u\\w{4}|U\\w{8})"))),
 				new Mode()
 					.className("number")
 					.variants(
