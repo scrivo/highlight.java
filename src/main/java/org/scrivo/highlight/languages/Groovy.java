@@ -60,7 +60,7 @@ public final class Groovy implements LanguageDefinition {
 
 		Mode CLASS_DEFINITION = new Mode()
 			.match(list(
-				"(class|interface|trait|enum|extends|implements)",
+				"(class|interface|trait|enum|record|extends|implements)",
 				"\\s+",
 				hljs.UNDERSCORE_IDENT_RE))
 			.scope(scopes(
@@ -116,7 +116,8 @@ public final class Groovy implements LanguageDefinition {
 			"import",
 			"package",
 			"return",
-			"instanceof");
+			"instanceof",
+			"var");
 
 		return new Mode()
 			.name("Groovy")

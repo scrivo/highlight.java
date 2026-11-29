@@ -66,12 +66,13 @@ public final class Bash implements LanguageDefinition {
 				SUBST);
 		SUBST.contains.add(QUOTE_STRING);
 		Mode ESCAPED_QUOTE = new Mode()
-			.className("")
-			.begin("\\\\\"");
+			.match("\\\\\"");
 		Mode APOS_STRING = new Mode()
 			.className("string")
 			.begin("'")
 			.end("'");
+		Mode ESCAPED_APOS = new Mode()
+			.match("\\\\'");
 		Mode ARITHMETIC = new Mode()
 			.begin("\\$?\\(\\(")
 			.end("\\)\\)")
@@ -364,6 +365,7 @@ public final class Bash implements LanguageDefinition {
 				QUOTE_STRING,
 				ESCAPED_QUOTE,
 				APOS_STRING,
+				ESCAPED_APOS,
 				VAR);
 	}
 }

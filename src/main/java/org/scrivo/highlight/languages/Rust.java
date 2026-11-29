@@ -27,7 +27,7 @@ public final class Rust implements LanguageDefinition {
 		Mode FUNCTION_INVOKE = new Mode()
 			.className("title.function.invoke")
 			.relevance(0)
-			.begin(Regex.concat("\\b", "(?!let\\b)", hljs.IDENT_RE, Regex.lookahead("\\s*\\(")));
+			.begin(Regex.concat("\\b", "(?!let|for|while|if|else|match\\b)", hljs.IDENT_RE, Regex.lookahead("\\s*\\(")));
 		String NUMBER_SUFFIX = "([ui](8|16|32|64|128|size)|f(32|64))?";
 		List<String> KEYWORDS = list(
 			"abstract",
@@ -131,6 +131,7 @@ public final class Rust implements LanguageDefinition {
 			"debug_assert!",
 			"debug_assert_eq!",
 			"env!",
+			"eprintln!",
 			"panic!",
 			"file!",
 			"format!",

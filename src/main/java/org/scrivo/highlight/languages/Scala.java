@@ -90,7 +90,10 @@ public final class Scala implements LanguageDefinition {
 					.excludeBegin(true)
 					.excludeEnd(true)
 					.relevance(0)
-					.contains(TYPE),
+					.contains(
+						TYPE,
+						hljs.C_LINE_COMMENT_MODE,
+						hljs.C_BLOCK_COMMENT_MODE),
 				new Mode()
 					.className("params")
 					.begin("\\(")
@@ -98,7 +101,10 @@ public final class Scala implements LanguageDefinition {
 					.excludeBegin(true)
 					.excludeEnd(true)
 					.relevance(0)
-					.contains(TYPE),
+					.contains(
+						TYPE,
+						hljs.C_LINE_COMMENT_MODE,
+						hljs.C_BLOCK_COMMENT_MODE),
 				NAME);
 
 		Mode METHOD = new Mode()
@@ -139,11 +145,33 @@ public final class Scala implements LanguageDefinition {
 				"\\s+(?!\\))")) // Spaces not followed by `)`
 			.beginScope(scopes(2, "keyword"));
 
+		// glob all non-whitespace characters as a "string"
+		// sourced from https://github.com/scala/docs.scala-lang/pull/2845
+		Mode DIRECTIVE_VALUE = new Mode()
+			.className("string")
+			.begin("\\S+");
+
+		// directives
+		// sourced from https://github.com/scala/docs.scala-lang/pull/2845
+		Mode USING_DIRECTIVE = new Mode()
+			.begin(list(
+				"//>",
+				"\\s+",
+				"using",
+				"\\s+",
+				"\\S+"))
+			.beginScope(scopes(
+				1, "comment",
+				3, "keyword",
+				5, "type"))
+			.end("$")
+			.contains(DIRECTIVE_VALUE);
+
 		return new Mode()
 			.name("Scala")
 			.keywords(map(
 				"literal", "true false null",
 				"keyword", "type yield lazy override def with val var sealed abstract private trait object if then forSome for while do throw finally protected extends import final return else break new catch super class case package default try this match continue throws implicit export enum given transparent"))
-			.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, STRING, TYPE, METHOD, CLASS, hljs.C_NUMBER_MODE, EXTENSION, END, INLINE_MODES, USING_PARAM_CLAUSE, ANNOTATION));
+			.contains(Js.<Mode>concat(Js.<Mode>list(), USING_DIRECTIVE, hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, STRING, TYPE, METHOD, CLASS, hljs.C_NUMBER_MODE, EXTENSION, END, INLINE_MODES, USING_PARAM_CLAUSE, ANNOTATION));
 	}
 }

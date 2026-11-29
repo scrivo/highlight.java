@@ -19,9 +19,32 @@ public final class Haskell implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		/* See:
+		 - https://www.haskell.org/onlinereport/lexemes.html
+		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/binary_literals.html
+		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/numeric_underscores.html
+		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/hex_float_literals.html
+		 */
+		String decimalDigits = "([0-9]_*)+";
+		String hexDigits = "([0-9a-fA-F]_*)+";
+		String binaryDigits = "([01]_*)+";
+		String octalDigits = "([0-7]_*)+";
+		String ascSymbol = "[!#$%&*+.\\/<=>?@\\\\^~-]";
+		String uniSymbol = "(\\p{S}|\\p{P})"; // Symbol or Punctuation
+		String special = "[(),;\\[\\]`|{}]";
+		String symbol = "(" + ascSymbol + "|(?!(" + special + "|[_:\"']))" + uniSymbol + ")";
+
 		Mode COMMENT = new Mode()
 			.variants(
-				hljs.COMMENT("--", "$"),
+				// Double dash forms a valid comment only if it's not part of legal lexeme.
+				// See: Haskell 98 report: https://www.haskell.org/onlinereport/lexemes.html
+				//
+				// The commented code does the job, but we can't use negative lookbehind,
+				// due to poor support by Safari browser.
+				// > hljs.COMMENT(`(?<!${symbol})--+(?!${symbol})`, '$'),
+				// So instead, we'll add a no-markup rule before the COMMENT rule in the rules list
+				// to match the problematic infix operators that contain double dash.
+				hljs.COMMENT("--+", "$"),
 				hljs.COMMENT("\\{-", "-\\}", new Mode().contains(Mode.SELF)));
 
 		Mode PRAGMA = new Mode()
@@ -57,19 +80,6 @@ public final class Haskell implements LanguageDefinition {
 			.end("\\}")
 			.contains(LIST.contains);
 
-		/* See:
-
-		 - https://www.haskell.org/onlinereport/lexemes.html
-		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/binary_literals.html
-		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/numeric_underscores.html
-		 - https://downloads.haskell.org/ghc/9.0.1/docs/html/users_guide/exts/hex_float_literals.html
-
-		 */
-		String decimalDigits = "([0-9]_*)+";
-		String hexDigits = "([0-9a-fA-F]_*)+";
-		String binaryDigits = "([01]_*)+";
-		String octalDigits = "([0-7]_*)+";
-
 		Mode NUMBER = new Mode()
 			.className("number")
 			.relevance(0)
@@ -92,6 +102,7 @@ public final class Haskell implements LanguageDefinition {
 					+ "qualified type data newtype deriving class instance as default "
 					+ "infix infixl infixr foreign export ccall stdcall cplusplus "
 					+ "jvm dotnet safe unsafe family forall mdo proc rec")
+			.unicodeRegex(true)
 			.contains(
 				// Top-level constructions.
 				new Mode()
@@ -173,6 +184,8 @@ public final class Haskell implements LanguageDefinition {
 				NUMBER,
 				CONSTRUCTOR,
 				hljs.inherit(hljs.TITLE_MODE, new Mode().begin("^[_a-z][\\w']*")),
+				// No markup, prevents infix operators from being recognized as comments.
+				new Mode().begin("(?!-)" + symbol + "--+|--+(?!-)" + symbol),
 				COMMENT,
 				new Mode()
 					// No markup, relevance booster

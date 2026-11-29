@@ -46,12 +46,16 @@ public final class KwsSwift {
 		regexp("as\\?"), // operator
 		regexp("as!"), // operator
 		"as", // operator
+		"borrowing", // contextual
 		"break",
 		"case",
 		"catch",
 		"class",
+		"consume", // contextual
+		"consuming", // contextual
 		"continue",
 		"convenience", // contextual
+		"copy", // contextual
 		"default",
 		"defer",
 		"deinit",
@@ -59,6 +63,7 @@ public final class KwsSwift {
 		"distributed",
 		"do",
 		"dynamic", // contextual
+		"each",
 		"else",
 		"enum",
 		"extension",
@@ -85,6 +90,7 @@ public final class KwsSwift {
 		"nonisolated", // contextual
 		"lazy", // contextual
 		"let",
+		"macro",
 		"mutating", // contextual
 		"nonmutating", // contextual
 		regexp("open\\(set\\)"), // contextual
@@ -165,7 +171,6 @@ public final class KwsSwift {
 		"#line",
 		"#selector",
 		"#sourceLocation",
-		"#warn_unqualified_access",
 		"#warning"));
 
 	// Global functions in the Standard Library.
@@ -236,13 +241,16 @@ public final class KwsSwift {
 
 	// Built-in attributes, which are highlighted as keywords.
 	// @available is handled separately.
+	// https://docs.swift.org/swift-book/documentation/the-swift-programming-language/attributes
 	public static final List<String> keywordAttributes = List.copyOf(list(
+		"attached",
 		"autoclosure",
 		Regex.concat("convention\\(", Regex.either("swift", "block", "c"), "\\)"),
 		"discardableResult",
 		"dynamicCallable",
 		"dynamicMemberLookup",
 		"escaping",
+		"freestanding",
 		"frozen",
 		"GKInspectable",
 		"IBAction",
@@ -262,10 +270,13 @@ public final class KwsSwift {
 		"propertyWrapper",
 		"requires_stored_property_inits",
 		"resultBuilder",
+		"Sendable",
 		"testable",
 		"UIApplicationMain",
+		"unchecked",
 		"unknown",
-		"usableFromInline"));
+		"usableFromInline",
+		"warn_unqualified_access"));
 
 	// Contextual keywords used in @available and #(un)available.
 	public static final List<String> availabilityKeywords = List.copyOf(list(

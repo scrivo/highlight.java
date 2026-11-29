@@ -607,6 +607,6 @@ public final class CssShared {
 				.relevance(0),
 			"CSS_VARIABLE", new Mode()
 				.className("attr")
-				.begin("--[A-Za-z][A-Za-z0-9_-]*"));
+				.begin("--[A-Za-z_][A-Za-z0-9_-]*"));
 	}
 }

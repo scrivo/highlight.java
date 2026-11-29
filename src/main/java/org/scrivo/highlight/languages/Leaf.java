@@ -2,14 +2,19 @@
 
 package org.scrivo.highlight.languages;
 
+import static org.scrivo.highlight.Js.*;
+
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
 
 /**
  * Language: Leaf
- * Author: Hale Chan &lt;halechan&#64;qq.com&gt;
- * Description: Based on the Leaf reference from https://vapor.github.io/documentation/guide/leaf.html.
+ * Description: A Swift-based templating language created for the Vapor project.
+ * Website: https://docs.vapor.codes/leaf/overview
+ * Category: template
  */
 public final class Leaf implements LanguageDefinition {
 
@@ -17,34 +22,67 @@ public final class Leaf implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		String IDENT = "([A-Za-z_][A-Za-z_0-9]*)?";
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"in");
+		Mode PARAMS = new Mode()
+			.scope("params")
+			.begin("\\(")
+			.end("\\)(?=\\:?)")
+			.endsParent(true)
+			.relevance(7)
+			.contains(
+				new Mode()
+					.scope("string")
+					.begin("\"")
+					.end("\""),
+				new Mode()
+					.scope("keyword")
+					.match(join(LITERALS, "|")),
+				new Mode()
+					.scope("variable")
+					.match("[A-Za-z_][A-Za-z_0-9]*"),
+				new Mode()
+					.scope("operator")
+					.match("\\+|\\-|\\*|\\/|\\%|\\=\\=|\\=|\\!|\\>|\\<|\\&\\&|\\|\\|"));
+		Mode INSIDE_DISPATCH = new Mode()
+			.match(list(
+				IDENT,
+				"(?=\\()"))
+			.scope(scopes(1, "keyword"))
+			.contains(PARAMS);
+		PARAMS.contains.add(0, INSIDE_DISPATCH);
 		return new Mode()
 			.name("Leaf")
 			.contains(
+				// #ident():
 				new Mode()
-					.className("function")
-					.begin("#+" + "[A-Za-z_0-9]*" + "\\(")
-					.end(" \\{")
-					.returnBegin(true)
-					.excludeEnd(true)
-					.contains(
-						new Mode()
-							.className("keyword")
-							.begin("#+"),
-						new Mode()
-							.className("title")
-							.begin("[A-Za-z_][A-Za-z_0-9]*"),
-						new Mode()
-							.className("params")
-							.begin("\\(")
-							.end("\\)")
-							.endsParent(true)
-							.contains(
-								new Mode()
-									.className("string")
-									.begin("\"")
-									.end("\""),
-								new Mode()
-									.className("variable")
-									.begin("[A-Za-z_][A-Za-z_0-9]*"))));
+					.match(list(
+						"#+",
+						IDENT,
+						"(?=\\()"))
+					.scope(scopes(
+						1, "punctuation",
+						2, "keyword"))
+					// will start up after the ending `)` match from line ~44
+					// just to grab the trailing `:` if we can match it
+					.starts(new Mode()
+						.contains(
+							new Mode()
+								.match("\\:")
+								.scope("punctuation")))
+					.contains(PARAMS),
+				// #ident or #ident:
+				new Mode()
+					.match(list(
+						"#+",
+						IDENT,
+						":?"))
+					.scope(scopes(
+						1, "punctuation",
+						2, "keyword",
+						3, "punctuation")));
 	}
 }

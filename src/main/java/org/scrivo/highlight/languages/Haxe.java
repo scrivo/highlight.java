@@ -24,14 +24,17 @@ public final class Haxe implements LanguageDefinition {
 		String IDENT_RE = "[a-zA-Z_$][a-zA-Z0-9_$]*";
 		String IDENT_FUNC_RETURN_TYPE_RE = "([*]|[a-zA-Z_$][a-zA-Z0-9_$]*)";
 
+		// C_NUMBER_RE with underscores and literal suffixes
+		String HAXE_NUMBER_RE = "(-?)(\\b0[xX][a-fA-F0-9_]+|(\\b\\d+(\\.[\\d_]*)?|\\.[\\d_]+)(([eE][-+]?\\d+)|i32|u32|i64|f64)?)";
+
 		String HAXE_BASIC_TYPES = "Int Float String Bool Dynamic Void Array ";
 
 		return new Mode()
 			.name("Haxe")
 			.aliases("hx")
 			.keywords(map(
-				"keyword", "break case cast catch continue default do dynamic else enum extern "
-						+ "for function here if import in inline never new override package private get set "
+				"keyword", "abstract break case cast catch continue default do dynamic else enum extern "
+						+ "final for function here if import in inline is macro never new override package private get set "
 						+ "public return static super switch this throw trace try typedef untyped using var while "
 						+ HAXE_BASIC_TYPES,
 				"built_in", "trace this",
@@ -54,11 +57,18 @@ public final class Haxe implements LanguageDefinition {
 				hljs.QUOTE_STRING_MODE,
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE,
-				hljs.C_NUMBER_MODE,
+				new Mode()
+					.className("number")
+					.begin(HAXE_NUMBER_RE)
+					.relevance(0),
+				new Mode()
+					.className("variable")
+					.begin("\\$" + IDENT_RE),
 				new Mode()
 					.className("meta") // compiler meta
-					.begin("@:")
-					.end("$"),
+					.begin("@:?")
+					.end("\\(|$")
+					.excludeEnd(true),
 				new Mode()
 					.className("meta") // compiler conditionals
 					.begin("#")
@@ -66,14 +76,14 @@ public final class Haxe implements LanguageDefinition {
 					.keywords(map("keyword", "if else elseif end error")),
 				new Mode()
 					.className("type") // function types
-					.begin(":[ \t]*")
-					.end("[^A-Za-z0-9_ \t\\->]")
+					.begin(":[ \\t]*")
+					.end("[^A-Za-z0-9_ \\t\\->]")
 					.excludeBegin(true)
 					.excludeEnd(true)
 					.relevance(0),
 				new Mode()
 					.className("type") // types
-					.begin(":[ \t]*")
+					.begin(":[ \\t]*")
 					.end("\\W")
 					.excludeBegin(true)
 					.excludeEnd(true),
@@ -84,13 +94,13 @@ public final class Haxe implements LanguageDefinition {
 					.excludeBegin(true)
 					.excludeEnd(true),
 				new Mode()
-					.className("class") // enums
+					.className("title.class") // enums
 					.beginKeywords("enum")
 					.end("\\{")
 					.contains(hljs.TITLE_MODE),
 				new Mode()
-					.className("class") // abstracts
-					.beginKeywords("abstract")
+					.className("title.class") // abstracts
+					.begin("\\babstract\\b(?=\\s*" + hljs.IDENT_RE + "\\s*\\()")
 					.end("[\\{$]")
 					.contains(
 						new Mode()
@@ -114,7 +124,7 @@ public final class Haxe implements LanguageDefinition {
 						hljs.TITLE_MODE)
 					.keywords(map("keyword", "abstract from to")),
 				new Mode()
-					.className("class") // classes
+					.className("title.class") // classes
 					.begin("\\b(class|interface) +")
 					.end("[\\{$]")
 					.excludeEnd(true)
@@ -131,7 +141,7 @@ public final class Haxe implements LanguageDefinition {
 									.relevance(0)),
 						hljs.TITLE_MODE),
 				new Mode()
-					.className("function")
+					.className("title.function")
 					.beginKeywords("function")
 					.end("\\(")
 					.excludeEnd(true)

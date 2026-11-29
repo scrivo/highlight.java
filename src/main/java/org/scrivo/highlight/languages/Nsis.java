@@ -126,6 +126,7 @@ public final class Nsis implements LanguageDefinition {
 			"addincludedir",
 			"addplugindir",
 			"appendfile",
+			"assert",
 			"cd",
 			"define",
 			"delfile",

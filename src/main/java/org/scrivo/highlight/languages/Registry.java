@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.8.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.9.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -218,7 +218,7 @@ public final class Registry {
 		add(languages, aliases, classes, "x86asm", X86asm.class, X86asm::new);
 		add(languages, aliases, classes, "xl", Xl.class, Xl::new, "tao");
 		add(languages, aliases, classes, "xml", Xml.class, Xml::new, "html", "xhtml", "rss", "atom", "xjb", "xsd", "xsl", "plist", "wsf", "svg");
-		add(languages, aliases, classes, "xquery", Xquery.class, Xquery::new, "xpath", "xq");
+		add(languages, aliases, classes, "xquery", Xquery.class, Xquery::new, "xpath", "xq", "xqm");
 		add(languages, aliases, classes, "yaml", Yaml.class, Yaml::new, "yml");
 		add(languages, aliases, classes, "zephir", Zephir.class, Zephir::new, "zep");
 		LANGUAGES = Collections.unmodifiableMap(languages);

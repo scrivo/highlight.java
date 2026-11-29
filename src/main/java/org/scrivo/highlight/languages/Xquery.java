@@ -330,7 +330,8 @@ public final class Xquery implements LanguageDefinition {
 			.name("XQuery")
 			.aliases(
 				"xpath",
-				"xq")
+				"xq",
+				"xqm")
 			.case_insensitive(false)
 			.illegal("(proc)|(abstract)|(extends)|(until)|(#)")
 			.keywords(objectMap(

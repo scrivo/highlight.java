@@ -133,6 +133,28 @@ public final class Swift implements LanguageDefinition {
 				SINGLE_LINE_STRING("##"),
 				SINGLE_LINE_STRING("###"));
 
+		List<Mode> REGEXP_CONTENTS = list(
+			hljs.BACKSLASH_ESCAPE,
+			new Mode()
+				.begin("\\[")
+				.end("\\]")
+				.relevance(0)
+				.contains(hljs.BACKSLASH_ESCAPE));
+
+		Mode BARE_REGEXP_LITERAL = new Mode()
+			.begin("\\/[^\\s](?=[^/\\n]*\\/)")
+			.end("\\/")
+			.contains(REGEXP_CONTENTS);
+
+		// https://docs.swift.org/swift-book/documentation/the-swift-programming-language/lexicalstructure/#Regular-Expression-Literals
+		Mode REGEXP = new Mode()
+			.scope("regexp")
+			.variants(
+				EXTENDED_REGEXP_LITERAL("###", REGEXP_CONTENTS),
+				EXTENDED_REGEXP_LITERAL("##", REGEXP_CONTENTS),
+				EXTENDED_REGEXP_LITERAL("#", REGEXP_CONTENTS),
+				BARE_REGEXP_LITERAL);
+
 		// https://docs.swift.org/swift-book/ReferenceManual/LexicalStructure.html#ID412
 		Mode QUOTED_IDENTIFIER = new Mode().match(Regex.concat("`", KwsSwift.identifier, "`"));
 		Mode IMPLICIT_PARAMETER = new Mode()
@@ -149,7 +171,7 @@ public final class Swift implements LanguageDefinition {
 		// https://docs.swift.org/swift-book/ReferenceManual/Attributes.html
 		Mode AVAILABLE_ATTRIBUTE = new Mode()
 			.match("(@|#(un)?)available")
-			.className("keyword")
+			.scope("keyword")
 			.starts(new Mode()
 				.contains(
 					new Mode()
@@ -158,10 +180,10 @@ public final class Swift implements LanguageDefinition {
 						.keywords(KwsSwift.availabilityKeywords)
 						.contains(Js.<Mode>concat(Js.<Mode>list(), OPERATORS, NUMBER, STRING))));
 		Mode KEYWORD_ATTRIBUTE = new Mode()
-			.className("keyword")
+			.scope("keyword")
 			.match(Regex.concat("@", Regex.either(KwsSwift.keywordAttributes.toArray(new String[0]))));
 		Mode USER_DEFINED_ATTRIBUTE = new Mode()
-			.className("meta")
+			.scope("meta")
 			.match(Regex.concat("@", KwsSwift.identifier));
 		List<Mode> ATTRIBUTES = list(
 			AVAILABLE_ATTRIBUTE,
@@ -214,11 +236,12 @@ public final class Swift implements LanguageDefinition {
 			.end("\\)")
 			.relevance(0)
 			.keywords(KEYWORDS)
-			.contains(Js.<Mode>concat(Js.<Mode>list(), Mode.SELF, TUPLE_ELEMENT_NAME, COMMENTS, KEYWORD_MODES, BUILT_INS, OPERATORS, NUMBER, STRING, IDENTIFIERS, ATTRIBUTES, TYPE));
+			.contains(Js.<Mode>concat(Js.<Mode>list(), Mode.SELF, TUPLE_ELEMENT_NAME, COMMENTS, REGEXP, KEYWORD_MODES, BUILT_INS, OPERATORS, NUMBER, STRING, IDENTIFIERS, ATTRIBUTES, TYPE));
 
 		Mode GENERIC_PARAMETERS = new Mode()
 			.begin("<")
 			.end(">")
+			.keywords("repeat each")
 			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, TYPE));
 		Mode FUNCTION_PARAMETER_NAME = new Mode()
 			.begin(Regex.either(Regex.lookahead(Regex.concat(KwsSwift.identifier, "\\s*:")), Regex.lookahead(Regex.concat(KwsSwift.identifier, "\\s+", KwsSwift.identifier, "\\s*:"))))
@@ -240,9 +263,10 @@ public final class Swift implements LanguageDefinition {
 			.illegal("[\"']");
 
 		// https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID362
-		Mode FUNCTION = new Mode()
+		// https://docs.swift.org/swift-book/documentation/the-swift-programming-language/declarations/#Macro-Declaration
+		Mode FUNCTION_OR_MACRO = new Mode()
 			.match(list(
-				"func",
+				"(func|macro)",
 				"\\s+",
 				Regex.either(source(QUOTED_IDENTIFIER.match), KwsSwift.identifier, KwsSwift.operator)))
 			.className(scopes(
@@ -308,7 +332,7 @@ public final class Swift implements LanguageDefinition {
 		return new Mode()
 			.name("Swift")
 			.keywords(KEYWORDS)
-			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION, INIT_SUBSCRIPT, new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION_OR_MACRO, INIT_SUBSCRIPT, new Mode()
 					.beginKeywords("struct protocol class extension enum actor")
 					.end("\\{")
 					.excludeEnd(true)
@@ -319,7 +343,7 @@ public final class Swift implements LanguageDefinition {
 					.beginKeywords("import")
 					.end("$")
 					.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS))
-					.relevance(0), KEYWORD_MODES, BUILT_INS, OPERATORS, NUMBER, STRING, IDENTIFIERS, ATTRIBUTES, TYPE, TUPLE));
+					.relevance(0), REGEXP, KEYWORD_MODES, BUILT_INS, OPERATORS, NUMBER, STRING, IDENTIFIERS, ATTRIBUTES, TYPE, TUPLE));
 	}
 
 	// https://docs.swift.org/swift-book/ReferenceManual/LexicalStructure.html#grammar_string-literal
@@ -362,5 +386,17 @@ public final class Swift implements LanguageDefinition {
 			.contains(
 				ESCAPED_CHARACTER(rawDelimiter),
 				INTERPOLATION(rawDelimiter));
+	}
+
+	private static Mode EXTENDED_REGEXP_LITERAL(String rawDelimiter, List<Mode> REGEXP_CONTENTS) {
+		String begin = Regex.concat(rawDelimiter, "\\/");
+		String end = Regex.concat("\\/", rawDelimiter);
+		return new Mode()
+			.begin(begin)
+			.end(end)
+			.contains(Js.<Mode>concat(Js.<Mode>list(), REGEXP_CONTENTS, new Mode()
+					.scope("comment")
+					.begin("#(?!.*" + end + ")")
+					.end("$")));
 	}
 }
