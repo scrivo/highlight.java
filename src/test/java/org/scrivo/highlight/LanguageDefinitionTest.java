@@ -480,6 +480,12 @@ class LanguageDefinitionTest {
 		Assertions.assertEquals("bc", Js.substring("abcde", 1, 3));
 		Assertions.assertEquals("bc", Js.substring("abcde", 3, 1));
 		Assertions.assertEquals("ab", Js.substring("abcde", -1, 2));
+		var sorted = Js.list("font-weight", "font", "Z", "a", "\uD83D\uDE00", "\uFF5E");
+		Assertions.assertSame(sorted, Js.sort(sorted));
+		// UTF-16 code units, like JavaScript: the surrogates come before U+FF5E
+		Assertions.assertEquals(List.of("Z", "a", "font", "font-weight", "\uD83D\uDE00", "\uFF5E"), sorted);
+		Assertions.assertEquals(List.of("\uFF5E", "\uD83D\uDE00", "font-weight", "font", "a", "Z"),
+				Js.reverse(Js.sort(sorted)));
 
 		var m = Js.match("x  extends y", "\\s+(extends)\\s+");
 		Assertions.assertEquals(1, m.index());

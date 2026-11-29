@@ -30,6 +30,7 @@ package org.scrivo.highlight;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -399,6 +400,16 @@ public final class Js {
 		var from = start < 0 ? Math.max(0, length + start) : Math.min(start, length);
 		var to = end < 0 ? Math.max(0, length + end) : Math.min(end, length);
 		return from < to ? s.substring(from, to) : "";
+	}
+
+	/**
+	 * {@code array.sort()}: sorts the list in place and returns it. Like
+	 * JavaScript, the items are compared as strings, by their UTF-16 code units,
+	 * and undefined (null) items go last.
+	 */
+	public static <T> List<T> sort(List<T> list) {
+		list.sort(Comparator.nullsLast(Comparator.comparing(Js::str)));
+		return list;
 	}
 
 	/** {@code array.reverse()}: reverses the list in place and returns it. */
