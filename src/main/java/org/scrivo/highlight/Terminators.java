@@ -51,9 +51,23 @@ final class Terminators {
 	static final String END = "end";
 	static final String ILLEGAL = "illegal";
 
-	/** Backreferences, and what may look like them: classes, escapes and groups. */
-	private static final Pattern BACKREFERENCE_RE = Pattern
-			.compile("\\[(?:[^\\\\\\]]|\\\\.)*\\]|\\(\\??|\\\\([1-9][0-9]*)|\\\\.");
+	/**
+	 * Backreferences, and what may look like them: a character class, inside
+	 * which ( and \ lose their meaning; a named capture group {@code (?<name>}
+	 * (not a lookbehind) or {@code (?'name'} (counted since highlight.js 11.12.0);
+	 * an opening parenthesis, capturing or not; a backreference like {@code \1};
+	 * any other escape sequence.
+	 */
+	private static final Pattern BACKREFERENCE_RE = Pattern.compile(String.join("|",
+			"\\[(?:[^\\\\\\]]|\\\\.)*\\]",
+			"\\(\\?<(?![=!])[^>]+>",
+			"\\(\\?'[^']+'",
+			"\\(\\??",
+			"\\\\([1-9][0-9]*)",
+			"\\\\."));
+
+	/** The start of a named capture group. */
+	private static final Pattern NAMED_GROUP_START = Pattern.compile("^\\(\\?[<']");
 
 	/** The regex of each rule. */
 	private final List<String> regexes = new ArrayList<>();
@@ -179,7 +193,7 @@ final class Terminators {
 					ret.append('\\').append(Integer.parseInt(m.group(1)) + offset);
 				} else {
 					ret.append(m.group());
-					if ("(".equals(m.group())) {
+					if ("(".equals(m.group()) || Terminators.NAMED_GROUP_START.matcher(m.group()).find()) {
 						numCaptures++;
 					}
 				}

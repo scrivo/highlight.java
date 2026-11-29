@@ -392,6 +392,24 @@ class HighlighterTest {
 				hl.highlight("test", "\"ab\ncd\";", true).getValue());
 	}
 
+	/**
+	 * A named capture group in an earlier joined rule is counted, so that the
+	 * backreference in the following rule is renumbered correctly
+	 * (test/parser/named-group-backreference.js, highlight.js 11.12.0).
+	 */
+	@Test
+	void namedGroupBackreference() {
+		Highlighter.registerLanguage("named-backref-test",
+				hljs -> new Mode().contains(new Mode().begin("(?<n>@)\\w+"),
+						new Mode().match("(\\w)\\1").scope("keyword")),
+				true);
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("he<span class=\"hljs-keyword\">ll</span>o",
+				hl.highlight("named-backref-test", "hello").getValue());
+	}
+
 	@Test
 	void multiClassMatchBasicFunctionality() {
 		HighlighterTest.registerMultiClassLanguage();
