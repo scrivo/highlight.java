@@ -48,4 +48,7 @@ done
 # dev dependencies of some releases conflict, like eslint in 11.5.0)
 (cd lib_highlight && npm install --legacy-peer-deps && node tools/build.js -t browser)
 
+# What highlight.js detects for each auto-detection sample, for DetectionTest
+node detect.js lib_highlight/build/highlight.js "$TEST_RESOURCES/detect" > "$TEST_RESOURCES/detect.expect.txt"
+
 (cd "$ROOT" && mvn -q clean install)

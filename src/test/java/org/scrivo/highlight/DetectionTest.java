@@ -3,38 +3,32 @@ package org.scrivo.highlight;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
 /**
  * The auto-detection tests of highlight.js: each file in
- * {@code detect/<language>/} must be detected as that language.
+ * {@code detect/<language>/} must be detected as highlight.js detects it.
+ * <p>
+ * highlight.js no longer fails its tests on auto-detection (since 11.10.0) and
+ * detects many samples as another language, so what it detects is generated
+ * from its build into {@code detect.expect.txt}, by {@code tools/detect.js}:
+ * the relevance of the best result and the languages with that relevance.
+ * highlight.java may break a tie another way (xml first, see
+ * {@link Highlighter#listBundledLanguages()}).
  */
 class DetectionTest {
 
-	/**
-	 * Samples highlight.js itself no longer detects as their language, with the
-	 * language it detects instead (since 11.10.0, which disabled its detection
-	 * test): these must be detected the same. The xml samples are not among them,
-	 * as xml wins ties here (see {@link Highlighter#listBundledLanguages()}).
-	 */
-	private static final Map<String, String> AS_HIGHLIGHT_JS = Map.of(
-			// the larger GML keyword list of highlight.js 11.10.0
-			"javascript/sample1.txt", "gml",
-			"vala/default.txt", "csharp",
-			// the new nix grammar of highlight.js 11.11.0
-			"smalltalk/default.txt", "nix",
-			// the flexible spacing of sql keyword combinations in highlight.js 11.11.0
-			"sql/default.txt", "pgsql",
-			// json5 is an alias of json (since highlight.js 11.11.2), which detection
-			// never gives; highlight.js 11.11.2 detects its sample as pgsql
-			"json5/default.txt", "pgsql");
+	/** A sample's best relevance, and the languages with it (first the one highlight.js picks). */
+	private record Expected(double relevance, List<String> languages) {
+	}
 
 	@TestFactory
 	Stream<DynamicTest> automaticDetection() throws IOException {
@@ -43,26 +37,41 @@ class DetectionTest {
 		try (var files = Files.walk(root)) {
 			tests = files.filter(Files::isRegularFile).sorted().toList();
 		}
+		var expectations = DetectionTest.expectations(TestData.read("detect.expect.txt"));
 
 		var hl = new Highlighter();
 		hl.setAutodetectLanguages(Highlighter.listBundledLanguages());
 
 		return tests.stream().map(test -> {
-			var language = root.relativize(test).getName(0).toString();
 			var name = root.relativize(test).toString().replace('\\', '/');
-			var expected = AS_HIGHLIGHT_JS.getOrDefault(name, language);
 			return DynamicTest.dynamicTest(name, () -> {
+				var expected = expectations.get(name);
+				Assertions.assertNotNull(expected, "No expectation for " + name + ", run tools/process.sh");
+
 				var actual = hl.highlightAuto(TestData.read(test));
+				var language = actual.getLanguage().isEmpty() ? "plaintext" : actual.getLanguage();
 				var secondBest = actual.getSecondBest();
-				var message = String.format("Expected language: %s; [1. %s (%s); 2. %s (%s)]", language,
-						actual.getLanguage(), actual.getRelevance(), secondBest == null ? "" : secondBest.getLanguage(),
+				var message = String.format("highlight.js detects %s (%s); [1. %s (%s); 2. %s (%s)]",
+						expected.languages().get(0), expected.relevance(), language, actual.getRelevance(),
+						secondBest == null ? "" : secondBest.getLanguage(),
 						secondBest == null ? 0 : secondBest.getRelevance());
 
-				// like highlight.js, only the languages that take part in auto-detection
-				Assumptions.assumeFalse(Highlighter.getLanguage(language).isDisableAutodetect(),
-						"The '" + language + "' language is excluded from auto-detection: " + message);
-				Assertions.assertEquals(expected, actual.getLanguage(), message);
+				Assertions.assertEquals(expected.relevance(), actual.getRelevance(), 1e-9, message);
+				Assertions.assertTrue(expected.languages().contains(language), message);
 			});
 		});
+	}
+
+	private static Map<String, Expected> expectations(String text) {
+		Map<String, Expected> result = new HashMap<>();
+		for (var line : text.split("\n")) {
+			if (line.isBlank() || line.startsWith("#")) {
+				continue;
+			}
+			var fields = line.trim().split(" ");
+			result.put(fields[0], new Expected(Double.parseDouble(fields[1]),
+					Arrays.asList(fields).subList(2, fields.length)));
+		}
+		return result;
 	}
 }
