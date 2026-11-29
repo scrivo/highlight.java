@@ -821,6 +821,8 @@ class Emitter {
             return 'unknown';
         }
         if (prop === 'length') return 'number';
+        // the data of the mode, kept between its callbacks (response.data)
+        if (objType === 'response' && prop === 'data') return 'objmap';
         if (objType === 'mode') {
             const t = MODE_PROPS[prop];
             // the keywords are strings or lists (since highlight.js 11)
@@ -2229,6 +2231,7 @@ class Emitter {
             throw new TranspileError('Unsupported computed member access on ' + objType, node);
         }
         const prop = node.property.name;
+        if (objType === 'response' && prop === 'data') return target + '.data()';
         if (objType === 'match') {
             if (prop === 'index' || prop === 'input') return target + '.' + prop + '()';
             throw new TranspileError('Unsupported property of a match ' + prop, node);
