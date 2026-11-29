@@ -474,6 +474,12 @@ class LanguageDefinitionTest {
 		Assertions.assertEquals("de", Js.substr("abcde", -2, 5));
 		Assertions.assertEquals("", Js.substr("abcde", 9, 2));
 		Assertions.assertEquals("", Js.substr("abcde", 1, -1));
+		Assertions.assertEquals("cde", Js.substring("abcde", 2));
+		Assertions.assertEquals("abcde", Js.substring("abcde", -2));
+		Assertions.assertEquals("", Js.substring("abcde", 9));
+		Assertions.assertEquals("bc", Js.substring("abcde", 1, 3));
+		Assertions.assertEquals("bc", Js.substring("abcde", 3, 1));
+		Assertions.assertEquals("ab", Js.substring("abcde", -1, 2));
 
 		var m = Js.match("x  extends y", "\\s+(extends)\\s+");
 		Assertions.assertEquals(1, m.index());

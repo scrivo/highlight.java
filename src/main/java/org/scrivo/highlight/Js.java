@@ -373,6 +373,21 @@ public final class Js {
 		return Js.slice(s, from, from + Math.max(0, Math.min(length, s.length() - from)));
 	}
 
+	/** {@code string.substring(start)}. */
+	public static String substring(String s, int start) {
+		return Js.substring(s, start, s.length());
+	}
+
+	/**
+	 * {@code string.substring(start, end)}: negative indexes count as 0, and the
+	 * indexes are swapped when start is after end.
+	 */
+	public static String substring(String s, int start, int end) {
+		var from = Math.max(0, Math.min(start, s.length()));
+		var to = Math.max(0, Math.min(end, s.length()));
+		return s.substring(Math.min(from, to), Math.max(from, to));
+	}
+
 	/** {@code string.slice(start)}. */
 	public static String slice(String s, int start) {
 		return Js.slice(s, start, s.length());
