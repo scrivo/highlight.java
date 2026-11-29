@@ -163,7 +163,7 @@ public final class Java implements LanguageDefinition {
 						"\\s+",
 						JAVA_IDENT_RE,
 						"\\s+",
-						"="))
+						"=(?!=)"))
 					.className(scopes(
 						1, "type",
 						3, "variable",

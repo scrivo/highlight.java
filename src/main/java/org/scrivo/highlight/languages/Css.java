@@ -82,14 +82,13 @@ public final class Css implements LanguageDefinition {
 							.end("\\)")
 							.relevance(0) // from keywords
 							.keywords(map("built_in", "url data-uri"))
-							.contains(
-								new Mode()
+							.contains(Js.<Mode>concat(Js.<Mode>list(), STRINGS, new Mode()
 									.className("string")
 									// any character other than `)` as in `url()` will be the start
 									// of a string, which ends with `)` (from the parent mode)
 									.begin("[^)]")
 									.endsWithParent(true)
-									.excludeEnd(true)), modes.get("FUNCTION_DISPATCH"))),
+									.excludeEnd(true))), modes.get("FUNCTION_DISPATCH"))),
 					// needed to highlight these as strings and to avoid issues with
 					// illegal characters that might be inside urls that would tigger the
 					// languages illegal stack

@@ -70,7 +70,7 @@ public final class Javascript implements LanguageDefinition {
 				// `<From extends string>`
 				// technically this could be HTML, but it smells like a type
 				Match m = null;
-				String afterMatch = substr(match.input(), afterMatchIndex);
+				String afterMatch = substring(match.input(), afterMatchIndex);
 
 				// NOTE: This is ugh, but added specifically for https://github.com/highlightjs/highlight.js/issues/3276
 				if (truthy((m = Js.match(afterMatch, "^\\s+extends\\s+")))) {

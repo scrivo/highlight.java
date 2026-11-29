@@ -4,6 +4,8 @@ package org.scrivo.highlight.languages;
 
 import static org.scrivo.highlight.Js.*;
 
+import java.util.List;
+
 import org.scrivo.highlight.Hljs;
 import org.scrivo.highlight.LanguageDefinition;
 import org.scrivo.highlight.Mode;
@@ -29,25 +31,28 @@ public final class Json implements LanguageDefinition {
 			.match("[{}[\\],:]")
 			.className("punctuation")
 			.relevance(0);
+		List<String> LITERALS = list(
+			"true",
+			"false",
+			"null");
 
-		// normally we would rely on `keywords` for this but using a mode here allows us
-		// to use the very tight `illegal: \S` rule later to flag any other character
-		// as illegal indicating that despite looking like JSON we do not truly have
-		// JSON and thus improve false-positively greatly since JSON will try and claim
-		// all sorts of JSON looking stuff
-		Mode LITERALS = new Mode()
-			.beginKeywords(join(list(
-				"true",
-				"false",
-				"null"), " "));
+		// NOTE: normally we would rely on `keywords` for this but using a mode here allows us
+		// - to use the very tight `illegal: \S` rule later to flag any other character
+		// - as illegal indicating that despite looking like JSON we do not truly have
+		// - JSON and thus improve false-positively greatly since JSON will try and claim
+		// - all sorts of JSON looking stuff
+		Mode LITERALS_MODE = new Mode()
+			.scope("literal")
+			.beginKeywords(join(LITERALS, " "));
 
 		return new Mode()
 			.name("JSON")
+			.keywords(objectMap("literal", LITERALS))
 			.contains(
 				ATTRIBUTE,
 				PUNCTUATION,
 				hljs.QUOTE_STRING_MODE,
-				LITERALS,
+				LITERALS_MODE,
 				hljs.C_NUMBER_MODE,
 				hljs.C_LINE_COMMENT_MODE,
 				hljs.C_BLOCK_COMMENT_MODE)

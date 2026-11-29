@@ -82,6 +82,7 @@ public final class Scss implements LanguageDefinition {
 				new Mode()
 					.begin(":")
 					.end("[;}{]")
+					.relevance(0)
 					.contains(
 						modes.get("BLOCK_COMMENT"),
 						VARIABLE,
@@ -89,7 +90,8 @@ public final class Scss implements LanguageDefinition {
 						modes.get("CSS_NUMBER_MODE"),
 						hljs.QUOTE_STRING_MODE,
 						hljs.APOS_STRING_MODE,
-						modes.get("IMPORTANT")),
+						modes.get("IMPORTANT"),
+						modes.get("FUNCTION_DISPATCH")),
 				// matching these here allows us to treat them more like regular CSS
 				// rules so everything between the {} gets regular rule highlighting,
 				// which is what we want for page and font-face

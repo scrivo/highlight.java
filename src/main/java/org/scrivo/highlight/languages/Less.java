@@ -75,6 +75,8 @@ public final class Less implements LanguageDefinition {
 				.returnBegin(true)
 				.excludeEnd(true));
 		VALUE_MODES.add(modes.get("IMPORTANT"));
+		VALUE_MODES.add(new Mode().beginKeywords("and not"));
+		VALUE_MODES.add(modes.get("FUNCTION_DISPATCH"));
 
 		// fixme: it does not include dot for numbers like .5em :(
 		// inline javascript (or whatever host language) *multiline* string
@@ -190,6 +192,8 @@ public final class Less implements LanguageDefinition {
 		RULES.add(PSEUDO_SELECTOR_MODE);
 		RULES.add(RULE_MODE);
 		RULES.add(SELECTOR_MODE);
+		RULES.add(MIXIN_GUARD_MODE);
+		RULES.add(modes.get("FUNCTION_DISPATCH"));
 
 		return new Mode()
 			.name("Less")

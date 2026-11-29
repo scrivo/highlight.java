@@ -156,7 +156,8 @@ public final class Stylus implements LanguageDefinition {
 							hljs.QUOTE_STRING_MODE,
 							modes.get("CSS_NUMBER_MODE"),
 							hljs.C_BLOCK_COMMENT_MODE,
-							modes.get("IMPORTANT"))
+							modes.get("IMPORTANT"),
+							modes.get("FUNCTION_DISPATCH"))
 						.illegal("\\.")
 						.relevance(0)),
 				modes.get("FUNCTION_DISPATCH"));

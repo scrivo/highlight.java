@@ -91,7 +91,9 @@ public final class Kotlin implements LanguageDefinition {
 				new Mode()
 					.begin("\\(")
 					.end("\\)")
-					.contains(hljs.inherit(STRING, new Mode().className("string"))));
+					.contains(
+						hljs.inherit(STRING, new Mode().className("string")),
+						Mode.SELF));
 
 		// https://kotlinlang.org/docs/reference/whatsnew11.html#underscores-in-numeric-literals
 		// According to the doc above, the number mode of kotlin is the same as java 8,
@@ -175,8 +177,12 @@ public final class Kotlin implements LanguageDefinition {
 								hljs.C_NUMBER_MODE),
 						KOTLIN_NESTED_COMMENT),
 				new Mode()
-					.className("class")
-					.beginKeywords("class interface trait") // remove 'trait' when removed from KEYWORDS
+					.begin(list(
+						"class|interface|trait",
+						"\\s+",
+						hljs.UNDERSCORE_IDENT_RE))
+					.beginScope(scopes(3, "title.class"))
+					.keywords("class interface trait")
 					.end("[:\\{(]|$")
 					.excludeEnd(true)
 					.illegal("extends implements")
@@ -193,7 +199,7 @@ public final class Kotlin implements LanguageDefinition {
 						new Mode()
 							.className("type")
 							.begin("[,:]\\s*")
-							.end("[<\\(,]|$")
+							.end("[<\\(,){\\s]|$")
 							.excludeBegin(true)
 							.returnEnd(true),
 						ANNOTATION_USE_SITE,

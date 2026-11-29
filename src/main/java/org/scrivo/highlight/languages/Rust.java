@@ -135,7 +135,7 @@ public final class Rust implements LanguageDefinition {
 			"file!",
 			"format!",
 			"format_args!",
-			"include_bin!",
+			"include_bytes!",
 			"include_str!",
 			"line!",
 			"local_data_key!",
@@ -270,7 +270,8 @@ public final class Rust implements LanguageDefinition {
 					.begin(hljs.IDENT_RE + "::")
 					.keywords(objectMap(
 						"keyword", "Self",
-						"built_in", BUILTINS)),
+						"built_in", BUILTINS,
+						"type", TYPES)),
 				new Mode()
 					.className("punctuation")
 					.begin("->"),

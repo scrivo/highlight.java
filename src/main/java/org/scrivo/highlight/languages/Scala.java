@@ -114,16 +114,15 @@ public final class Scala implements LanguageDefinition {
 				"\\s+(?=[[(])")) // followed by at least one space and `[` or `(`
 			.beginScope(scopes(2, "keyword"));
 
-		List<Mode> END = list(
-			new Mode()
-				.begin(list(
-					"^\\s*", // Is first token on the line
-					"end",
-					"\\s+",
-					"(extension\\b)?")) // `extension` is the only marker that follows an `end` that cannot be captured by another rule.
-				.beginScope(scopes(
-					2, "keyword",
-					4, "keyword")));
+		Mode END = new Mode()
+			.begin(list(
+				"^\\s*", // Is first token on the line
+				"end",
+				"\\s+",
+				"(extension\\b)?")) // `extension` is the only marker that follows an `end` that cannot be captured by another rule.
+			.beginScope(scopes(
+				2, "keyword",
+				4, "keyword"));
 
 		// TODO: use negative look-behind in future
 		//       /(?<!\.)\binline(?=\s)/
@@ -144,7 +143,7 @@ public final class Scala implements LanguageDefinition {
 			.name("Scala")
 			.keywords(map(
 				"literal", "true false null",
-				"keyword", "type yield lazy override def with val var sealed abstract private trait object if then forSome for while do throw finally protected extends import final return else break new catch super class case package default try this match continue throws implicit export enum given"))
+				"keyword", "type yield lazy override def with val var sealed abstract private trait object if then forSome for while do throw finally protected extends import final return else break new catch super class case package default try this match continue throws implicit export enum given transparent"))
 			.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE, STRING, TYPE, METHOD, CLASS, hljs.C_NUMBER_MODE, EXTENSION, END, INLINE_MODES, USING_PARAM_CLAUSE, ANNOTATION));
 	}
 }

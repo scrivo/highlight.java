@@ -16,7 +16,7 @@ import org.scrivo.highlight.Mode;
  * Language: C#
  * Author: Jason Diamond &lt;jason&#64;diamond.name&gt;
  * Contributor: Nicolas LLOBERA &lt;nllobera&#64;gmail.com&gt;, Pieter Vantorre &lt;pietervantorre&#64;gmail.com&gt;, David Pine &lt;david.pine&#64;microsoft.com&gt;
- * Website: https://docs.microsoft.com/en-us/dotnet/csharp/
+ * Website: https://docs.microsoft.com/dotnet/csharp/
  * Category: common
  */
 public final class Csharp implements LanguageDefinition {
@@ -107,6 +107,7 @@ public final class Csharp implements LanguageDefinition {
 			"record",
 			"ref",
 			"return",
+			"scoped",
 			"sealed",
 			"sizeof",
 			"stackalloc",

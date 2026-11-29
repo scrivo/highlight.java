@@ -39,6 +39,7 @@ public final class KwsSwift {
 		// will result in additional modes being created to scan for those keywords to
 		// avoid conflicts with other rules
 		"actor",
+		"any", // contextual
 		"associatedtype",
 		"async",
 		"await",
@@ -55,6 +56,7 @@ public final class KwsSwift {
 		"defer",
 		"deinit",
 		"didSet", // contextual
+		"distributed",
 		"do",
 		"dynamic", // contextual
 		"else",
