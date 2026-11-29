@@ -8,9 +8,16 @@
  * - Functions (the callbacks of modes) are reduced to "<function>".
  * - Mode objects receive an `$id` on first visit; later visits emit `{$ref: id}`.
  * - Keyword maps (anything under a `keywords` key) are plain maps without identity.
- * - Lists nested in `contains` are flattened, as the mode compiler does.
+ * - Lists nested in `contains` are flattened, as the mode compiler does, and so are lists of modes
+ *   nested in other lists of modes.
  */
 const REGEX_KEYS = ['begin', 'end', 'illegal', 'lexemes'];
+
+/** Whether a value is a non-empty list of modes (objects). */
+function isModeList(value) {
+    return Array.isArray(value) && value.length > 0 &&
+        value.every(function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof RegExp); });
+}
 
 function canonicalize(root) {
     const ids = new Map();
@@ -27,6 +34,13 @@ function canonicalize(root) {
             return '<function>';
         }
         if (Array.isArray(value)) {
+            if (!inKeywords && value.some(isModeList)) {
+                // a list of modes in a list of modes, like the params of typescript since 11.10.0: a list
+                // of modes in Java can't hold one, the transpiled definitions flatten it right away,
+                // as the mode compiler does when it is used as contains
+                value = [].concat(...value);
+            }
+
             return value.map(function (v) { return walk(v, inKeywords); });
         }
         if (typeof value === 'object') {

@@ -957,7 +957,7 @@ class Emitter {
             if (method === 'findIndex' || method === 'indexOf') return 'number';
             if (method === 'has' && objType === 'stringset') return 'boolean';
             if (method === 'slice') return objType === 'string' ? 'string' : objType;
-            if (method === 'reverse') return objType;
+            if (method === 'reverse' || method === 'sort' && node.arguments.length === 0) return objType;
             if (['join', 'trim', 'replace', 'toString', 'substr', 'substring', 'toLowerCase', 'toUpperCase'].includes(method)) return 'string';
         }
         if (callee.type === 'Identifier') {
@@ -1346,6 +1346,12 @@ class Emitter {
                 if (method === 'push' && expr.arguments.length === 1 && expr.arguments[0].type === 'SpreadElement') {
                     // list.push(...items)
                     return pad + target + '.addAll(' + suffix(this.emitValue(expr.arguments[0].argument, indent + 1, objType), ');');
+                }
+                if (method === 'push' && elementType === 'mode' && expr.arguments.length === 1 &&
+                    this.typeOf(expr.arguments[0]) === 'modes') {
+                    // modes.push([a, b]): a nested list of modes, which the mode compiler flattens in
+                    // contains (like the typescript params in highlight.js 11.10.0)
+                    return pad + target + '.addAll(' + suffix(this.emitValue(expr.arguments[0], indent + 1, 'modes'), ');');
                 }
                 const args = expr.arguments.map((a) => this.emitValue(a, indent + 1, elementType));
                 if (method === 'unshift') {
@@ -2442,6 +2448,14 @@ class Emitter {
                 this.use('Js');
 
                 return call('reverse', [self()], indent);
+            case 'sort':
+                // the default order only, a compare function is not supported
+                if (args.length || objType !== 'strings' && objType !== 'values') {
+                    throw new TranspileError('Unsupported sort', node);
+                }
+                this.use('Js');
+
+                return call('sort', [self()], indent);
             case 'substr':
             case 'substring': {
                 if (objType !== 'string') throw new TranspileError('Unsupported ' + method, node);
