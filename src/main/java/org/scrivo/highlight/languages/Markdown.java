@@ -191,6 +191,11 @@ public final class Markdown implements LanguageDefinition {
 			.contains(CONTAINABLE)
 			.end("$");
 
+		Mode ENTITY = new Mode()
+			//https://spec.commonmark.org/0.31.2/#entity-references
+			.scope("literal")
+			.match("&([a-zA-Z0-9]+|#[0-9]{1,7}|#[Xx][0-9a-fA-F]{1,6});");
+
 		return new Mode()
 			.name("Markdown")
 			.aliases(
@@ -207,6 +212,7 @@ public final class Markdown implements LanguageDefinition {
 				CODE,
 				HORIZONTAL_RULE,
 				LINK,
-				LINK_REFERENCE);
+				LINK_REFERENCE,
+				ENTITY);
 	}
 }

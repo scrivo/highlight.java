@@ -77,6 +77,9 @@ public final class Erlang implements LanguageDefinition {
 					.end("\\}")
 					.relevance(0));
 					// "contains" defined later
+		Mode CHAR_LITERAL = new Mode()
+			.scope("string")
+			.match("\\$(\\\\([^0-9]|[0-9]{1,3}|)|.)");
 
 		Mode BLOCK_STATEMENTS = new Mode()
 			.beginKeywords("fun receive if try case")
@@ -93,7 +96,8 @@ public final class Erlang implements LanguageDefinition {
 			TUPLE,
 			VAR1,
 			VAR2,
-			RECORD_ACCESS);
+			RECORD_ACCESS,
+			CHAR_LITERAL);
 
 		List<Mode> BASIC_MODES = list(
 			COMMENT,
@@ -105,7 +109,8 @@ public final class Erlang implements LanguageDefinition {
 			TUPLE,
 			VAR1,
 			VAR2,
-			RECORD_ACCESS);
+			RECORD_ACCESS,
+			CHAR_LITERAL);
 		FUNCTION_CALL.contains.get(1).contains = BASIC_MODES;
 		TUPLE.contains = BASIC_MODES;
 		RECORD_ACCESS.contains.get(1).contains = BASIC_MODES;
@@ -138,6 +143,7 @@ public final class Erlang implements LanguageDefinition {
 			.begin("\\(")
 			.end("\\)")
 			.contains(BASIC_MODES);
+
 		return new Mode()
 			.name("Erlang")
 			.aliases("erl")
@@ -174,6 +180,7 @@ public final class Erlang implements LanguageDefinition {
 				VAR1,
 				VAR2,
 				TUPLE,
+				CHAR_LITERAL,
 				new Mode().begin("\\.$")); // relevance booster
 	}
 }

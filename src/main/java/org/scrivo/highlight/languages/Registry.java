@@ -15,7 +15,7 @@ import org.scrivo.highlight.LanguageDefinition;
  */
 public final class Registry {
 
-	public static final String HIGHLIGHT_JS_VERSION = "11.9.0";
+	public static final String HIGHLIGHT_JS_VERSION = "11.10.0";
 
 	/** The language ids mapped to their definitions. */
 	public static final Map<String, Supplier<LanguageDefinition>> LANGUAGES;
@@ -47,7 +47,7 @@ public final class Registry {
 		add(languages, aliases, classes, "avrasm", Avrasm.class, Avrasm::new);
 		add(languages, aliases, classes, "awk", Awk.class, Awk::new);
 		add(languages, aliases, classes, "axapta", Axapta.class, Axapta::new, "x++");
-		add(languages, aliases, classes, "bash", Bash.class, Bash::new, "sh");
+		add(languages, aliases, classes, "bash", Bash.class, Bash::new, "sh", "zsh");
 		add(languages, aliases, classes, "basic", Basic.class, Basic::new);
 		add(languages, aliases, classes, "bnf", Bnf.class, Bnf::new);
 		add(languages, aliases, classes, "brainfuck", Brainfuck.class, Brainfuck::new, "bf");
@@ -115,7 +115,7 @@ public final class Registry {
 		add(languages, aliases, classes, "java", Java.class, Java::new, "jsp");
 		add(languages, aliases, classes, "javascript", Javascript.class, Javascript::new, "js", "jsx", "mjs", "cjs");
 		add(languages, aliases, classes, "jboss-cli", JbossCli.class, JbossCli::new, "wildfly-cli");
-		add(languages, aliases, classes, "json", Json.class, Json::new);
+		add(languages, aliases, classes, "json", Json.class, Json::new, "jsonc");
 		add(languages, aliases, classes, "julia", Julia.class, Julia::new);
 		add(languages, aliases, classes, "julia-repl", JuliaRepl.class, JuliaRepl::new, "jldoctest");
 		add(languages, aliases, classes, "kotlin", Kotlin.class, Kotlin::new, "kt", "kts");

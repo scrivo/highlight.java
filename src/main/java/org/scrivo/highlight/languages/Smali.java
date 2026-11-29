@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Author: Dennis Titze &lt;dennis.titze&#64;gmail.com&gt;
  * Description: Basic Smali highlighting
  * Website: https://github.com/JesusFreke/smali
+ * Category: assembler
  */
 public final class Smali implements LanguageDefinition {
 

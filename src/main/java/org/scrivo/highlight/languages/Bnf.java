@@ -9,6 +9,7 @@ import org.scrivo.highlight.Mode;
 /**
  * Language: Backus–Naur Form
  * Website: https://en.wikipedia.org/wiki/Backus–Naur_form
+ * Category: syntax
  * Author: Oleg Efimov &lt;efimovov&#64;gmail.com&gt;
  */
 public final class Bnf implements LanguageDefinition {

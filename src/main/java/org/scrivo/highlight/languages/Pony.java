@@ -16,6 +16,7 @@ import org.scrivo.highlight.Mode;
  * Description: Pony is an open-source, object-oriented, actor-model,
  * capabilities-secure, high performance programming language.
  * Website: https://www.ponylang.io
+ * Category: system
  */
 public final class Pony implements LanguageDefinition {
 

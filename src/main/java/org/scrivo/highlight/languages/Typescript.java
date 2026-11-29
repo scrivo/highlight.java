@@ -43,10 +43,13 @@ public final class Typescript implements LanguageDefinition {
 			"bigint",
 			"unknown");
 		Mode NAMESPACE = new Mode()
-			.beginKeywords("namespace")
-			.end("\\{")
-			.excludeEnd(true)
-			.contains(((Mode) Js.get(tsLanguage.get("exports"), "CLASS_REFERENCE")));
+			.begin(list(
+				"namespace",
+				"\\s+",
+				hljs.IDENT_RE))
+			.beginScope(scopes(
+				1, "keyword",
+				3, "title.class"));
 		Mode INTERFACE = new Mode()
 			.beginKeywords("interface")
 			.end("\\{")
@@ -61,7 +64,7 @@ public final class Typescript implements LanguageDefinition {
 			.begin("^\\s*['\"]use strict['\"]");
 		List<String> TS_SPECIFIC_KEYWORDS = list(
 			"type",
-			"namespace",
+			// "namespace",
 			"interface",
 			"public",
 			"private",
@@ -71,7 +74,14 @@ public final class Typescript implements LanguageDefinition {
 			"abstract",
 			"readonly",
 			"enum",
-			"override");
+			"override",
+			"satisfies");
+
+		/*
+		 namespace is a TS keyword but it's fine to use it as a variable name too.
+		 const message = 'foo';
+		 const namespace = 'bar';
+		 */
 		Map<String, Object> KEYWORDS = objectMap(
 			"$pattern", Ecmascript.IDENT_RE,
 			"keyword", Js.<String>concat(Ecmascript.KEYWORDS, TS_SPECIFIC_KEYWORDS),
@@ -87,6 +97,12 @@ public final class Typescript implements LanguageDefinition {
 		keywordObjectMap(tsLanguage.keywords).putAll(KEYWORDS);
 
 		Js.<Mode>asList(Js.get(tsLanguage.get("exports"), "PARAMS_CONTAINS")).add(DECORATOR);
+
+		// highlight the function params
+		Mode ATTRIBUTE_HIGHLIGHT = Js.find(tsLanguage.contains, c -> Objects.equals(c.className, "attr"));
+		Js.<Mode>asList(Js.get(tsLanguage.get("exports"), "PARAMS_CONTAINS")).addAll(list(
+				((Mode) Js.get(tsLanguage.get("exports"), "CLASS_REFERENCE")), // class reference for highlighting the params types
+				ATTRIBUTE_HIGHLIGHT)); // highlight the params key
 		tsLanguage.contains = Js.<Mode>concat(tsLanguage.contains, list(
 				DECORATOR,
 				NAMESPACE,

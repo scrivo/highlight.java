@@ -14,6 +14,7 @@ import org.scrivo.highlight.Mode;
  * Language: TP
  * Author: Jay Strybis &lt;jay.strybis&#64;gmail.com&gt;
  * Description: FANUC TP programming language (TPP).
+ * Category: hardware
  */
 public final class Tp implements LanguageDefinition {
 

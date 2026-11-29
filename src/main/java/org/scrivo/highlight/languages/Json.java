@@ -47,6 +47,7 @@ public final class Json implements LanguageDefinition {
 
 		return new Mode()
 			.name("JSON")
+			.aliases("jsonc")
 			.keywords(objectMap("literal", LITERALS))
 			.contains(
 				ATTRIBUTE,

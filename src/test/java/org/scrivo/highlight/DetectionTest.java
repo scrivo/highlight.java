@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
@@ -16,6 +17,16 @@ import org.junit.jupiter.api.TestFactory;
  * {@code detect/<language>/} must be detected as that language.
  */
 class DetectionTest {
+
+	/**
+	 * Samples highlight.js itself no longer detects as their language, with the
+	 * language it detects instead (since 11.10.0, which disabled its detection
+	 * test): these must be detected the same.
+	 */
+	private static final Map<String, String> AS_HIGHLIGHT_JS = Map.of(
+			// the larger GML keyword list of highlight.js 11.10.0
+			"javascript/sample1.txt", "gml",
+			"vala/default.txt", "csharp");
 
 	@TestFactory
 	Stream<DynamicTest> automaticDetection() throws IOException {
@@ -30,7 +41,9 @@ class DetectionTest {
 
 		return tests.stream().map(test -> {
 			var language = root.relativize(test).getName(0).toString();
-			return DynamicTest.dynamicTest(root.relativize(test).toString(), () -> {
+			var name = root.relativize(test).toString().replace('\\', '/');
+			var expected = AS_HIGHLIGHT_JS.getOrDefault(name, language);
+			return DynamicTest.dynamicTest(name, () -> {
 				var actual = hl.highlightAuto(TestData.read(test));
 				var secondBest = actual.getSecondBest();
 				var message = String.format("Expected language: %s; [1. %s (%s); 2. %s (%s)]", language,
@@ -40,7 +53,7 @@ class DetectionTest {
 				// like highlight.js, only the languages that take part in auto-detection
 				Assumptions.assumeFalse(Highlighter.getLanguage(language).isDisableAutodetect(),
 						"The '" + language + "' language is excluded from auto-detection: " + message);
-				Assertions.assertEquals(language, actual.getLanguage(), message);
+				Assertions.assertEquals(expected, actual.getLanguage(), message);
 			});
 		});
 	}

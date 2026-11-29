@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Description: Content Security Policy definition highlighting
  * Author: Taras &lt;oxdef&#64;oxdef.info&gt;
  * Website: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+ * Category: web
  *
  * vim: ts=2 sw=2 st=2
  */

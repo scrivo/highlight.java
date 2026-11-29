@@ -10,6 +10,7 @@ import org.scrivo.highlight.Mode;
  * Language: Extended Backus-Naur Form
  * Author: Alex McKibben &lt;alex&#64;nullscope.net&gt;
  * Website: https://en.wikipedia.org/wiki/Extended_Backus–Naur_form
+ * Category: syntax
  */
 public final class Ebnf implements LanguageDefinition {
 

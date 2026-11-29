@@ -16,6 +16,7 @@ import org.scrivo.highlight.Regex;
  * Author: Guillaume Laforge &lt;glaforge&#64;gmail.com&gt;
  * Description: Groovy programming language implementation inspired from Vsevolod's Java mode
  * Website: https://groovy-lang.org
+ * Category: system
  */
 public final class Groovy implements LanguageDefinition {
 

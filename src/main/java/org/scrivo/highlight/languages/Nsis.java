@@ -16,6 +16,7 @@ import org.scrivo.highlight.Regex;
  * Description: Nullsoft Scriptable Install System
  * Author: Jan T. Sott &lt;jan.sott&#64;gmail.com&gt;
  * Website: https://nsis.sourceforge.io/Main_Page
+ * Category: scripting
  */
 public final class Nsis implements LanguageDefinition {
 

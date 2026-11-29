@@ -12,6 +12,7 @@ import org.scrivo.highlight.Mode;
  * Description: Syntax highlighting for PureBASIC (v.5.00-5.60). No inline ASM highlighting. (v.1.2, May 2017)
  * Credits: I've taken inspiration from the PureBasic language file for GeSHi, created by Gustavo Julio Fiorenza (GuShH).
  * Website: https://www.purebasic.com
+ * Category: system
  */
 public final class Purebasic implements LanguageDefinition {
 

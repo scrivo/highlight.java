@@ -13,6 +13,7 @@ import org.scrivo.highlight.Mode;
  * Description: Smalltalk is an object-oriented, dynamically typed reflective programming language.
  * Author: Vladimir Gubarkov &lt;xonixx&#64;gmail.com&gt;
  * Website: https://en.wikipedia.org/wiki/Smalltalk
+ * Category: system
  */
 public final class Smalltalk implements LanguageDefinition {
 

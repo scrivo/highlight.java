@@ -17,6 +17,7 @@ import org.scrivo.highlight.Mode;
  * Author: Stefania Mellai &lt;s.mellai&#64;arduino.cc&gt;
  * Description: The Arduino® Language is a superset of C++. This rules are designed to highlight the Arduino® source code. For info about language see http://www.arduino.cc.
  * Website: https://www.arduino.cc
+ * Category: system
  */
 public final class Arduino implements LanguageDefinition {
 

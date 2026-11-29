@@ -16,6 +16,7 @@ import org.scrivo.highlight.Mode;
  * (K/Q/Kdb+ from Kx Systems)
  * Author: Sergey Vidyuk &lt;svidyuk&#64;gmail.com&gt;
  * Website: https://kx.com/connect-with-us/developers/
+ * Category: enterprise, functional, database
  */
 public final class Q implements LanguageDefinition {
 

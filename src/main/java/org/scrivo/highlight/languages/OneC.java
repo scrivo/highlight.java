@@ -418,6 +418,11 @@ public final class OneC implements LanguageDefinition {
 					.className("number")
 					.begin("\\d{4}([\\.\\\\/:-]?\\d{2}){0,5}"));
 
+		Mode PUNCTUATION = new Mode()
+			.match("[;()+\\-:=,]")
+			.className("punctuation")
+			.relevance(0);
+
 		// comment : комментарии
 		Mode COMMENTS = hljs.inherit(hljs.C_LINE_COMMENT_MODE);
 
@@ -489,6 +494,7 @@ public final class OneC implements LanguageDefinition {
 				SYMBOL,
 				NUMBERS,
 				STRINGS,
-				DATE);
+				DATE,
+				PUNCTUATION);
 	}
 }

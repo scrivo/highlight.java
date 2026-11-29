@@ -18,6 +18,7 @@ import org.scrivo.highlight.Mode;
  * Author: David Mohundro &lt;david&#64;mohundro.com&gt;
  * Contributors: Nicholas Blumhardt &lt;nblumhardt&#64;nblumhardt.com&gt;, Victor Zhou &lt;OiCMudkips&#64;users.noreply.github.com&gt;, Nicolas Le Gall &lt;contact&#64;nlegall.fr&gt;
  * Website: https://docs.microsoft.com/en-us/powershell/
+ * Category: scripting
  */
 public final class Powershell implements LanguageDefinition {
 

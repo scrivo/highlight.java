@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Description: Gradle is an open-source build automation tool focused on flexibility and performance.
  * Website: https://gradle.org
  * Author: Damian Mee &lt;mee.damian&#64;gmail.com&gt;
+ * Category: build-system
  */
 public final class Gradle implements LanguageDefinition {
 

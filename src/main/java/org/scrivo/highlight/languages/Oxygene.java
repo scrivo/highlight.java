@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Author: Carlo Kok &lt;ck&#64;remobjects.com&gt;
  * Description: Oxygene is built on the foundation of Object Pascal, revamped and extended to be a modern language for the twenty-first century.
  * Website: https://www.elementscompiler.com/elements/default.aspx
+ * Category: build-system
  */
 public final class Oxygene implements LanguageDefinition {
 

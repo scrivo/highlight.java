@@ -17,6 +17,7 @@ import org.scrivo.highlight.Mode;
  * Contributors: Adam Joseph Cook &lt;adam.joseph.cook&#64;gmail.com&gt;
  * Description: G-code syntax highlighter for Fanuc and other common CNC machine tool controls.
  * Website: https://www.sis.se/api/document/preview/911952/
+ * Category: hardware
  */
 public final class Gcode implements LanguageDefinition {
 

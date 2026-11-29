@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Author: Philippe Charriere &lt;ph.charriere&#64;gmail.com&gt;
  * Description: a lightweight dynamic language for the JVM
  * Website: http://golo-lang.org/
+ * Category: system
  */
 public final class Golo implements LanguageDefinition {
 

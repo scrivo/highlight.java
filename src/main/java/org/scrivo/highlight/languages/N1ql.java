@@ -16,6 +16,7 @@ import org.scrivo.highlight.Mode;
  * Contributors: Rene Saarsoo &lt;nene&#64;triin.net&gt;
  * Description: Couchbase query language
  * Website: https://www.couchbase.com/products/n1ql
+ * Category: database
  */
 public final class N1ql implements LanguageDefinition {
 

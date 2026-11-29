@@ -13,7 +13,7 @@ import org.scrivo.highlight.Mode;
  * Author: Ivan Sagalaev &lt;maniac&#64;softwaremaniacs.org&gt;
  * Contributors: Joël Porquet &lt;joel&#64;porquet.org&gt;
  * Website: https://www.gnu.org/software/make/manual/html_node/Introduction.html
- * Category: common
+ * Category: common, build-system
  */
 public final class Makefile implements LanguageDefinition {
 

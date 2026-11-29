@@ -16,6 +16,7 @@ import org.scrivo.highlight.Mode;
  * Contributors: Daniel C.K. Kho &lt;daniel.kho&#64;tauhop.com&gt;, Guillaume Savaton &lt;guillaume.savaton&#64;eseo.fr&gt;
  * Description: VHDL is a hardware description language used in electronic design automation to describe digital and mixed-signal systems.
  * Website: https://en.wikipedia.org/wiki/VHDL
+ * Category: hardware
  */
 public final class Vhdl implements LanguageDefinition {
 

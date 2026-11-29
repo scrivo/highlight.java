@@ -16,6 +16,7 @@ import org.scrivo.highlight.Mode;
  * Description: Prolog is a general purpose logic programming language associated with artificial intelligence and computational linguistics.
  * Author: Raivo Laanemets &lt;raivo&#64;infdot.com&gt;
  * Website: https://en.wikipedia.org/wiki/Prolog
+ * Category: functional
  */
 public final class Prolog implements LanguageDefinition {
 

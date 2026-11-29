@@ -15,6 +15,7 @@ import org.scrivo.highlight.Regex;
  * Language: Augmented Backus-Naur Form
  * Author: Alex McKibben &lt;alex&#64;nullscope.net&gt;
  * Website: https://tools.ietf.org/html/rfc5234
+ * Category: syntax
  * Audit: 2020
  */
 public final class Abnf implements LanguageDefinition {

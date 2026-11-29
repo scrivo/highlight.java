@@ -18,6 +18,7 @@ import org.scrivo.highlight.Regex;
  * Contributors: Boone Severson &lt;boone.severson&#64;gmail.com&gt;
  * Description: Verilog is a hardware description language used in electronic design automation to describe digital and mixed-signal systems. This highlighter supports Verilog and SystemVerilog through IEEE 1800-2012.
  * Website: http://www.verilog.com
+ * Category: hardware
  */
 public final class Verilog implements LanguageDefinition {
 

@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Language: Crystal
  * Author: TSUYUSATO Kitsune &lt;make.just.on&#64;gmail.com&gt;
  * Website: https://crystal-lang.org
+ * Category: system
  */
 public final class Crystal implements LanguageDefinition {
 

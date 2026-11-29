@@ -17,7 +17,7 @@ import org.scrivo.highlight.Regex;
  * Author: vah &lt;vahtenberg&#64;gmail.com&gt;
  * Contributrors: Benjamin Pannell &lt;contact&#64;sierrasoftworks.com&gt;
  * Website: https://www.gnu.org/software/bash/
- * Category: common
+ * Category: common, scripting
  */
 public final class Bash implements LanguageDefinition {
 
@@ -48,6 +48,11 @@ public final class Bash implements LanguageDefinition {
 			.begin("\\$\\(")
 			.end("\\)")
 			.contains(hljs.BACKSLASH_ESCAPE);
+		Mode COMMENT = hljs.inherit(hljs.COMMENT(null, null), new Mode()
+				.match(list(
+					"(^|\\s)",
+					"#.*$"))
+				.scope(scopes(2, "comment")));
 		Mode HERE_DOC = new Mode()
 			.begin("<<-?\\s*(?=\\w+)")
 			.starts(new Mode()
@@ -165,6 +170,7 @@ public final class Bash implements LanguageDefinition {
 			"read",
 			"readarray",
 			"source",
+			"sudo",
 			"type",
 			"typeset",
 			"ulimit",
@@ -347,7 +353,9 @@ public final class Bash implements LanguageDefinition {
 
 		return new Mode()
 			.name("Bash")
-			.aliases("sh")
+			.aliases(
+				"sh",
+				"zsh")
 			.keywords(objectMap(
 				"$pattern", "\\b[a-z][a-z0-9._-]+\\b",
 				"keyword", KEYWORDS,
@@ -359,7 +367,7 @@ public final class Bash implements LanguageDefinition {
 				hljs.SHEBANG(), // to catch unknown shells but still highlight the shebang
 				FUNCTION,
 				ARITHMETIC,
-				hljs.HASH_COMMENT_MODE,
+				COMMENT,
 				HERE_DOC,
 				PATH_MODE,
 				QUOTE_STRING,

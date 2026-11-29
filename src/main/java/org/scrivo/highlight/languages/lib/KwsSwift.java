@@ -98,6 +98,7 @@ public final class KwsSwift {
 		"operator",
 		"optional", // contextual
 		"override", // contextual
+		"package",
 		"postfix", // contextual
 		"precedencegroup",
 		"prefix", // contextual

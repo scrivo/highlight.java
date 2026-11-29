@@ -179,12 +179,15 @@ public final class Swift implements LanguageDefinition {
 						.end("\\)")
 						.keywords(KwsSwift.availabilityKeywords)
 						.contains(Js.<Mode>concat(Js.<Mode>list(), OPERATORS, NUMBER, STRING))));
+
 		Mode KEYWORD_ATTRIBUTE = new Mode()
 			.scope("keyword")
-			.match(Regex.concat("@", Regex.either(KwsSwift.keywordAttributes.toArray(new String[0]))));
+			.match(Regex.concat("@", Regex.either(KwsSwift.keywordAttributes.toArray(new String[0])), Regex.lookahead(Regex.either("\\(", "\\s+"))));
+
 		Mode USER_DEFINED_ATTRIBUTE = new Mode()
 			.scope("meta")
 			.match(Regex.concat("@", KwsSwift.identifier));
+
 		List<Mode> ATTRIBUTES = list(
 			AVAILABLE_ATTRIBUTE,
 			KEYWORD_ATTRIBUTE,
@@ -316,6 +319,25 @@ public final class Swift implements LanguageDefinition {
 			.keywords(Js.<String>concat(Js.<String>list(), KwsSwift.precedencegroupKeywords, KwsSwift.literals))
 			.end("}");
 
+		Mode TYPE_DECLARATION = new Mode()
+			.begin(list(
+				"(struct|protocol|class|extension|enum|actor)",
+				"\\s+",
+				KwsSwift.identifier,
+				"\\s*"))
+			.beginScope(scopes(
+				1, "keyword",
+				3, "title.class"))
+			.keywords(KEYWORDS)
+			.contains(Js.<Mode>concat(Js.<Mode>list(), GENERIC_PARAMETERS, KEYWORD_MODES, new Mode()
+					.begin(":")
+					.end("\\{")
+					.keywords(KEYWORDS)
+					.contains(Js.<Mode>concat(Js.<Mode>list(), new Mode()
+							.scope("title.class.inherited")
+							.match(KwsSwift.typeIdentifier), KEYWORD_MODES))
+					.relevance(0)));
+
 		// Add supported submodes to string interpolation.
 		for (Mode variant : STRING.variants) {
 			Mode interpolation = Js.find(variant.contains, mode -> Objects.equals(mode.get("label"), "interpol"));
@@ -332,14 +354,7 @@ public final class Swift implements LanguageDefinition {
 		return new Mode()
 			.name("Swift")
 			.keywords(KEYWORDS)
-			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION_OR_MACRO, INIT_SUBSCRIPT, new Mode()
-					.beginKeywords("struct protocol class extension enum actor")
-					.end("\\{")
-					.excludeEnd(true)
-					.keywords(KEYWORDS)
-					.contains(Js.<Mode>concat(Js.<Mode>list(), hljs.inherit(hljs.TITLE_MODE, new Mode()
-								.className("title.class")
-								.begin("[A-Za-z$_][\\u00C0-\\u02B80-9A-Za-z$_]*")), KEYWORD_MODES)), OPERATOR_DECLARATION, PRECEDENCEGROUP, new Mode()
+			.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS, FUNCTION_OR_MACRO, INIT_SUBSCRIPT, TYPE_DECLARATION, OPERATOR_DECLARATION, PRECEDENCEGROUP, new Mode()
 					.beginKeywords("import")
 					.end("$")
 					.contains(Js.<Mode>concat(Js.<Mode>list(), COMMENTS))

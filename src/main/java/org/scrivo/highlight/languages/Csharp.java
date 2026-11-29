@@ -174,6 +174,10 @@ public final class Csharp implements LanguageDefinition {
 				new Mode()
 					.begin("(-?)(\\b0[xX][a-fA-F0-9']+|(\\b[\\d']+(\\.[\\d']*)?|\\.[\\d']+)([eE][-+]?[\\d']+)?)"))
 			.relevance(0);
+		Mode RAW_STRING = new Mode()
+			.className("string")
+			.begin("\"\"\"(\"*)(?!\")(.|\\n)*?\"\"\"\\1")
+			.relevance(1);
 		Mode VERBATIM_STRING = new Mode()
 			.className("string")
 			.begin("@\"")
@@ -230,6 +234,7 @@ public final class Csharp implements LanguageDefinition {
 			hljs.inherit(hljs.C_BLOCK_COMMENT_MODE, new Mode().illegal("\\n")));
 		Mode STRING = new Mode()
 			.variants(
+				RAW_STRING,
 				INTERPOLATED_VERBATIM_STRING,
 				INTERPOLATED_STRING,
 				VERBATIM_STRING,

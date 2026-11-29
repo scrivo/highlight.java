@@ -11,6 +11,7 @@ import org.scrivo.highlight.Mode;
  * Description: Zephir, an open source, high-level language designed to ease the creation and maintainability of extensions for PHP with a focus on type and memory safety.
  * Author: Oleg Efimov &lt;efimovov&#64;gmail.com&gt;
  * Website: https://zephir-lang.com/en
+ * Category: web
  * Audit: 2020
  */
 public final class Zephir implements LanguageDefinition {

@@ -38,13 +38,14 @@ public final class Yaml implements LanguageDefinition {
 		Mode KEY = new Mode()
 			.className("attr")
 			.variants(
-				new Mode().begin("\\w[\\w :\\/.-]*:(?=[ \t]|$)"),
+				// added brackets support
+				new Mode().begin("\\w[\\w :()\\./-]*:(?=[ \\t]|$)"),
 				new Mode()
-					// double quoted keys
-					.begin("\"\\w[\\w :\\/.-]*\":(?=[ \t]|$)"),
+					// double quoted keys - with brackets
+					.begin("\"\\w[\\w :()\\./-]*\":(?=[ \\t]|$)"),
 				new Mode()
-					// single quoted keys
-					.begin("'\\w[\\w :\\/.-]*':(?=[ \t]|$)"));
+					// single quoted keys - with brackets
+					.begin("'\\w[\\w :()\\./-]*':(?=[ \\t]|$)"));
 
 		Mode TEMPLATE_VARIABLES = new Mode()
 			.className("template-variable")

@@ -16,6 +16,7 @@ import org.scrivo.highlight.Regex;
  * Description: Tcl is a very simple programming language.
  * Author: Radek Liska &lt;radekliska&#64;gmail.com&gt;
  * Website: https://www.tcl.tk/about/language.html
+ * Category: scripting
  */
 public final class Tcl implements LanguageDefinition {
 

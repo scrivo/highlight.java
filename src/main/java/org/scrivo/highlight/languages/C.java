@@ -78,7 +78,7 @@ public final class C implements LanguageDefinition {
 			.end("$")
 			.keywords(map(
 				"keyword", "if else elif endif define undef warning error line "
-						+ "pragma _Pragma ifdef ifndef include"))
+						+ "pragma _Pragma ifdef ifndef elifdef elifndef include"))
 			.contains(
 				new Mode()
 					.begin("\\\\\\n")
@@ -117,6 +117,8 @@ public final class C implements LanguageDefinition {
 			"restrict",
 			"return",
 			"sizeof",
+			"typeof",
+			"typeof_unqual",
 			"struct",
 			"switch",
 			"typedef",
@@ -150,14 +152,26 @@ public final class C implements LanguageDefinition {
 			"char",
 			"void",
 			"_Bool",
+			"_BitInt",
 			"_Complex",
 			"_Imaginary",
 			"_Decimal32",
 			"_Decimal64",
+			"_Decimal96",
 			"_Decimal128",
+			"_Decimal64x",
+			"_Decimal128x",
+			"_Float16",
+			"_Float32",
+			"_Float64",
+			"_Float128",
+			"_Float32x",
+			"_Float64x",
+			"_Float128x",
 			// modifiers
 			"const",
 			"static",
+			"constexpr",
 			// aliases
 			"complex",
 			"bool",

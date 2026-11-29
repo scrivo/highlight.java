@@ -14,6 +14,7 @@ import org.scrivo.highlight.Mode;
 /**
  * Language: Delphi
  * Website: https://www.embarcadero.com/products/delphi
+ * Category: system
  */
 public final class Delphi implements LanguageDefinition {
 
@@ -173,17 +174,32 @@ public final class Delphi implements LanguageDefinition {
 			// Source: https://www.freepascal.org/docs-html/ref/refse6.html
 			.variants(
 				new Mode()
+					// Regular numbers, e.g., 123, 123.456.
+					.match("\\b\\d[\\d_]*(\\.\\d[\\d_]*)?"),
+				new Mode()
 					// Hexadecimal notation, e.g., $7F.
-					.begin("\\$[0-9A-Fa-f]+"),
+					.match("\\$[\\dA-Fa-f_]+"),
+				new Mode()
+					// Hexadecimal literal with no digits
+					.match("\\$")
+					.relevance(0),
 				new Mode()
 					// Octal notation, e.g., &42.
-					.begin("&[0-7]+"),
+					.match("&[0-7][0-7_]*"),
 				new Mode()
 					// Binary notation, e.g., %1010.
-					.begin("%[01]+"));
+					.match("%[01_]+"),
+				new Mode()
+					// Binary literal with no digits
+					.match("%")
+					.relevance(0));
 		Mode CHAR_STRING = new Mode()
 			.className("string")
-			.begin("(#\\d+)+");
+			.variants(
+				new Mode().match("#\\d[\\d_]*"),
+				new Mode().match("#\\$[\\dA-Fa-f][\\dA-Fa-f_]*"),
+				new Mode().match("#&[0-7][0-7_]*"),
+				new Mode().match("#%[01][01_]*"));
 		Mode CLASS = new Mode()
 			.begin(hljs.IDENT_RE + "\\s*=\\s*class\\s*\\(")
 			.returnBegin(true)
@@ -218,7 +234,6 @@ public final class Delphi implements LanguageDefinition {
 			.contains(Js.<Mode>concat(list(
 					STRING,
 					CHAR_STRING,
-					hljs.NUMBER_MODE,
 					NUMBER,
 					CLASS,
 					FUNCTION,

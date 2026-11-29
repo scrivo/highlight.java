@@ -13,6 +13,7 @@ import org.scrivo.highlight.Mode;
  * Author: Ivan Dementev &lt;ivan_div&#64;mail.ru&gt;
  * Description: Scripting host provides a way to automate some router maintenance tasks by means of executing user-defined scripts bounded to some event occurrence
  * Website: https://wiki.mikrotik.com/wiki/Manual:Scripting
+ * Category: scripting
  */
 public final class Routeros implements LanguageDefinition {
 

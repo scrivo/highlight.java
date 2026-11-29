@@ -19,7 +19,7 @@ import org.scrivo.highlight.Regex;
  * Website: https://www.ruby-lang.org/
  * Author: Anton Kovalyov &lt;anton&#64;kovalyov.net&gt;
  * Contributors: Peter Leonov &lt;gojpeg&#64;yandex.ru&gt;, Vasily Polovnyov &lt;vast&#64;whiteants.net&gt;, Loren Segal &lt;lsegal&#64;soen.ca&gt;, Pascal Hurni &lt;phi&#64;ruby-reactive.org&gt;, Cedric Sohrauer &lt;sohrauer&#64;googlemail.com&gt;
- * Category: common
+ * Category: common, scripting
  */
 public final class Ruby implements LanguageDefinition {
 

@@ -24,10 +24,17 @@ public final class Rust implements LanguageDefinition {
 
 	@Override
 	public Mode define(Hljs hljs) {
+		// ============================================
+		// Added to support the r# keyword, which is a raw identifier in Rust.
+		String RAW_IDENTIFIER = "(r#)?";
+		String UNDERSCORE_IDENT_RE = Regex.concat(RAW_IDENTIFIER, hljs.UNDERSCORE_IDENT_RE);
+		String IDENT_RE = Regex.concat(RAW_IDENTIFIER, hljs.IDENT_RE);
+
+		// ============================================
 		Mode FUNCTION_INVOKE = new Mode()
 			.className("title.function.invoke")
 			.relevance(0)
-			.begin(Regex.concat("\\b", "(?!let|for|while|if|else|match\\b)", hljs.IDENT_RE, Regex.lookahead("\\s*\\(")));
+			.begin(Regex.concat("\\b", "(?!let|for|while|if|else|match\\b)", IDENT_RE, Regex.lookahead("\\s*\\(")));
 		String NUMBER_SUFFIX = "([ui](8|16|32|64|128|size)|f(32|64))?";
 		List<String> KEYWORDS = list(
 			"abstract",
@@ -74,6 +81,7 @@ public final class Rust implements LanguageDefinition {
 			"try",
 			"type",
 			"typeof",
+			"union",
 			"unsafe",
 			"unsized",
 			"use",
@@ -216,7 +224,7 @@ public final class Rust implements LanguageDefinition {
 					.begin(list(
 						"fn",
 						"\\s+",
-						hljs.UNDERSCORE_IDENT_RE))
+						UNDERSCORE_IDENT_RE))
 					.className(scopes(
 						1, "keyword",
 						3, "title.function")),
@@ -228,13 +236,14 @@ public final class Rust implements LanguageDefinition {
 						new Mode()
 							.className("string")
 							.begin("\"")
-							.end("\"")),
+							.end("\"")
+							.contains(hljs.BACKSLASH_ESCAPE)),
 				new Mode()
 					.begin(list(
 						"let",
 						"\\s+",
 						"(?:mut\\s+)?",
-						hljs.UNDERSCORE_IDENT_RE))
+						UNDERSCORE_IDENT_RE))
 					.className(scopes(
 						1, "keyword",
 						3, "keyword",
@@ -244,7 +253,7 @@ public final class Rust implements LanguageDefinition {
 					.begin(list(
 						"for",
 						"\\s+",
-						hljs.UNDERSCORE_IDENT_RE,
+						UNDERSCORE_IDENT_RE,
 						"\\s+",
 						"in"))
 					.className(scopes(
@@ -255,7 +264,7 @@ public final class Rust implements LanguageDefinition {
 					.begin(list(
 						"type",
 						"\\s+",
-						hljs.UNDERSCORE_IDENT_RE))
+						UNDERSCORE_IDENT_RE))
 					.className(scopes(
 						1, "keyword",
 						3, "title.class")),
@@ -263,7 +272,7 @@ public final class Rust implements LanguageDefinition {
 					.begin(list(
 						"(?:trait|enum|struct|union|impl|for)",
 						"\\s+",
-						hljs.UNDERSCORE_IDENT_RE))
+						UNDERSCORE_IDENT_RE))
 					.className(scopes(
 						1, "keyword",
 						3, "title.class")),

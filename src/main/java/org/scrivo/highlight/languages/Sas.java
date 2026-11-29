@@ -15,6 +15,7 @@ import org.scrivo.highlight.Regex;
  * Language: SAS
  * Author: Mauricio Caceres &lt;mauricio.caceres.bravo&#64;gmail.com&gt;
  * Description: Syntax Highlighting for SAS
+ * Category: scientific
  */
 public final class Sas implements LanguageDefinition {
 

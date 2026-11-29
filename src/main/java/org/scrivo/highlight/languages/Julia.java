@@ -17,6 +17,7 @@ import org.scrivo.highlight.Mode;
  * Author: Kenta Sato &lt;bicycle1885&#64;gmail.com&gt;
  * Contributors: Alex Arslan &lt;ararslan&#64;comcast.net&gt;, Fredrik Ekre &lt;ekrefredrik&#64;gmail.com&gt;
  * Website: https://julialang.org
+ * Category: scientific
  */
 public final class Julia implements LanguageDefinition {
 

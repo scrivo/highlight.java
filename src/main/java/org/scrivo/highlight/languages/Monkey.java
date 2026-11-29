@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Description: Monkey2 is an easy to use, cross platform, games oriented programming language from Blitz Research.
  * Author: Arthur Bikmullin &lt;devolonter&#64;gmail.com&gt;
  * Website: https://blitzresearch.itch.io/monkey2
+ * Category: gaming
  */
 public final class Monkey implements LanguageDefinition {
 

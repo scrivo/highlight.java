@@ -17,6 +17,7 @@ import org.scrivo.highlight.Regex;
  * Author: Hakan Ozler &lt;ozler.hakan&#64;gmail.com&gt;
  * Website: https://www.eclipse.org/aspectj/
  * Description: Syntax Highlighting for the AspectJ Language which is a general-purpose aspect-oriented extension to the Java programming language.
+ * Category: system
  * Audit: 2020
  */
 public final class Aspectj implements LanguageDefinition {

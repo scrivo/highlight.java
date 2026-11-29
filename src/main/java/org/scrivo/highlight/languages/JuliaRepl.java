@@ -12,6 +12,7 @@ import org.scrivo.highlight.Mode;
  * Author: Morten Piibeleht &lt;morten.piibeleht&#64;gmail.com&gt;
  * Website: https://julialang.org
  * Requires: julia.js
+ * Category: scientific
  *
  * The Julia REPL code blocks look something like the following:
  *

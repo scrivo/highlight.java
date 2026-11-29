@@ -129,7 +129,7 @@ public final class Javascript implements LanguageDefinition {
 			.keywords(KEYWORDS)
 			.contains(new Mode[0]); // defined later
 		Mode HTML_TEMPLATE = new Mode()
-			.begin("html`")
+			.begin(".?html`")
 			.end("")
 			.starts(new Mode()
 				.end("`")
@@ -139,7 +139,7 @@ public final class Javascript implements LanguageDefinition {
 					SUBST)
 				.subLanguage("xml"));
 		Mode CSS_TEMPLATE = new Mode()
-			.begin("css`")
+			.begin(".?css`")
 			.end("")
 			.starts(new Mode()
 				.end("`")
@@ -149,7 +149,7 @@ public final class Javascript implements LanguageDefinition {
 					SUBST)
 				.subLanguage("css"));
 		Mode GRAPHQL_TEMPLATE = new Mode()
-			.begin("gql`")
+			.begin(".?gql`")
 			.end("")
 			.starts(new Mode()
 				.end("`")
@@ -222,13 +222,14 @@ public final class Javascript implements LanguageDefinition {
 		List<Mode> PARAMS_CONTAINS = Js.<Mode>concat(SUBST_AND_COMMENTS, list(
 				// eat recursive parens in sub expressions
 				new Mode()
-					.begin("\\(")
+					.begin("(\\s*)\\(")
 					.end("\\)")
 					.keywords(KEYWORDS)
 					.contains(Js.<Mode>concat(list(Mode.SELF), SUBST_AND_COMMENTS))));
 		Mode PARAMS = new Mode()
 			.className("params")
-			.begin("\\(")
+			// convert this to negative lookbehind in v12
+			.begin("(\\s*)\\(") // to match the parms with
 			.end("\\)")
 			.excludeBegin(true)
 			.excludeEnd(true)
@@ -311,7 +312,7 @@ public final class Javascript implements LanguageDefinition {
 			.className("variable.constant");
 
 		Mode FUNCTION_CALL = new Mode()
-			.match(Regex.concat("\\b", noneOf(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super", "import")), IDENT_RE, Regex.lookahead("\\(")))
+			.match(Regex.concat("\\b", noneOf(map(Js.<String>concat(Js.<String>list(), Ecmascript.BUILT_IN_GLOBALS, "super", "import"), x -> x + "\\s*\\(")), IDENT_RE, Regex.lookahead("\\s*\\(")))
 			.className("title.function")
 			.relevance(0);
 
@@ -418,7 +419,7 @@ public final class Javascript implements LanguageDefinition {
 											.begin("\\(\\s*\\)")
 											.skip(true),
 										new Mode()
-											.begin("\\(")
+											.begin("(\\s*)\\(")
 											.end("\\)")
 											.excludeBegin(true)
 											.excludeEnd(true)

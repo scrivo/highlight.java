@@ -16,6 +16,7 @@ import org.scrivo.highlight.Mode;
  * Author: Domen Kožar &lt;domen&#64;dev.si&gt;
  * Description: Nix functional language
  * Website: http://nixos.org/nix
+ * Category: system
  */
 public final class Nix implements LanguageDefinition {
 

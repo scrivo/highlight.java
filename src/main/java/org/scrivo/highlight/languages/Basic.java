@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Author: Raphaël Assénat &lt;raph&#64;raphnet.net&gt;
  * Description: Based on the BASIC reference from the Tandy 1000 guide
  * Website: https://en.wikipedia.org/wiki/Tandy_1000
+ * Category: system
  */
 public final class Basic implements LanguageDefinition {
 

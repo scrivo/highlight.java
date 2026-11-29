@@ -344,12 +344,14 @@ public final class Python implements LanguageDefinition {
 				NUMBER,
 				new Mode()
 					// very common convention
-					.begin("\\bself\\b"),
+					.scope("variable.language")
+					.match("\\bself\\b"),
 				new Mode()
 					// eat "if" prior to string so that it won't accidentally be
 					// labeled as an f-string
 					.beginKeywords("if")
 					.relevance(0),
+				new Mode().match("\\bor\\b").scope("keyword"),
 				STRING,
 				COMMENT_TYPE,
 				hljs.HASH_COMMENT_MODE,

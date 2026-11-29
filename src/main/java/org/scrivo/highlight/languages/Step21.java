@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Contributors: Adam Joseph Cook &lt;adam.joseph.cook&#64;gmail.com&gt;
  * Description: Syntax highlighter for STEP Part 21 files (ISO 10303-21).
  * Website: https://en.wikipedia.org/wiki/ISO_10303-21
+ * Category: syntax
  */
 public final class Step21 implements LanguageDefinition {
 

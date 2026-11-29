@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Author: Alexander Makarov &lt;sam&#64;rmcreative.ru&gt;
  * Contributors: Anton Kochkov &lt;anton.kochkov&#64;gmail.com&gt;
  * Website: https://en.wikipedia.org/wiki/Batch_file
+ * Category: scripting
  */
 public final class Dos implements LanguageDefinition {
 

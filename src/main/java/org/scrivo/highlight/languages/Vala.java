@@ -13,6 +13,7 @@ import org.scrivo.highlight.Mode;
  * Author: Antono Vasiljev &lt;antono.vasiljev&#64;gmail.com&gt;
  * Description: Vala is a new programming language that aims to bring modern programming language features to GNOME developers without imposing any additional runtime requirements and without using a different ABI compared to applications and libraries written in C.
  * Website: https://wiki.gnome.org/Projects/Vala
+ * Category: system
  */
 public final class Vala implements LanguageDefinition {
 

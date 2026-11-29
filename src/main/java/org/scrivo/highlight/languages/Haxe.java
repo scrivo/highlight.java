@@ -14,6 +14,7 @@ import org.scrivo.highlight.Mode;
  * Author: Christopher Kaster &lt;ikasoki&#64;gmail.com&gt; (Based on the actionscript.js language file by Alexander Myadzel)
  * Contributors: Kenton Hamaluik &lt;kentonh&#64;gmail.com&gt;
  * Website: https://haxe.org
+ * Category: system
  */
 public final class Haxe implements LanguageDefinition {
 
@@ -89,7 +90,7 @@ public final class Haxe implements LanguageDefinition {
 					.excludeEnd(true),
 				new Mode()
 					.className("type") // instantiation
-					.begin("new *")
+					.beginKeywords("new")
 					.end("\\W")
 					.excludeBegin(true)
 					.excludeEnd(true),

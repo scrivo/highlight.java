@@ -13,6 +13,7 @@ import org.scrivo.highlight.Mode;
  * Description: CMake is an open-source cross-platform system for build automation.
  * Author: Igor Kalnitsky &lt;igor&#64;kalnitsky.org&gt;
  * Website: https://cmake.org
+ * Category: build-system
  */
 public final class Cmake implements LanguageDefinition {
 

@@ -10,6 +10,7 @@ import org.scrivo.highlight.Mode;
  * Language: SubUnit
  * Author: Sergey Bronnikov &lt;sergeyb&#64;bronevichok.ru&gt;
  * Website: https://pypi.org/project/python-subunit/
+ * Category: protocols
  */
 public final class Subunit implements LanguageDefinition {
 

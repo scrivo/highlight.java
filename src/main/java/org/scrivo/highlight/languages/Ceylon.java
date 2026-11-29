@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Language: Ceylon
  * Author: Lucas Werkmeister &lt;mail&#64;lucaswerkmeister.de&gt;
  * Website: https://ceylon-lang.org
+ * Category: system
  */
 public final class Ceylon implements LanguageDefinition {
 

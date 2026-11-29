@@ -43,6 +43,7 @@ public final class Perl implements LanguageDefinition {
 			"chown",
 			"chr",
 			"chroot",
+			"class",
 			"close",
 			"closedir",
 			"connect",
@@ -72,6 +73,7 @@ public final class Perl implements LanguageDefinition {
 			"exit",
 			"exp",
 			"fcntl",
+			"field",
 			"fileno",
 			"flock",
 			"for",
@@ -131,6 +133,7 @@ public final class Perl implements LanguageDefinition {
 			"lt",
 			"ma",
 			"map",
+			"method",
 			"mkdir",
 			"msgctl",
 			"msgget",
@@ -271,16 +274,36 @@ public final class Perl implements LanguageDefinition {
 			.begin("->\\{")
 			.end("\\}");
 			// contains defined later
+		Mode ATTR = new Mode()
+			.scope("attr")
+			.match("\\s+:\\s*\\w+(\\s*\\(.*?\\))?");
 		Mode VAR = new Mode()
+			.scope("variable")
 			.variants(
 				new Mode().begin("\\$\\d"),
 				new Mode()
-					.begin(Regex.concat("[$%@](\\^\\w\\b|#\\w+(::\\w+)*|\\{\\w+\\}|\\w+(::\\w*)*)", "(?![A-Za-z])(?![@$%])")),
+					.begin(Regex.concat("[$%@](?!\")(\\^\\w\\b|#\\w+(::\\w+)*|\\{\\w+\\}|\\w+(::\\w*)*)", "(?![A-Za-z])(?![@$%])")),
 					// negative look-ahead tries to avoid matching patterns that are not
 					// Perl at all like $ident$, @ident@, etc.
 				new Mode()
-					.begin("[$%@][^\\s\\w{]")
-					.relevance(0));
+					// Only $= is a special Perl variable and one can't declare @= or %=.
+					.begin("[$%@](?!\")[^\\s\\w{=]|\\$=")
+					.relevance(0))
+			.contains(ATTR);
+		Mode NUMBER = new Mode()
+			.className("number")
+			.variants(
+				// decimal numbers:
+				// include the case where a number starts with a dot (eg. .9), and
+				// the leading 0? avoids mixing the first and second match on 0.x cases
+				new Mode().match("0?\\.[0-9][0-9_]+\\b"),
+				// include the special versioned number (eg. v5.38)
+				new Mode().match("\\bv?(0|[1-9][0-9_]*(\\.[0-9_]+)?|[1-9][0-9_]*)\\b"),
+				// non-decimal numbers:
+				new Mode().match("\\b0[0-7][0-7_]*\\b"),
+				new Mode().match("\\b0x[0-9a-fA-F][0-9a-fA-F_]*\\b"),
+				new Mode().match("\\b0b[0-1][0-1_]*\\b"))
+			.relevance(0);
 		List<Mode> STRING_CONTAINS = list(
 			hljs.BACKSLASH_ESCAPE,
 			SUBST,
@@ -344,10 +367,7 @@ public final class Perl implements LanguageDefinition {
 					new Mode()
 						.begin("-?\\w+\\s*=>")
 						.relevance(0)),
-			new Mode()
-				.className("number")
-				.begin("(\\b0[0-7_]+)|(\\b0x[0-9a-fA-F_]+)|(\\b[1-9][0-9_]*(\\.[0-9_]+)?)|[0_]\\b")
-				.relevance(0),
+			NUMBER,
 			new Mode()
 				// regexp container
 				.begin("(\\/\\/|" + hljs.RE_STARTERS_RE + "|\\b(split|return|print|reverse|grep)\\b)\\s*")
@@ -385,11 +405,18 @@ public final class Perl implements LanguageDefinition {
 							new Mode().begin(PAIRED_RE("m|qr", "\\{", "\\}", REGEX_MODIFIERS)))),
 			new Mode()
 				.className("function")
-				.beginKeywords("sub")
+				.beginKeywords("sub method")
 				.end("(\\s*\\(.*?\\))?[;{]")
 				.excludeEnd(true)
 				.relevance(5)
-				.contains(hljs.TITLE_MODE),
+				.contains(hljs.TITLE_MODE, ATTR),
+			new Mode()
+				.className("class")
+				.beginKeywords("class")
+				.end("[;{]")
+				.excludeEnd(true)
+				.relevance(5)
+				.contains(hljs.TITLE_MODE, ATTR, NUMBER),
 			new Mode()
 				.begin("-\\w\\b")
 				.relevance(0),

@@ -11,6 +11,7 @@ import org.scrivo.highlight.Mode;
  * Author: Philipp Wolfer &lt;ph.wolfer&#64;gmail.com&gt;
  * Description: Syntax Highlighting for the Tagger Script as used by MusicBrainz Picard.
  * Website: https://picard.musicbrainz.org
+ * Category: scripting
  */
 public final class Taggerscript implements LanguageDefinition {
 

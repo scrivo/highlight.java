@@ -19,7 +19,7 @@ public final class CssShared {
 	private CssShared() {
 	}
 
-	public static final List<String> TAGS = List.copyOf(list(
+	private static final List<String> HTML_TAGS = List.copyOf(list(
 		"a",
 		"abbr",
 		"address",
@@ -71,11 +71,16 @@ public final class CssShared {
 		"nav",
 		"object",
 		"ol",
+		"optgroup",
+		"option",
 		"p",
+		"picture",
 		"q",
 		"quote",
 		"samp",
 		"section",
+		"select",
+		"source",
 		"span",
 		"strong",
 		"summary",
@@ -93,7 +98,54 @@ public final class CssShared {
 		"var",
 		"video"));
 
-	public static final List<String> MEDIA_FEATURES = List.copyOf(list(
+	private static final List<String> SVG_TAGS = List.copyOf(list(
+		"defs",
+		"g",
+		"marker",
+		"mask",
+		"pattern",
+		"svg",
+		"switch",
+		"symbol",
+		"feBlend",
+		"feColorMatrix",
+		"feComponentTransfer",
+		"feComposite",
+		"feConvolveMatrix",
+		"feDiffuseLighting",
+		"feDisplacementMap",
+		"feFlood",
+		"feGaussianBlur",
+		"feImage",
+		"feMerge",
+		"feMorphology",
+		"feOffset",
+		"feSpecularLighting",
+		"feTile",
+		"feTurbulence",
+		"linearGradient",
+		"radialGradient",
+		"stop",
+		"circle",
+		"ellipse",
+		"image",
+		"line",
+		"path",
+		"polygon",
+		"polyline",
+		"rect",
+		"text",
+		"use",
+		"textPath",
+		"tspan",
+		"foreignObject",
+		"clipPath"));
+
+	public static final List<String> TAGS = List.copyOf(Js.<String>concat(Js.<String>list(), HTML_TAGS, SVG_TAGS));
+
+	// Sorting, then reversing makes sure longer attributes/elements like
+	// `font-weight` are matched fully instead of getting false positives on say `font`
+	public static final List<String> MEDIA_FEATURES = List.copyOf(reverse(sort(list(
 		"any-hover",
 		"any-pointer",
 		"aspect-ratio",
@@ -127,10 +179,10 @@ public final class CssShared {
 		"min-width",
 		"max-width",
 		"min-height",
-		"max-height"));
+		"max-height"))));
 
 	// https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-classes
-	public static final List<String> PSEUDO_CLASSES = List.copyOf(list(
+	public static final List<String> PSEUDO_CLASSES = List.copyOf(reverse(sort(list(
 		"active",
 		"any-link",
 		"blank",
@@ -189,10 +241,10 @@ public final class CssShared {
 		"user-invalid",
 		"valid",
 		"visited",
-		"where")); // where()
+		"where")))); // where()
 
 	// https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-elements
-	public static final List<String> PSEUDO_ELEMENTS = List.copyOf(list(
+	public static final List<String> PSEUDO_ELEMENTS = List.copyOf(reverse(sort(list(
 		"after",
 		"backdrop",
 		"before",
@@ -206,12 +258,14 @@ public final class CssShared {
 		"placeholder",
 		"selection",
 		"slotted",
-		"spelling-error"));
+		"spelling-error"))));
 
-	public static final List<String> ATTRIBUTES = List.copyOf(reverse(list(
+	public static final List<String> ATTRIBUTES = List.copyOf(reverse(sort(list(
+		"accent-color",
 		"align-content",
 		"align-items",
 		"align-self",
+		"alignment-baseline",
 		"all",
 		"animation",
 		"animation-delay",
@@ -222,6 +276,7 @@ public final class CssShared {
 		"animation-name",
 		"animation-play-state",
 		"animation-timing-function",
+		"appearance",
 		"backface-visibility",
 		"background",
 		"background-attachment",
@@ -233,6 +288,7 @@ public final class CssShared {
 		"background-position",
 		"background-repeat",
 		"background-size",
+		"baseline-shift",
 		"block-size",
 		"border",
 		"border-block",
@@ -279,10 +335,14 @@ public final class CssShared {
 		"border-left-width",
 		"border-radius",
 		"border-right",
+		"border-end-end-radius",
+		"border-end-start-radius",
 		"border-right-color",
 		"border-right-style",
 		"border-right-width",
 		"border-spacing",
+		"border-start-end-radius",
+		"border-start-start-radius",
 		"border-style",
 		"border-top",
 		"border-top-color",
@@ -298,6 +358,8 @@ public final class CssShared {
 		"break-after",
 		"break-before",
 		"break-inside",
+		"cx",
+		"cy",
 		"caption-side",
 		"caret-color",
 		"clear",
@@ -305,6 +367,11 @@ public final class CssShared {
 		"clip-path",
 		"clip-rule",
 		"color",
+		"color-interpolation",
+		"color-interpolation-filters",
+		"color-profile",
+		"color-rendering",
+		"color-scheme",
 		"column-count",
 		"column-fill",
 		"column-gap",
@@ -326,7 +393,12 @@ public final class CssShared {
 		"cursor",
 		"direction",
 		"display",
+		"dominant-baseline",
 		"empty-cells",
+		"enable-background",
+		"fill",
+		"fill-opacity",
+		"fill-rule",
 		"filter",
 		"flex",
 		"flex-basis",
@@ -337,6 +409,8 @@ public final class CssShared {
 		"flex-wrap",
 		"float",
 		"flow",
+		"flood-color",
+		"flood-opacity",
 		"font",
 		"font-display",
 		"font-family",
@@ -358,6 +432,7 @@ public final class CssShared {
 		"font-variation-settings",
 		"font-weight",
 		"gap",
+		"glyph-orientation-horizontal",
 		"glyph-orientation-vertical",
 		"grid",
 		"grid-area",
@@ -384,16 +459,32 @@ public final class CssShared {
 		"image-resolution",
 		"ime-mode",
 		"inline-size",
+		"inset",
+		"inset-block",
+		"inset-block-end",
+		"inset-block-start",
+		"inset-inline",
+		"inset-inline-end",
+		"inset-inline-start",
 		"isolation",
+		"kerning",
 		"justify-content",
+		"justify-items",
+		"justify-self",
 		"left",
 		"letter-spacing",
+		"lighting-color",
 		"line-break",
 		"line-height",
 		"list-style",
 		"list-style-image",
 		"list-style-position",
 		"list-style-type",
+		"marker",
+		"marker-end",
+		"marker-mid",
+		"marker-start",
+		"mask",
 		"margin",
 		"margin-block",
 		"margin-block-end",
@@ -475,12 +566,15 @@ public final class CssShared {
 		"pointer-events",
 		"position",
 		"quotes",
+		"r",
 		"resize",
 		"rest",
 		"rest-after",
 		"rest-before",
 		"right",
+		"rotate",
 		"row-gap",
+		"scale",
 		"scroll-margin",
 		"scroll-margin-block",
 		"scroll-margin-block-end",
@@ -512,11 +606,23 @@ public final class CssShared {
 		"shape-image-threshold",
 		"shape-margin",
 		"shape-outside",
+		"shape-rendering",
+		"stop-color",
+		"stop-opacity",
+		"stroke",
+		"stroke-dasharray",
+		"stroke-dashoffset",
+		"stroke-linecap",
+		"stroke-linejoin",
+		"stroke-miterlimit",
+		"stroke-opacity",
+		"stroke-width",
 		"speak",
 		"speak-as",
 		"src", // @font-face
 		"tab-size",
 		"table-layout",
+		"text-anchor",
 		"text-align",
 		"text-align-all",
 		"text-align-last",
@@ -524,7 +630,9 @@ public final class CssShared {
 		"text-decoration",
 		"text-decoration-color",
 		"text-decoration-line",
+		"text-decoration-skip-ink",
 		"text-decoration-style",
+		"text-decoration-thickness",
 		"text-emphasis",
 		"text-emphasis-color",
 		"text-emphasis-position",
@@ -536,6 +644,7 @@ public final class CssShared {
 		"text-rendering",
 		"text-shadow",
 		"text-transform",
+		"text-underline-offset",
 		"text-underline-position",
 		"top",
 		"transform",
@@ -547,7 +656,9 @@ public final class CssShared {
 		"transition-duration",
 		"transition-property",
 		"transition-timing-function",
+		"translate",
 		"unicode-bidi",
+		"vector-effect",
 		"vertical-align",
 		"visibility",
 		"voice-balance",
@@ -566,12 +677,12 @@ public final class CssShared {
 		"word-spacing",
 		"word-wrap",
 		"writing-mode",
-		"z-index")));
-		// reverse makes sure longer attributes `font-weight` are matched fully
-		// instead of getting false positives on say `font`
+		"x",
+		"y",
+		"z-index"))));
 
 	// some grammars use them all as a single group
-	public static final List<String> PSEUDO_SELECTORS = List.copyOf(Js.<String>concat(PSEUDO_CLASSES, PSEUDO_ELEMENTS));
+	public static final List<String> PSEUDO_SELECTORS = List.copyOf(reverse(sort(Js.<String>concat(PSEUDO_CLASSES, PSEUDO_ELEMENTS))));
 
 	public static Map<String, Mode> MODES(Hljs hljs) {
 		return modeMap(

@@ -17,6 +17,7 @@ import org.scrivo.highlight.Mode;
  * Author: Eric Knibbe &lt;eric&#64;lassosoft.com&gt;
  * Description: Lasso is a language and server platform for database-driven web applications. This definition handles Lasso 9 syntax and LassoScript for Lasso 8.6 and earlier.
  * Website: http://www.lassosoft.com/What-Is-Lasso
+ * Category: database, web
  */
 public final class Lasso implements LanguageDefinition {
 

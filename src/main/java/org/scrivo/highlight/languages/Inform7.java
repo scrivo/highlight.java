@@ -13,6 +13,7 @@ import org.scrivo.highlight.Mode;
  * Author: Bruno Dias &lt;bruno.r.dias&#64;gmail.com&gt;
  * Description: Language definition for Inform 7, a DSL for writing parser interactive fiction.
  * Website: http://inform7.com
+ * Category: gaming
  */
 public final class Inform7 implements LanguageDefinition {
 

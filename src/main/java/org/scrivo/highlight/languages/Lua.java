@@ -15,7 +15,7 @@ import org.scrivo.highlight.Mode;
  * Language: Lua
  * Description: Lua is a powerful, efficient, lightweight, embeddable scripting language.
  * Author: Andrew Fedorov &lt;dmmdrs&#64;mail.ru&gt;
- * Category: common, scripting
+ * Category: common, gaming, scripting
  * Website: https://www.lua.org
  */
 public final class Lua implements LanguageDefinition {

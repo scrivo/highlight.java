@@ -17,6 +17,7 @@ import org.scrivo.highlight.Regex;
  * Author: Kenneth Fuglsang Christensen &lt;kfuglsang&#64;gmail.com&gt;
  * Description: Provides highlighting of Microsoft Dynamics NAV C/AL code files
  * Website: https://docs.microsoft.com/en-us/dynamics-nav/programming-in-c-al
+ * Category: enterprise
  */
 public final class Cal implements LanguageDefinition {
 

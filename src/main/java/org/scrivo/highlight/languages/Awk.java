@@ -13,6 +13,7 @@ import org.scrivo.highlight.Mode;
  * Author: Matthew Daly &lt;matthewbdaly&#64;gmail.com&gt;
  * Website: https://www.gnu.org/software/gawk/manual/gawk.html
  * Description: language definition for Awk scripts
+ * Category: scripting
  */
 public final class Awk implements LanguageDefinition {
 

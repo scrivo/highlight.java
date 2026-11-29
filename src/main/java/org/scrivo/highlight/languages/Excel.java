@@ -15,6 +15,7 @@ import org.scrivo.highlight.Mode;
  * Author: Victor Zhou &lt;OiCMudkips&#64;users.noreply.github.com&gt;
  * Description: Excel formulae
  * Website: https://products.office.com/en-us/excel/
+ * Category: enterprise
  */
 public final class Excel implements LanguageDefinition {
 
