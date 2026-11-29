@@ -766,12 +766,14 @@ public class Highlighter {
 		 * without a scope are highlighted with the keywords of the current mode.
 		 */
 		private void emitMultiClass(Mode.Scopes scopes, Match match) {
-			for (var i = 1; match.group(i) != null; i++) {
-				if (!scopes.emit().contains(i)) {
+			// all groups, also past one that did not take part in the match (since
+			// highlight.js 11.5.0)
+			for (var i = 1; i <= match.groupCount(); i++) {
+				var text = match.group(i);
+				if (!scopes.emit().contains(i) || text == null) {
 					continue;
 				}
 				var scope = this.language.classNameAlias(scopes.names().get(i));
-				var text = match.group(i);
 				if (scope != null && !scope.isEmpty()) {
 					this.addKeyword(text, scope);
 				} else {

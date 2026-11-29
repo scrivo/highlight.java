@@ -343,6 +343,24 @@ class HighlighterTest {
 		Assertions.assertEquals(2, result.getRelevance());
 	}
 
+	/**
+	 * A group that did not take part in the match does not end the scopes: the
+	 * groups after it are still emitted (highlight.js 11.5.0).
+	 */
+	@Test
+	void multiClassMatchPastAnUnmatchedGroup() {
+		Highlighter.registerLanguage("test",
+				hljs -> new Mode().contains(new Mode().match(List.of("a", "(x)?b", "c")).scope(Map.of(1, "a", 3, "c"))),
+				true);
+		var hl = new Highlighter(false);
+		hl.disableSafeMode();
+
+		Assertions.assertEquals("<span class=\"hljs-a\">a</span>b<span class=\"hljs-c\">c</span>",
+				hl.highlight("test", "abc").getValue());
+		Assertions.assertEquals("<span class=\"hljs-a\">a</span>xb<span class=\"hljs-c\">c</span>",
+				hl.highlight("test", "axbc").getValue());
+	}
+
 	@Test
 	void multiClassMatchBasicFunctionality() {
 		HighlighterTest.registerMultiClassLanguage();
