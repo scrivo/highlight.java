@@ -482,6 +482,22 @@ class LanguageDefinitionTest {
 		Assertions.assertEquals("bc", Js.substring("abcde", 1, 3));
 		Assertions.assertEquals("bc", Js.substring("abcde", 3, 1));
 		Assertions.assertEquals("ab", Js.substring("abcde", -1, 2));
+		Assertions.assertTrue(Js.ge("5", "0") && Js.le("5", "9") && Js.lt("10", "9") && Js.gt("a", "Z"));
+		Assertions.assertFalse(Js.ge(null, "0") || Js.le(null, "9") || Js.lt("a", null) || Js.gt(null, null));
+		// UTF-16 code units: a surrogate is less than U+FF5E
+		Assertions.assertTrue(Js.lt("\uD83D\uDE00", "\uFF5E"));
+		// new RegExp(pattern).source, as given by Node
+		Assertions.assertEquals("a\\/b", Js.regExpSource("a/b"));
+		Assertions.assertEquals("a\\/b", Js.regExpSource("a\\/b"));
+		Assertions.assertEquals("[/]", Js.regExpSource("[/]"));
+		Assertions.assertEquals("[a/]\\/", Js.regExpSource("[a/]/"));
+		Assertions.assertEquals("[\\]/]\\/", Js.regExpSource("[\\]/]/"));
+		Assertions.assertEquals("\\[\\/", Js.regExpSource("\\[/"));
+		Assertions.assertEquals("\\\\\\/", Js.regExpSource("\\\\/"));
+		Assertions.assertEquals("a\\nb", Js.regExpSource("a\nb"));
+		Assertions.assertEquals("a\\nb", Js.regExpSource("a\\\nb"));
+		Assertions.assertEquals("x\\u2028", Js.regExpSource("x\u2028"));
+		Assertions.assertEquals("(?:)", Js.regExpSource(""));
 		var sorted = Js.list("font-weight", "font", "Z", "a", "\uD83D\uDE00", "\uFF5E");
 		Assertions.assertSame(sorted, Js.sort(sorted));
 		// UTF-16 code units, like JavaScript: the surrogates come before U+FF5E

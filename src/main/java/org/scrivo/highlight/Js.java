@@ -374,6 +374,76 @@ public final class Js {
 		return Js.slice(s, from, from + Math.max(0, Math.min(length, s.length() - from)));
 	}
 
+	/**
+	 * {@code a < b} on strings: like JavaScript, they compare by their UTF-16 code
+	 * units, and a comparison with undefined (null) is false.
+	 */
+	public static boolean lt(String a, String b) {
+		return a != null && b != null && a.compareTo(b) < 0;
+	}
+
+	/** {@code a <= b} on strings, see {@link #lt(String, String)}. */
+	public static boolean le(String a, String b) {
+		return a != null && b != null && a.compareTo(b) <= 0;
+	}
+
+	/** {@code a > b} on strings, see {@link #lt(String, String)}. */
+	public static boolean gt(String a, String b) {
+		return a != null && b != null && a.compareTo(b) > 0;
+	}
+
+	/** {@code a >= b} on strings, see {@link #lt(String, String)}. */
+	public static boolean ge(String a, String b) {
+		return a != null && b != null && a.compareTo(b) >= 0;
+	}
+
+	/**
+	 * {@code new RegExp(pattern).source}: like JavaScript, a slash outside a
+	 * character class is escaped, and so are line terminators; an empty pattern
+	 * is {@code (?:)}.
+	 */
+	public static String regExpSource(String pattern) {
+		if (pattern.isEmpty()) {
+			return "(?:)";
+		}
+		var out = new StringBuilder(pattern.length() + 8);
+		var inClass = false;
+		for (var i = 0; i < pattern.length(); i++) {
+			var c = pattern.charAt(i);
+			if (c == '\\' && i + 1 < pattern.length()) {
+				var next = pattern.charAt(++i);
+				out.append(c).append(Js.lineTerminator(next) ? Js.escapedLineTerminator(next).substring(1) : next);
+				continue;
+			}
+			if (Js.lineTerminator(c)) {
+				out.append(Js.escapedLineTerminator(c));
+				continue;
+			}
+			if (c == '/' && !inClass) {
+				out.append('\\');
+			} else if (c == '[') {
+				inClass = true;
+			} else if (c == ']') {
+				inClass = false;
+			}
+			out.append(c);
+		}
+		return out.toString();
+	}
+
+	private static boolean lineTerminator(char c) {
+		return c == '\n' || c == '\r' || c == '\u2028' || c == '\u2029';
+	}
+
+	private static String escapedLineTerminator(char c) {
+		return switch (c) {
+		case '\n' -> "\\n";
+		case '\r' -> "\\r";
+		case '\u2028' -> "\\u2028";
+		default -> "\\u2029";
+		};
+	}
+
 	/** {@code string.substring(start)}. */
 	public static String substring(String s, int start) {
 		return Js.substring(s, start, s.length());
